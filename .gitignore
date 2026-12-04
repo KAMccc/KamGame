@@ -1,0 +1,19 @@
+# 本机游戏索引、设计预览、构建和发布包
+/JS-GAMES.md
+/outputs/
+/Mosslight-*/
+
+# 单独管理版本的 Unity 工程
+/MosslightExpedition/
+
+# 开发工具缓存和本机环境配置
+__pycache__/
+*.py[cod]
+node_modules/
+.venv/
+.env
+.env.*
+!.env.example
+*.log
+.DS_Store
+Thumbs.db
