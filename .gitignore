@@ -3,9 +3,6 @@
 /outputs/
 /Mosslight-*/
 
-# 单独管理版本的 Unity 工程
-/MosslightExpedition/
-
 # 开发工具缓存和本机环境配置
 __pycache__/
 *.py[cod]

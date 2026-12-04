@@ -1,0 +1,17 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup>
+    <OutputType>Exe</OutputType>
+    <TargetFramework>net8.0</TargetFramework>
+    <EnableDefaultCompileItems>false</EnableDefaultCompileItems>
+  </PropertyGroup>
+  <ItemGroup>
+    <Compile Include="Tests.cs" />
+    <Compile Include="../Assets/Scripts/BattleRun.cs" />
+    <Compile Include="../Assets/Scripts/BattleRun.Presentation.cs" />
+    <Compile Include="../Assets/Scripts/BattleRun.Stages.cs" />
+    <Compile Include="../Assets/Scripts/BattleChecks.cs" />
+    <Compile Include="../Assets/Scripts/TalentProgress.cs" />
+    <Compile Include="../Assets/Scripts/PackShop.cs" />
+    <Compile Include="../Assets/Scripts/PortraitLayout.cs" />
+  </ItemGroup>
+</Project>

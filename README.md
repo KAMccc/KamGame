@@ -23,3 +23,15 @@ python -m http.server 8080 --bind 127.0.0.1
 ```sh
 node --test Window-Nook/core.test.cjs
 ```
+
+## 雾沼守灯 · Mosslight Expedition
+
+一款八关的卡牌守塔游戏。战前选择补给，战斗中开包部署英雄，守住信标后继续远征。
+
+用 Unity Hub 添加 [MosslightExpedition](MosslightExpedition) 目录，选择 Unity `6000.4.10f1`，打开 [BattleDemo](MosslightExpedition/Assets/Scenes/BattleDemo.unity) 场景后点击 Play。[项目说明](MosslightExpedition/README.md)
+
+在仓库根目录运行战斗规则测试。
+
+```sh
+dotnet run --project MosslightExpedition/Tests/BattleRun.Tests.csproj -c Release
+```
