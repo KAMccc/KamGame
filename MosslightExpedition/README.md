@@ -1,6 +1,12 @@
 # 雾沼守灯 · Mosslight Expedition
 
-## 试玩
+## 当前开发 · 萝卜镇守卫（B4）
+
+在 Unity `6000.4.10f1` 中打开本工程，再打开 [B4BattleDemo 场景](Assets/Scenes/B4BattleDemo.unity) 并点击 Play。试玩从菜园的「开园迎敌」进入五波守卫战。操作、技能与验证见 [B4 战斗 Demo](Docs/B4-Battle-Demo.md)，后续迭代规则见 [AGENTS.md](AGENTS.md)。
+
+在 Unity 菜单选择 **Mosslight → Build B4 Windows Demo**，或批处理调用 `B4BattleBuild.MakeWindows`。默认生成 KamGame 根目录下的 `outputs/MosslightExpedition/Windows/Carrot-Town.exe`，可通过 `-b4-output` 保留指定版本。所有正式改动汇入本 Unity 工程，由 KamGame 根仓库同步 GitHub。
+
+## Combat26 · 试玩
 
 启动 Windows 版后进入战前补给，选包再开始守塔。点击可伤敌或开包，按住鼠标左键划过落地的补给包也能开包。
 
@@ -8,9 +14,9 @@
 
 ## 工程与版本
 
-Unity 项目与 Git 仓库共用根目录。用 Unity Hub 添加该目录，并选择 Unity `6000.4.10f1`。打开 `Assets/Scenes/BattleDemo.unity` 后点击 Play。
+Classic Combat26 使用同一 Unity 工程的 [BattleDemo 场景](Assets/Scenes/BattleDemo.unity)。
 
-`main` 用于继续开发，`combat26` 标记迁入时的版本。日常修改用 Git 提交，发布版本用标签记录。构建成品输出到 `Builds/` 或仓库外，Unity 缓存和机器本地设置由 `.gitignore` 排除。
+原独立仓库的 `combat26` 标签记录迁入时的版本。Unity 缓存和机器本地设置由 `.gitignore` 排除。
 
 - Windows 可从 Unity 菜单 **Mosslight → Build Windows Demo** 构建。批处理入口为 `BattleBuild.MakeWindows`。
 - WebGL 需安装同版本 Web 模块，批处理入口为 `BattleBuild.MakeWeb`。模板在 `Assets/WebGLTemplates/Mosslight`。

@@ -6,6 +6,7 @@ namespace Mosslight
     {
         private const float ArrowWidth = 19f;
         internal const float ContactDuration = 0.20f;
+        internal const float HealDuration = 0.47f;
         public static readonly Color WardColor = new Color32(123, 222, 239, 255);
         private static readonly Color Brass = new Color32(249, 196, 107, 255);
         private static readonly Color Danger = new Color32(242, 115, 94, 255);
@@ -21,12 +22,16 @@ namespace Mosslight
         private readonly BattleFxClip towerDust = new BattleFxClip("Foundry/tower-dust");
         private readonly BattleFxClip wardBlock = new BattleFxClip("Foundry/ward-block");
         private readonly BattleFxClip wardBreak = new BattleFxClip("Foundry/ward-break");
-        private readonly BattleFxClip bladeTip = new BattleFxClip("Foundry/blade-tip");
-        private readonly BattleFxClip bannerSweep = new BattleFxClip("Foundry/banner-sweep");
+        private readonly BattleFxClip guardSwing = new BattleFxClip("Combat/guard-swing");
+        private readonly BattleFxClip duelistThrust = new BattleFxClip("Combat/duelist-thrust");
+        private readonly BattleFxClip bannerSweep = new BattleFxClip("Combat/banner-sweep");
+        private readonly BattleFxClip grubClaw = new BattleFxClip("Combat/grub-claw");
+        private readonly BattleFxClip bruteSmash = new BattleFxClip("Combat/brute-smash");
+        private readonly BattleFxClip wardenCleave = new BattleFxClip("Combat/warden-cleave");
         private readonly BattleFxClip enemyClaw = new BattleFxClip("Foundry/enemy-claw");
         private readonly BattleFxClip heavyContact = new BattleFxClip("Foundry/heavy-contact");
         private readonly BattleFxClip sporeContact = new BattleFxClip("Foundry/spore-contact");
-        private readonly BattleFxClip medicineHeal = new BattleFxClip("Foundry/medicine-heal");
+        private readonly BattleFxClip medicineHeal = new BattleFxClip("Combat/medicine-pulse");
         private readonly BattleFxClip sporeFlight = new BattleFxClip("Foundry/spore-flight");
         private readonly BattleFxClip chillFlight = new BattleFxClip("Foundry/chill-flight");
         private readonly BattleFxClip hurtSoft = new BattleFxClip("Foundry/hurt-soft");
@@ -56,7 +61,8 @@ namespace Mosslight
         public void Verify()
         {
             foreach (var clip in new[] { emberFlight, emberContact, guardContact, towerDust, wardBlock, wardBreak,
-                bladeTip, bannerSweep, enemyClaw, heavyContact, sporeContact, medicineHeal, sporeFlight, chillFlight,
+                guardSwing, duelistThrust, bannerSweep, grubClaw, bruteSmash, wardenCleave, enemyClaw, heavyContact,
+                sporeContact, medicineHeal, sporeFlight, chillFlight,
                 hurtSoft, hurtWood, packScraps, bellEcho, armorPierce, bannerTempo, wardGranted, chillContact, bossCall }) clip.Verify();
         }
 
@@ -157,28 +163,37 @@ namespace Mosslight
             GUI.DrawTextureWithTexCoords(new Rect(at.x - cell / 2, at.y - cell / 2, cell, cell), atlas, source, true);
         }
 
-        public void DrawMelee(Fighter unit, Vector2 at, float progress, float scale)
-        {
-            if (unit.IsAlly && unit.Kind == (int)Role.Guard)
+        // The short shield and sword clips are anchored on the weapon. Sweeps and ground hits
+        // keep the source foot pivot. All of the atlases face right.
+        private (BattleFxClip Clip, float Size, float Duration, float? Forward) MeleeVisual(Fighter unit) =>
+            unit.IsAlly ? (Role)unit.Kind switch
             {
-                guardContact.Draw(at, progress, 0.55f * scale, mirrored: !unit.FacingRight);
-                return;
-            }
-            var (clip, size) = unit.IsAlly ? (Role)unit.Kind switch
-            {
-                Role.Duelist => (bladeTip, 0.48f),
-                Role.Bannerman => (bannerSweep, 0.40f),
-                _ => (heavyContact, 0.37f),
+                Role.Guard => (guardSwing, 0.80f, 0.13f, null),
+                Role.Duelist => (duelistThrust, 0.78f, 0.13f, null),
+                Role.Bannerman => (bannerSweep, 0.58f, 0.17f, 2f),
+                _ => (heavyContact, 0.37f, 0.13f, null)
             } : (Enemy)unit.Kind switch
             {
-                Enemy.Grub => (enemyClaw, 0.43f),
-                Enemy.Worm => (enemyClaw, 0.32f),
-                Enemy.Warden => (heavyContact, 0.55f),
-                Enemy.Brute => (heavyContact, 0.45f),
-                _ => (heavyContact, 0.37f),
+                Enemy.Grub => (grubClaw, 0.83f, 0.15f, -6f),
+                Enemy.Brute => (bruteSmash, 0.71f, 0.19f, -3f),
+                Enemy.Warden => (wardenCleave, 0.69f, 0.21f, 6f),
+                Enemy.Worm => (enemyClaw, 0.32f, 0.13f, null),
+                _ => (heavyContact, 0.37f, 0.13f, null)
             };
-            clip.Draw(at, progress, size * scale, mirrored: !unit.FacingRight,
-                opacity: (unit.IsAlly ? 1 : 0.70f) * (1 - Mathf.InverseLerp(0.56f, 1, progress)));
+
+        public float MeleeDuration(Fighter unit) => MeleeVisual(unit).Duration;
+
+        public void DrawMelee(Fighter unit, Vector2 feet, Vector2 weapon, float elapsed, float scale)
+        {
+            var (clip, size, duration, forward) = MeleeVisual(unit);
+            bool right = unit.LastAttackFacesRight;
+            var point = forward.HasValue
+                ? feet + new Vector2((right ? 1 : -1) * forward.Value * scale, -scale)
+                : weapon;
+            float progress = elapsed / duration;
+            float opacity = forward.HasValue || unit.IsAlly ? 1f : 0.70f;
+            clip.Draw(point, progress, size * scale, mirrored: !right,
+                opacity: opacity * (1 - Mathf.InverseLerp(forward.HasValue ? 0.72f : 0.56f, 1, progress)));
         }
 
         public void DrawHurt(Fighter unit, Vector2 at, float elapsed, float scale)
@@ -256,10 +271,9 @@ namespace Mosslight
 
         public void DrawHeal(Vector2 at, float elapsed, float scale)
         {
-            float progress = elapsed / 0.44f;
-            if (progress < 1)
-                medicineHeal.Draw(at, progress, .49f * scale,
-                    opacity: .88f * (1 - Mathf.InverseLerp(.62f, 1, progress)));
+            if (elapsed < 0 || elapsed >= HealDuration) return;
+            float progress = elapsed / HealDuration;
+            medicineHeal.Draw(at, progress, 0.86f * scale, opacity: 1 - Mathf.InverseLerp(0.70f, 1, progress));
         }
 
         public void DrawTowerDust(Vector2 feet, float elapsed, float scale, int damage)

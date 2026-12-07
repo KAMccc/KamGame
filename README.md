@@ -24,14 +24,15 @@ python -m http.server 8080 --bind 127.0.0.1
 node --test Window-Nook/core.test.cjs
 ```
 
-## 雾沼守灯 · Mosslight Expedition
+## 萝卜镇守卫 · Mosslight Expedition
 
-一款八关的卡牌守塔游戏。战前选择补给，战斗中开包部署英雄，守住信标后继续远征。
+当前 B4 版从菜园进入五波守卫战，战斗中开包部署动物英雄、释放战场技能。同一工程也保留雾沼守灯的八关远征模式。
 
-用 Unity Hub 添加 [MosslightExpedition](MosslightExpedition) 目录，选择 Unity `6000.4.10f1`，打开 [BattleDemo](MosslightExpedition/Assets/Scenes/BattleDemo.unity) 场景后点击 Play。[项目说明](MosslightExpedition/README.md)
+用 Unity Hub 添加唯一正式工程 [MosslightExpedition](MosslightExpedition)，选择 Unity `6000.4.10f1`，打开 [B4BattleDemo](MosslightExpedition/Assets/Scenes/B4BattleDemo.unity) 后点击 Play。B4 Windows 试玩版统一输出到 `outputs/MosslightExpedition/Windows/Carrot-Town.exe`。[项目说明](MosslightExpedition/README.md)
 
 在仓库根目录运行战斗规则测试。
 
 ```sh
+dotnet run --project MosslightExpedition/Tests/B4/B4Battle.Tests.csproj -c Release
 dotnet run --project MosslightExpedition/Tests/BattleRun.Tests.csproj -c Release
 ```

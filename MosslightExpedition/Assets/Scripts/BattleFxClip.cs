@@ -33,7 +33,8 @@ namespace Mosslight
             if (!Available) throw new InvalidOperationException($"Missing or invalid pixel effect atlas: {name}");
         }
 
-        public void Draw(Vector2 at, float progress, float scale, float angle = 0, bool mirrored = false, float opacity = 1)
+        public void Draw(Vector2 at, float progress, float scale, float angle = 0, bool mirrored = false, float opacity = 1,
+            float tailLength = float.PositiveInfinity)
         {
             if (!Available || opacity <= 0) return;
             int frame = Mathf.Min(frameCount - 1, (int)(Mathf.Clamp01(progress) * frameCount));
@@ -44,10 +45,26 @@ namespace Mosslight
             int drawPivotX = mirrored ? width - pivotX : pivotX;
             var destination = new Rect(at.x - drawPivotX * scale, at.y - pivotY * scale, width * scale, height * scale);
             var source = new Rect((column + (mirrored ? 1 : 0)) * u, 1 - (row + 1) * v, mirrored ? -u : u, v);
+            // Arrows reveal the shaft and wake as they clear the bow, starting with the tip.
+            float clip = Mathf.Max(0, at.x - tailLength - destination.xMin);
+            if (clip > 0)
+            {
+                float uvClip = source.width * (clip / destination.width);
+                source.x += uvClip;
+                source.width -= uvClip;
+                destination.xMin += clip;
+            }
 
             var previousColor = GUI.color;
             var previousMatrix = GUI.matrix;
-            if (angle != 0) GUIUtility.RotateAroundPivot(angle, at);
+            if (angle != 0)
+            {
+                // The atlas pivot is in battle coordinates. Rotate there first, then project
+                // the result through the battle viewport's translation and scale.
+                var pivot = new Vector3(at.x, at.y, 0);
+                GUI.matrix = previousMatrix * Matrix4x4.TRS(pivot, Quaternion.Euler(0, 0, angle), Vector3.one)
+                    * Matrix4x4.Translate(-pivot);
+            }
             GUI.color = new Color(1, 1, 1, opacity);
             GUI.DrawTextureWithTexCoords(destination, texture, source, true);
             GUI.color = previousColor;

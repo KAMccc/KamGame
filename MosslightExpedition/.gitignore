@@ -26,8 +26,8 @@
 *.opendb
 *.VC.db
 
-/[Tt]ests/bin/
-/[Tt]ests/obj/
+/[Tt]ests/**/bin/
+/[Tt]ests/**/obj/
 *.log
 *.tmp
 .DS_Store

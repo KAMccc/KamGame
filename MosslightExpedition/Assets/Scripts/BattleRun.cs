@@ -47,6 +47,8 @@ namespace Mosslight
         public float ShieldHealth { get; internal set; }
         public Fighter ShieldSource { get; internal set; }
         public float LastAttackAt { get; internal set; } = -1000;
+        internal bool LastAttackFacesRight { get; set; }
+        internal float LastHealAt { get; set; } = -1000;
         public float LastHurtAt { get; internal set; } = -1000;
         internal float LastImmediateHurtAt { get; set; } = -1000;
         internal int WardRevision { get; set; }
@@ -700,6 +702,7 @@ namespace Mosslight
             if (unit.Cooldown > 0) return;
             unit.Cooldown = RecoveryAfterAttack(unit);
             unit.LastAttackAt = Elapsed;
+            unit.LastAttackFacesRight = unit.FacingRight;
             Impact? rangedShot = null;
             if (!unit.AttacksInMelee)
             {
@@ -970,6 +973,7 @@ namespace Mosslight
             if (target == null) return false;
             float heal = Math.Min(missing, Talents.IsOwned(TalentId.MedicHealing) ? 18 : 14);
             target.Health += heal;
+            target.LastHealAt = Elapsed;
             medic.Cooldown = RecoveryAfterAttack(medic);
             medic.LastAttackAt = Elapsed;
             if (Math.Abs(target.Y - medic.Y) > 1) medic.FacingRight = target.Y < medic.Y;

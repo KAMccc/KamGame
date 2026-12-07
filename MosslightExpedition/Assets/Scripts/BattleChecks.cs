@@ -45,6 +45,8 @@ namespace Mosslight
             log("PASS ranged shield damage and lethal feedback wait for projectile arrival");
             VerifyUnitCues();
             log("PASS third strike, attack cadence, armor and chill cues follow combat triggers");
+            VerifyMeleeFacingAndHealing();
+            log("PASS melee facing stays locked through recovery and healing feedback tags the actual recipient");
             VerifyOverlappingRangedHits();
             log("PASS crossing ranged shots spend visible shield in arrival order and break it once");
             VerifyMedicProjectile(effects);
@@ -760,6 +762,36 @@ namespace Mosslight
             Require(siege.UnitCues.Any(cue => cue.Kind == UnitCueKind.PackBite && cue.Position.DistanceSquared(pod.Position) < 1) &&
                 siege.UnitCues.Any(cue => cue.Kind == UnitCueKind.BeaconBash && cue.Position.DistanceSquared(BattleRun.TowerPosition) < 1),
                 "Supply bites and beacon strikes move their feedback off units and onto the damaged object");
+        }
+
+        private static void VerifyMeleeFacingAndHealing()
+        {
+            var run = new BattleRun();
+            Require(run.TryStart(), "Start the facing fixture");
+            var roster = (List<Fighter>)run.Units;
+            var duelist = new Fighter(true, (int)Role.Duelist, 120, 10, 70, 0, 1, new Point(414, 250), 0) { Cooldown = 0 };
+            var enemy = new Fighter(false, (int)Enemy.Grub, 120, 10, 55, 0, 1, new Point(414, 205), 1) { Cooldown = 10 };
+            roster.AddRange(new[] { duelist, enemy });
+            run.Tick(0.05f);
+            Require(duelist.LastAttackAt == run.Elapsed && duelist.LastAttackFacesRight,
+                "An attack toward the right of the portrait camera captures right facing");
+            enemy.Position = new Point(414, 295);
+            run.Tick(0.05f);
+            Require(!duelist.FacingRight && duelist.LastAttackFacesRight,
+                "Retargeting across the attacker does not flip the strike that already started");
+            duelist.Cooldown = 0;
+            run.Tick(0.05f);
+            Require(duelist.LastAttackAt == run.Elapsed && !duelist.LastAttackFacesRight,
+                "The next strike captures the left facing");
+
+            var medic = new Fighter(true, (int)Role.Medic, 120, 10, 120, 0, 1, new Point(400, 274), 2) { Cooldown = 0 };
+            roster.Add(medic);
+            duelist.Health -= 28;
+            run.Tick(0.05f);
+            var heal = run.Impacts.Single(impact => impact.Kind == ImpactKind.Heal);
+            Require(heal.Target == duelist && heal.Time == duelist.LastHealAt && duelist.Health == 106 &&
+                medic.LastHealAt < 0 && enemy.LastHealAt < 0,
+                "The healing pulse belongs only to the unit that actually recovers health");
         }
 
         private static void VerifySingleSparkShot()

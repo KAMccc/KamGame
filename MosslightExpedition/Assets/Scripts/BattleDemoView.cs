@@ -32,6 +32,8 @@ namespace Mosslight
 
         private BattleRun run;
         private readonly List<Fighter> drawOrder = new List<Fighter>(24);
+        private readonly List<(Fighter Unit, Vector2 Feet, Vector2 Weapon, float Elapsed, float Scale, Matrix4x4 Matrix)> meleeDraws =
+            new List<(Fighter, Vector2, Vector2, float, float, Matrix4x4)>(16);
         private readonly List<(Vector2 From, Vector2 To, float At)> trail = new List<(Vector2, Vector2, float)>(24);
         private MistwatchArt art;
         private ExpeditionInk menuArt;
@@ -106,7 +108,7 @@ namespace Mosslight
                 Debug.Log("PASS all second-batch hero and enemy sprite frames loaded in player");
                 Debug.Log("PASS packaged melee attack frames and projectile sprite textures");
                 Debug.Log("PASS packaged pixel-art arrow contact atlas");
-                Debug.Log("PASS packaged PVFX Foundry Strict attack, hurt and skill atlases");
+                Debug.Log("PASS packaged PixelFX melee and healing atlases and Foundry Strict combat atlases");
                 Debug.Log("PASS packaged Simplified Chinese UI font");
                 BattleChecks.Verify(Debug.Log);
                 Application.Quit(0);
@@ -389,12 +391,20 @@ namespace Mosslight
                 }
             }
             drawOrder.Clear();
+            meleeDraws.Clear();
             drawOrder.AddRange(run.Units);
             drawOrder.Sort((left, right) => left.X.CompareTo(right.X));
             foreach (var unit in drawOrder)
                 if (showingBattle || unit.Alive) DrawFighter(unit);
             if (showingBattle)
             {
+                var matrix = GUI.matrix;
+                foreach (var melee in meleeDraws)
+                {
+                    GUI.matrix = melee.Matrix;
+                    effects.DrawMelee(melee.Unit, melee.Feet, melee.Weapon, melee.Elapsed, melee.Scale);
+                }
+                GUI.matrix = matrix;
                 foreach (var impact in run.Impacts) DrawImpact(impact);
                 DrawRangedContacts();
                 DrawUnitCues();
@@ -553,8 +563,10 @@ namespace Mosslight
             float size = FighterArtSize(unit);
             float hurtAgo = visualTime - visual.HurtAt;
             float attackAgo = visualTime - unit.LastAttackAt;
-            float strikeTime = guard ? 0.10f : 0.13f;
-            bool strike = alive && unit.AttacksInMelee && attackAgo < strikeTime;
+            float healAgo = visualTime - unit.LastHealAt;
+            bool strike = alive && unit.AttacksInMelee && attackAgo >= 0 && attackAgo < effects.MeleeDuration(unit);
+            bool facesRight = strike ? unit.LastAttackFacesRight : unit.FacingRight;
+            bool healing = alive && healAgo >= 0 && healAgo < BattleEffects.HealDuration;
             int pose = !alive ? 3 : strike ? 1 : hurtAgo < 0.12f ? 2 : attackAgo < (guard ? 0.16f : 0.20f) ? 1 : 0;
             if (mote && pose == 0 && unit.InReach && unit.Cooldown > 0 && unit.Cooldown <= 0.18f) pose = 4;
             float fadeTime = Mathf.Max(0.25f, unit.LastHurtAt + 0.6f - visual.HurtAt);
@@ -563,6 +575,11 @@ namespace Mosslight
             if (alive && visualTime >= unit.SlowVisibleAt && visualTime < unit.SlowedUntil)
                 color = Color.Lerp(color, new Color32(154, 197, 242, 255), 0.48f);
             if (pose == 2) color = Color.Lerp(color, Coral, 0.24f);
+            if (healing)
+            {
+                float pulse = 1 - Mathf.InverseLerp(0.05f, 0.21f, healAgo);
+                color = Color.Lerp(color, new Color32(186, 225, 153, 255), 0.29f * pulse);
+            }
             var rect = FighterArtRect(position, size);
             if (guard && alive)
             {
@@ -576,10 +593,12 @@ namespace Mosslight
                 rect.height -= squash;
             }
             if (!unit.IsAlly && unit.Kind == (int)Enemy.Warden && pose == 1)
-                rect.x += (unit.FacingRight ? 1 : -1) * 7 * Mathf.Sin(attackAgo / 0.20f * Mathf.PI);
+                rect.x += (facesRight ? 1 : -1) * 6 * (1 - Mathf.Clamp01(attackAgo / 0.19f));
             if (pose == 3) rect.height *= 0.74f + fade * 0.26f;
             if (alive) rect.y -= FighterHover(unit, visualTime);
             Tint(new Rect(position.x - size * 0.44f, position.y - 6, size * 0.88f, 23), glow, Alpha(Ink, fade * 0.90f));
+            var frame = art.FighterFrame(rect, unit, pose, strike, facesRight);
+            float fxScale = FighterFxScale(frame.Bounds.height);
             var matrix = GUI.matrix;
             if (alive)
             {
@@ -588,18 +607,19 @@ namespace Mosslight
                 GUI.matrix = matrix * Matrix4x4.Translate(foot) * Matrix4x4.Rotate(Quaternion.Euler(0, 0, tilt)) *
                     Matrix4x4.Translate(-foot);
             }
-            var frame = art.FighterFrame(rect, unit, pose, strike, unit.FacingRight);
             MistwatchArt.PaintFrame(frame.Bounds, frame.Image, frame.Mirrored, Alpha(color, fade));
             if (strike)
-                effects.DrawMelee(unit, MistwatchArt.FighterMount(unit, frame.Bounds, frame.Mirrored, true),
-                    attackAgo / strikeTime, FighterFxScale(frame.Bounds.height));
+                meleeDraws.Add((unit, new Vector2(rect.center.x, rect.yMax),
+                    MistwatchArt.FighterMount(unit, frame.Bounds, frame.Mirrored, true), attackAgo, fxScale, GUI.matrix));
             if (hurtAgo >= 0 && hurtAgo < 0.12f)
                 effects.DrawHurt(unit, MistwatchArt.FighterMount(unit, frame.Bounds, frame.Mirrored, false),
-                    hurtAgo, FighterFxScale(frame.Bounds.height));
+                    hurtAgo, fxScale);
             if (wardkeeper && alive)
                 DrawSeal(RectAt(new Vector2(position.x + (unit.FacingRight ? 0.39f : -0.39f) * size, position.y - 0.35f * size),
                     size * 0.35f, size * 0.35f), Emblem.Shield, BattleEffects.WardColor, 0.9f);
             GUI.matrix = matrix;
+            if (healing)
+                effects.DrawHeal(new Vector2(rect.center.x, rect.yMax), healAgo, fxScale);
             if (alive && unit.TargetsBeacon)
                 DrawSeal(RectAt(new Vector2(position.x, rect.y - 16), 19, 19), Emblem.Tower, Coral, 0.95f);
             if (alive && visual.Shield > 0)
@@ -614,19 +634,15 @@ namespace Mosslight
         {
             float elapsed = BattleVisualTime - impact.Time;
             float fade = Mathf.Clamp01(1 - elapsed / 0.5f);
-            var to = ToScreen(impact.To);
+            var to = impact.Kind == ImpactKind.Heal && impact.Target != null
+                ? FighterPosition(impact.Target) : ToScreen(impact.To);
             if (impact.Emitter != null)
             {
-                var from = ProjectileLaunch(impact.Emitter, impact.From, impact.FacesRight, impact.Time);
-                var contact = impact.Target != null ? FighterContact(impact.Target) :
-                    (Point: impact.To.DistanceSquared(BattleRun.TowerPosition) < 1 ? TowerFxMount(to, false) : to, Scale: WorldArtScale);
-                if (impact.Kind == ImpactKind.Heal)
+                if (impact.Kind != ImpactKind.Heal)
                 {
-                    var feet = impact.Target != null ? FighterPosition(impact.Target) : to;
-                    effects.DrawHeal(feet, elapsed, contact.Scale);
-                }
-                else
-                {
+                    var from = ProjectileLaunch(impact.Emitter, impact.From, impact.FacesRight, impact.Time);
+                    var contact = impact.Target != null ? FighterContact(impact.Target) :
+                        (Point: impact.To.DistanceSquared(BattleRun.TowerPosition) < 1 ? TowerFxMount(to, false) : to, Scale: WorldArtScale);
                     bool cold = IsColdShot(impact.Emitter);
                     if (BattleVisualTime < impact.ArrivesAt)
                         effects.DrawProjectile(impact.Kind, from, contact.Point, elapsed, WorldArtScale, impact.ArrivesAt - impact.Time, cold);

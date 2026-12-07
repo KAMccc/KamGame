@@ -1,0 +1,47 @@
+PixelFX combat clips recolored and retimed for Mosslight Expedition.
+
+https://github.com/patch-gg/pixelfx/tree/5294518ce7c72e48b6100a744596e0acf57f2826
+
+  guard-swing: src/fx/melee/sword-slash.js
+  duelist-thrust: src/fx/melee/thrust.js
+  banner-sweep: src/fx/melee/spear-sweep.js
+  grub-claw: src/fx/melee/claw-swipe.js
+  brute-smash: src/fx/melee/hammer-smash.js
+  warden-cleave: src/fx/melee/heavy-cleave.js
+  medicine-pulse: adapted from src/fx/status/poisoned.js
+  B4/heavy-cleave: src/fx/melee/heavy-cleave.js
+  B4/wind-arrow: src/fx/projectiles/arrow.js
+  B4/big-orb: src/fx/arcane/arcane-orb.js
+  B4/orb-burst: src/fx/arcane/mana-burst.js
+  B4/party-ring: src/fx/holy/heal-aoe.js
+  B4/bow-arrow: src/fx/projectiles/arrow.js
+  B4/blade-contact, wind-contact, violet-contact: src/fx/impacts/hit-spark.js
+  B4/guard-ripple: src/fx/impacts/shield-block.js
+  B4/fox-shield-thump: src/fx/impacts/blunt-hit.js
+  B4/fox-guard-parry: src/fx/impacts/parry.js
+  B4/cleave-sand: src/fx/melee/heavy-cleave.js
+  B4/gold-glint, heal-seed: src/fx/holy/sunburst.js
+  B4/heal-range, heal-mark: adapted from src/fx/holy/heal-aoe.js and src/fx/holy/_lib.js
+
+MIT License
+
+Copyright (c) 2026 Patch
+Copyright (c) 2026 Hugo Duprez
+
+Permission is hereby granted, free of charge, to any person obtaining a copy
+of this software and associated documentation files (the "Software"), to deal
+in the Software without restriction, including without limitation the rights
+to use, copy, modify, merge, publish, distribute, sublicense, and/or sell
+copies of the Software, and to permit persons to whom the Software is
+furnished to do so, subject to the following conditions:
+
+The above copyright notice and this permission notice shall be included in all
+copies or substantial portions of the Software.
+
+THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR
+IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,
+FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE
+AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
+LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
+OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
+SOFTWARE.
