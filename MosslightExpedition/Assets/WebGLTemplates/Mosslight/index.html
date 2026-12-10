@@ -3,7 +3,7 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-  <title>苔灯远征</title>
+  <title>{{{ PRODUCT_NAME === "Mosslight Expedition" ? "苔灯远征" : PRODUCT_NAME }}}</title>
   <link rel="icon" href="data:,">
   <style>
     *, *::before, *::after { box-sizing: border-box; }
@@ -14,10 +14,13 @@
       padding: env(safe-area-inset-top) env(safe-area-inset-right)
                env(safe-area-inset-bottom) env(safe-area-inset-left);
       overflow: hidden;
+      container-type: size;
     }
     canvas {
       display: block; width: min(100%, 56.25vh); width: min(100%, 56.25dvh);
-      height: 100%; min-height: 0; touch-action: none; outline: none; background: #0c1519;
+      width: min(100cqw, 56.25cqh);
+      height: auto; aspect-ratio: 9 / 16; max-height: 100%; min-height: 0;
+      touch-action: none; outline: none; background: #0c1519;
     }
     #loading { position: absolute; max-width: 85vw; text-align: center; }
     button { padding: .65em 1em; color: #221c12; background: #f7cb73; border: 0; border-radius: 6px; cursor: pointer; }
@@ -26,9 +29,9 @@
 </head>
 <body>
   <main>
-    <canvas id="game" tabindex="0" aria-label="苔灯远征游戏画面"></canvas>
+    <canvas id="game" width="540" height="960" tabindex="0" aria-label="游戏画面"></canvas>
     <div id="loading" role="status">
-      <p id="status">正在加载苔灯远征</p>
+      <p id="status">正在加载 {{{ PRODUCT_NAME === "Mosslight Expedition" ? "苔灯远征" : PRODUCT_NAME }}}</p>
       <progress id="progress" max="1" value="0" aria-label="加载进度"></progress>
       <button id="retry" type="button" hidden>重新加载</button>
       <noscript>请启用 JavaScript 后重新打开游戏。</noscript>

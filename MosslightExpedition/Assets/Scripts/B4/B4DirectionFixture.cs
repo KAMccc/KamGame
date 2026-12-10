@@ -1,4 +1,5 @@
 using System;
+using System.Collections.Generic;
 using System.Linq;
 using System.Numerics;
 
@@ -8,14 +9,19 @@ namespace Mosslight.B4
     internal sealed class B4DirectionFixture
     {
         public const float Step = 1f / 60;
+        public static readonly IReadOnlyList<Role> Roster = Array.AsReadOnly(new[]
+        {
+            Role.Fox, Role.Badger, Role.Owl, Role.Rabbit, Role.Sheep,
+        });
         public static readonly string[] Labels = { "E", "SE", "S", "SW", "W", "NW", "N", "NE" };
         public readonly B4Battle Battle = new B4Battle(seed: 7);
         public readonly B4Unit Hero, Target;
         public readonly Vector2 Direction;
         public readonly bool Skill;
 
-        public B4DirectionFixture(Role role, bool skill, int direction)
+        public B4DirectionFixture(Role role, bool skill, int direction, B4TalentLoadout? talents = null)
         {
+            Battle.Reset(Roster, talents: talents.GetValueOrDefault());
             Skill = skill;
             float angle = direction * (float)Math.PI / 4;
             Direction = new Vector2(MathF.Cos(angle), MathF.Sin(angle));

@@ -5,11 +5,17 @@ namespace Mosslight.B4
 {
     internal sealed partial class B4Battle
     {
-        private static readonly float[] SkillIntervals = { 7.5f, 6.3f, 7.2f, 6.7f, 5.6f };
-        private static readonly float[] SkillWindups = { .32f, .44f, .51f, .40f, .36f };
-        private static readonly float[] SkillRanges = { 34, 32, 112, 113, 96 };
-        private const float PartyHealRadius = 35, OrbRadius = 32;
-        internal const float GuardDuration = 2.35f;
+        private static readonly float[] SkillIntervals = { 7.5f, 6.3f, 7.2f, 6.7f, 5.6f, 4.8f, 5.8f, 6.3f };
+        private static readonly float[] SkillWindups = { .32f, .44f, .51f, .40f, .36f, .18f, .22f, .36f };
+        private static readonly float[] SkillRanges = { 34, 32, 112, 113, 96, 46, 32, 106 };
+        private const float PartyHealRadius = 38, PartyHealThreshold = .72f;
+        internal const float OrbRadius = 32;
+        internal const float GuardDuration = 2.8f;
+        internal const float FoxGuardUpgradeDuration = 3.5f;
+        private const int BadgerCleaveDamage = 48, BadgerCleaveBonus = 20;
+        private const int RabbitWindArrowDamage = 21, OwlOrbDamage = 43, MouseFrostDamage = 29;
+        private const int SheepHeal = 32, SheepHealBonus = 25;
+        internal float FoxGuardDuration => talents.Has(B4Talent.FoxGuard) ? FoxGuardUpgradeDuration : GuardDuration;
 
         private static void StartRecovery(B4Unit unit, float duration, bool skill)
         {
@@ -20,7 +26,14 @@ namespace Mosslight.B4
         private bool TryStartSkill(B4Unit unit)
         {
             if (unit.SkillCooldown > 0) return false;
-            var target = unit.Role == Role.Sheep ? FindHealTarget(unit) : FindOpponent(unit, SkillRanges[(int)unit.Role]);
+            float range = SkillRanges[(int)unit.Role];
+            var target = unit.Role switch
+            {
+                Role.Sheep => FindHealTarget(unit),
+                Role.CatAssassin => FindCatDashTarget(unit, range),
+                Role.MouseWizard => FindFrostTarget(unit, range),
+                _ => FindOpponent(unit, range)
+            };
             if (target == null) return false;
             Face(unit, target.Position);
             unit.Target = target;
@@ -42,22 +55,23 @@ namespace Mosslight.B4
             switch (unit.Role)
             {
                 case Role.Fox:
-                    unit.GuardTime = GuardDuration;
+                    unit.GuardTime = FoxGuardDuration;
                     unit.Recovery = 0;
                     var shield = unit.WeaponPoint(B4Pose.SkillHold);
                     cues.Add(new B4Cue(CueKind.GuardReady, shield, shield + direction, unit.Facing));
                     break;
                 case Role.Badger:
                     var blade = unit.WeaponPoint(B4Pose.SkillRelease);
-                    cues.Add(new B4Cue(CueKind.HeavyCleave, blade, blade + direction, unit.Facing, 38));
+                    int cleaveDamage = B4Damage.Direct(BadgerCleaveDamage, talents.Has(B4Talent.BadgerCleave) ? BadgerCleaveBonus : 0);
+                    cues.Add(new B4Cue(CueKind.HeavyCleave, blade, blade + direction, unit.Facing, cleaveDamage));
                     foreach (var enemy in units)
                     {
                         if (enemy.Allied || enemy.Health <= 0) continue;
                         var offset = enemy.Position - unit.Position;
                         if (offset.LengthSquared() > 39 * 39 || Vector2.Dot(Direction(unit.Position, enemy.Position, facing), direction) < .58f) continue;
                         cues.Add(new B4Cue(CueKind.CleaveContact, blade, enemy.Position - new Vector2(0, 7), unit.Facing));
-                        Hurt(enemy, 38);
-                        if (enemy.Health > 0) enemy.Position += direction * 6;
+                        Hurt(enemy, cleaveDamage);
+                        if (enemy.Health > 0) enemy.Position += direction * 9;
                     }
                     break;
                 case Role.Rabbit:
@@ -65,17 +79,18 @@ namespace Mosslight.B4
                     var bowAim = unit.SkillAim - new Vector2(0, 8);
                     var bowDirection = Direction(bow, bowAim, direction);
                     AddShotRelease(unit, bow, bow + bowDirection, true);
-                    for (int i = -1; i <= 1; i++)
+                    int arrows = talents.Has(B4Talent.RabbitArrows) ? 4 : 3;
+                    for (int i = 0; i < arrows; i++)
                     {
-                        var spread = Rotate(bowDirection, i * .40f);
+                        var spread = Rotate(bowDirection, (i - (arrows - 1) * .5f) * .40f);
                         shots.Add(new B4Shot(unit.Role, ShotKind.WindArrow, null, bow,
-                            bow + spread * 126, 16, .54f));
+                            bow + spread * 126, RabbitWindArrowDamage, .54f));
                     }
                     break;
                 case Role.Owl:
                     var wand = unit.WeaponPoint(B4Pose.SkillRelease);
                     AddShotRelease(unit, wand, unit.SkillAim, true);
-                    shots.Add(new B4Shot(unit.Role, ShotKind.BigOrb, null, wand, unit.SkillAim, 34, .63f));
+                    shots.Add(new B4Shot(unit.Role, ShotKind.BigOrb, null, wand, unit.SkillAim, OwlOrbDamage, .63f));
                     break;
                 case Role.Sheep:
                     if (target == null || !target.Allied || target.Health <= 0) break;
@@ -83,6 +98,17 @@ namespace Mosslight.B4
                     AddShotRelease(unit, flower, target.Position, true);
                     shots.Add(new B4Shot(unit.Role, ShotKind.PartyHeal, target, flower,
                         target.Position, 0, .34f));
+                    break;
+                case Role.CatAssassin:
+                    StartCatDash(unit, target);
+                    break;
+                case Role.HoundKnight:
+                    StartKnightGuard(unit);
+                    break;
+                case Role.MouseWizard:
+                    var crystal = unit.WeaponPoint(B4Pose.SkillRelease);
+                    AddShotRelease(unit, crystal, unit.SkillAim, true);
+                    shots.Add(new B4Shot(unit.Role, ShotKind.FrostSeed, null, crystal, unit.SkillAim, MouseFrostDamage, .29f));
                     break;
             }
         }
@@ -96,9 +122,21 @@ namespace Mosslight.B4
         {
             var before = shot.Progress;
             shot.Age += dt;
+            if (shot.Kind == ShotKind.ThornNeedle)
+                return ThornNeedleHit(shot, before) || shot.Progress >= 1;
             if (shot.Kind == ShotKind.WindArrow)
                 return WindArrowHit(shot, before) || shot.Progress >= 1;
             if (shot.Progress < 1) return false;
+            if (shot.Kind is ShotKind.PodSeed or ShotKind.MudClod)
+            {
+                LandSmallMonsterShot(shot);
+                return true;
+            }
+            if (shot.Kind == ShotKind.FrostSeed)
+            {
+                LandFrost(shot);
+                return true;
+            }
             if (shot.Kind == ShotKind.PartyHeal)
             {
                 ApplyPartyHeal(shot);
@@ -106,18 +144,24 @@ namespace Mosslight.B4
             }
             if (shot.Kind == ShotKind.BigOrb)
             {
-                cues.Add(new B4Cue(CueKind.OrbBurst, shot.Origin, shot.Destination, 1, OrbRadius));
+                float radius = talents.Has(B4Talent.OwlBurst) ? OrbRadius * 1.15f : OrbRadius;
+                cues.Add(new B4Cue(CueKind.OrbBurst, shot.Origin, shot.Destination, 1, radius));
                 foreach (var enemy in units)
-                    if (!enemy.Allied && Vector2.DistanceSquared(shot.Destination, enemy.Position) <= OrbRadius * OrbRadius)
+                    if (!enemy.Allied && Vector2.DistanceSquared(shot.Destination, enemy.Position) <= radius * radius)
                         Hurt(enemy, shot.Damage);
                 return true;
             }
             // Regular projectiles still finish visually if their target dies in flight.
-            var kind = shot.Role == Role.Rabbit ? CueKind.ArrowHit :
-                shot.Role == Role.Owl ? CueKind.ArcaneHit : CueKind.HolyHit;
+            var kind = shot.Role switch
+            {
+                Role.Rabbit => CueKind.ArrowHit, Role.Owl => CueKind.ArcaneHit,
+                Role.MouseWizard => CueKind.FrostBoltHit, _ => CueKind.HolyHit
+            };
             var point = shot.Aim;
-            cues.Add(new B4Cue(kind, shot.Origin, point, point.X < shot.Origin.X ? -1 : 1));
-            Hurt(shot.Target, shot.Damage);
+            bool guarded = shot.Source == null ? Hurt(shot.Target, shot.Damage) :
+                HurtWithHeroBasic(shot.Source, shot.Target, shot.Damage);
+            if (!guarded)
+                cues.Add(new B4Cue(kind, shot.Origin, point, point.X < shot.Origin.X ? -1 : 1));
             return true;
         }
 
@@ -142,8 +186,8 @@ namespace Mosslight.B4
             }
             if (target == null) return false;
             var point = shot.Origin + leg * best;
-            cues.Add(new B4Cue(CueKind.WindHit, shot.Origin, point, leg.X < 0 ? -1 : 1));
-            Hurt(target, shot.Damage);
+            if (!Hurt(target, shot.Damage))
+                cues.Add(new B4Cue(CueKind.WindHit, shot.Origin, point, leg.X < 0 ? -1 : 1));
             return true;
         }
 
@@ -152,12 +196,13 @@ namespace Mosslight.B4
             var primary = shot.Target;
             if (primary.Health <= 0) return;
             var center = primary.Position;
+            int heal = B4Damage.Direct(SheepHeal, talents.Has(B4Talent.SheepHeal) ? SheepHealBonus : 0);
             cues.Add(new B4Cue(CueKind.HealArea, shot.Origin, center, 1, PartyHealRadius));
             foreach (var ally in units)
             {
                 if (!ally.Allied || ally.Health <= 0 || ally.Health == ally.Maximum ||
                     Vector2.DistanceSquared(center, ally.Position) > PartyHealRadius * PartyHealRadius) continue;
-                ally.Health = Math.Min(ally.Maximum, ally.Health + 25);
+                ally.Health = Math.Min(ally.Maximum, ally.Health + heal);
                 cues.Add(new B4Cue(CueKind.Heal, shot.Origin, ally.Position, 1));
             }
         }

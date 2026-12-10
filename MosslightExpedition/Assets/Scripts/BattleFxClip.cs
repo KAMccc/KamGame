@@ -10,15 +10,19 @@ namespace Mosslight
         private readonly int width, height, columns, frameCount, pivotX, pivotY;
         public bool Available { get; }
 
-        public BattleFxClip(string name)
+        public BattleFxClip(string name) : this(name,
+            Resources.Load<Texture2D>("BattleArt/PixelFx/" + name),
+            Resources.Load<TextAsset>("BattleArt/PixelFx/" + name + "-frames")?.text)
+        {
+        }
+
+        internal BattleFxClip(string name, Texture2D texture, string metadata)
         {
             this.name = name;
-            string path = "BattleArt/PixelFx/" + name;
-            texture = Resources.Load<Texture2D>(path);
-            var metadata = Resources.Load<TextAsset>(path + "-frames");
+            this.texture = texture;
             if (metadata == null || texture == null) return;
             // The exporter writes frame size, column count, frame count, and the top-left-relative pivot.
-            var values = metadata.text.Split((char[])null, StringSplitOptions.RemoveEmptyEntries);
+            var values = metadata.Split((char[])null, StringSplitOptions.RemoveEmptyEntries);
             if (values.Length != 6 || !int.TryParse(values[0], out width) || !int.TryParse(values[1], out height) ||
                 !int.TryParse(values[2], out columns) || !int.TryParse(values[3], out frameCount) ||
                 !int.TryParse(values[4], out pivotX) || !int.TryParse(values[5], out pivotY)) return;
@@ -34,7 +38,7 @@ namespace Mosslight
         }
 
         public void Draw(Vector2 at, float progress, float scale, float angle = 0, bool mirrored = false, float opacity = 1,
-            float tailLength = float.PositiveInfinity)
+            float tailLength = float.PositiveInfinity, float horizontalScale = 1)
         {
             if (!Available || opacity <= 0) return;
             int frame = Mathf.Min(frameCount - 1, (int)(Mathf.Clamp01(progress) * frameCount));
@@ -43,7 +47,8 @@ namespace Mosslight
             int column = frame % columns;
             int row = frame / columns;
             int drawPivotX = mirrored ? width - pivotX : pivotX;
-            var destination = new Rect(at.x - drawPivotX * scale, at.y - pivotY * scale, width * scale, height * scale);
+            float scaleX = scale * horizontalScale;
+            var destination = new Rect(at.x - drawPivotX * scaleX, at.y - pivotY * scale, width * scaleX, height * scale);
             var source = new Rect((column + (mirrored ? 1 : 0)) * u, 1 - (row + 1) * v, mirrored ? -u : u, v);
             // Arrows reveal the shaft and wake as they clear the bow, starting with the tip.
             float clip = Mathf.Max(0, at.x - tailLength - destination.xMin);

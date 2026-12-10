@@ -6,9 +6,26 @@
   </PropertyGroup>
   <ItemGroup>
     <Compile Include="B4BattleTests.cs" />
+    <Compile Include="../../Assets/Scripts/B4/B4CampaignWaves.cs" />
+    <EmbeddedResource Include="../../Assets/Resources/B4CampaignWaves.csv" LogicalName="B4CampaignWaves.csv" />
+    <Compile Include="../../Assets/Scripts/B4/B4MonsterBalance.cs" />
+    <Compile Include="../../Assets/Scripts/B4/B4Damage.cs" />
+    <EmbeddedResource Include="../../Assets/Resources/B4MonsterBalance.csv" LogicalName="B4MonsterBalance.csv" />
+    <Compile Include="B4RelicOfferTests.cs" />
     <Compile Include="../../Assets/Scripts/B4/B4Battle.cs" />
+    <Compile Include="../../Assets/Scripts/B4/B4Battle.Patrol.cs" />
+    <Compile Include="../../Assets/Scripts/B4/B4Battle.Relics.cs" />
     <Compile Include="../../Assets/Scripts/B4/B4Battle.Skills.cs" />
     <Compile Include="../../Assets/Scripts/B4/B4Battle.PackSpells.cs" />
+    <Compile Include="../../Assets/Scripts/B4/B4Battle.Monsters.cs" />
+    <Compile Include="../../Assets/Scripts/B4/B4Battle.Elites.cs" />
+    <Compile Include="../../Assets/Scripts/B4/B4Battle.SmallMonsters.cs" />
     <Compile Include="../../Assets/Scripts/B4/B4DirectionFixture.cs" />
+    <Compile Include="../../Assets/Scripts/B4/B4Preparation.cs" />
+    <Compile Include="../../Assets/Scripts/B4/B4Preparation.Relics.cs" />
+    <Compile Include="../../Assets/Scripts/B4/B4Preparation.Talents.cs" />
+    <Compile Include="../../Assets/Scripts/B4/B4Preparation.Shop.cs" />
+    <Compile Include="../../Assets/Scripts/B4/B4TalentWeb.cs" />
+    <Compile Include="../../Assets/Scripts/B4/B4TalentLayout.cs" />
   </ItemGroup>
 </Project>

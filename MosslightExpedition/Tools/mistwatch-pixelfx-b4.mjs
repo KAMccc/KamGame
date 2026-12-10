@@ -61,6 +61,36 @@ async function bake(name, effect, frames, options = {}, offset = [0, 0]) {
 }
 
 await mkdir(output, { recursive: true });
+
+const firework = await loadEffect("explosions/firework-burst");
+await bake("victory-firework-gold", firework, sequence(0, 96, 3), { palette: amber, seed: 12, light: 0.50 });
+await bake("victory-firework-mint", firework, sequence(0, 96, 3), { palette: mint, seed: 17, light: 0.50 });
+const confetti = await loadEffect("ui/confetti");
+await bake("victory-confetti", confetti, sequence(0, 99, 3), {
+    palette: ["#cf5144", "#ed8e30", "#f7ce55", "#89b858", "#48a694", "#5c9fde", "#a472c7"],
+    seed: 11,
+    light: 0.35,
+});
+
+// The plaque and icon are from the town HUD. Bake the fitted track and two
+// fill strips. Unity clips the two fills to the real health and damage trail.
+const trackWidth = 94, trackHeight = 9;
+const hud = new Uint8Array(trackWidth * trackHeight * 3 * 4);
+const trackRows = [0x86522d, 0xa46a39, 0xc58d52, 0xc89257, 0xc89257, 0xc48a4e, 0xba7f44, 0xaa6d3a, 0x86522d];
+const healthRows = [0xa3552c, 0xffcc79, 0xffb653, 0xf49b3e, 0xec8c33, 0xe1802c, 0xd77529, 0xbd6025, 0xa3552c];
+const lostRows = [0xa3552c, 0xfff2ce, 0xffe2aa, 0xffda98, 0xffd28b, 0xf9c97d, 0xf4bc70, 0xdd9b51, 0xa3552c];
+const dividers = new Set([1, 2, 3, 4].map((i) => Math.round(i * trackWidth / 5)));
+for (const [strip, rows] of [trackRows, healthRows, lostRows].entries()) {
+    for (const [y, rgb] of rows.entries()) {
+        for (let x = 0; x < trackWidth; x++) {
+            const color = dividers.has(x) && y > 0 && y < trackHeight - 1 ? 0xb06b39 : rgb;
+            hud.set([color >> 16, (color >> 8) & 255, color & 255, 255],
+                (((strip * trackHeight + y) * trackWidth) + x) * 4);
+        }
+    }
+}
+await writeFile(join(output, "beacon-health.png"), encodePNG(trackWidth, trackHeight * 3, hud));
+
 const hit = await loadEffect("impacts/hit-spark");
 for (const [name, palette] of [["blade-contact", amber], ["wind-contact", teal], ["violet-contact", violet]])
     await bake(name, hit, [0, 1, 2, 3, 5, 7, 10, 14, 15], { palette, height: 20, aim: 0, light: 0.38 }, [0, -20]);

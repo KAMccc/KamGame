@@ -738,10 +738,9 @@ namespace Mosslight
         private void Write(Rect rect, string value, int size, Color color, TextAnchor anchor = TextAnchor.MiddleLeft, bool bold = false)
         {
             label.fontSize = size;
-            label.normal.textColor = color;
             label.fontStyle = bold ? FontStyle.Bold : FontStyle.Normal;
             label.alignment = anchor;
-            GUI.Label(rect, value, label);
+            GameText.DrawLabel(rect, value, label, color);
         }
 
         private Vector2 ToScreen(Point world)

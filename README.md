@@ -26,7 +26,7 @@ node --test Window-Nook/core.test.cjs
 
 ## 萝卜镇守卫 · Mosslight Expedition
 
-当前 B4 版从菜园进入五波守卫战，战斗中开包部署动物英雄、释放战场技能。同一工程也保留雾沼守灯的八关远征模式。
+当前 B4 版从菜园进入十关守卫战，每关十波，战斗中开包部署动物英雄、释放战场技能。同一工程也保留雾沼守灯的八关远征模式。
 
 用 Unity Hub 添加唯一正式工程 [MosslightExpedition](MosslightExpedition)，选择 Unity `6000.4.10f1`，打开 [B4BattleDemo](MosslightExpedition/Assets/Scenes/B4BattleDemo.unity) 后点击 Play。B4 Windows 试玩版统一输出到 `outputs/MosslightExpedition/Windows/Carrot-Town.exe`。[项目说明](MosslightExpedition/README.md)
 

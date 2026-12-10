@@ -8,26 +8,30 @@ namespace Mosslight.B4
 {
     public sealed partial class B4BattleView : MonoBehaviour
     {
-        private const int Width = 360, Height = 640, ActorCellWidth = 132, ActorCellHeight = 94;
+        private const int Width = B4Battle.ArenaWidth, Height = 640, ActorCellWidth = 132, ActorCellHeight = 94;
         private const float ActorScale = .60f, ActorFoot = 88 * ActorScale;
+        // The stone base meets the ground below the core's combat anchor.
+        private const float BeaconGroundOffset = 19;
         private static readonly Color Ink = new Color32(74, 38, 21, 255);
         private static readonly Color Gold = new Color32(255, 213, 115, 255);
         private static readonly Color Cream = new Color32(255, 239, 194, 255);
         private static readonly Color Panel = new Color32(52, 68, 32, 255);
-        private static readonly Rect SupplyCard = new Rect(285, 532, 46, 43);
-        private static readonly Rect PauseButton = new Rect(314, 52, 36, 19);
         private static readonly Color ValidDrop = new Color32(135, 235, 143, 255);
         private static readonly Color InvalidDrop = new Color32(225, 101, 78, 255);
-        private static readonly string[] HeroNames = { "狐狸盾卫", "獾剑士", "猫头鹰法师", "白兔弓手", "白绵羊牧师" };
+        private static readonly string[] HeroNames =
+            { "狐狸盾卫", "獾剑士", "猫头鹰法师", "白兔弓手", "白绵羊牧师", "黑猫刺客", "猎犬骑士", "灰鼠巫师" };
 
-        private readonly B4Battle battle = new B4Battle();
+        private B4Battle battle;
         private readonly List<B4Unit> sortedUnits = new List<B4Unit>();
-        private Texture2D arena, sprout, mushroom, shadow;
+        private Texture2D arena, mushroom, shadow;
         private Texture2D[] heroes;
         private GUIStyle largeText, smallText, buttonText;
-        private float time, animationTime;
+        private double time;
+        private float animationTime;
+        private int battleSpeed = 1;
         private const int NoPointer = -2, MousePointer = -1;
         private int packPointer = NoPointer, heldSlot = -1, lastTouchFrame = -1;
+        private B4Pack? heldPack;
         private Vector2 packPress, packDrag;
         private bool draggingPack;
 
@@ -37,17 +41,25 @@ namespace Mosslight.B4
 
         private void Awake()
         {
+            battle = new B4Battle();
             Application.targetFrameRate = 60;
             var arguments = Environment.GetCommandLineArgs();
             if (Array.IndexOf(arguments, "-b4-visual-check") >= 0) Application.runInBackground = true;
             LoadCarrotTown();
-            sprout = Asset("sprout"); mushroom = Asset("mushroom");
-            heroes = new[] { Asset("fox"), Asset("badger"), Asset("owl"), Asset("rabbit"), Asset("sheep") };
+            LoadPreparation();
+            LoadRelicArt();
+            LoadTalentArt();
+            mushroom = Asset("mushroom");
+            heroes = new[] { Asset("fox"), Asset("badger"), Asset("owl"), Asset("rabbit"), Asset("sheep"),
+                Asset("cat-assassin"), Asset("hound-knight"), Asset("mouse-wizard") };
             foreach (var texture in heroes)
                 if (texture.width != ActorCellWidth * 4 || texture.height != ActorCellHeight * 3 || texture.filterMode != FilterMode.Point)
                     throw new InvalidOperationException("Unexpected B4 pose atlas layout: " + texture.name);
             LoadCombatEffects();
+            LoadPatrolArt();
             LoadPackEffects();
+            LoadMonsters();
+            LoadVictoryEffects();
             shadow = new Texture2D(20, 8, TextureFormat.RGBA32, false) { filterMode = FilterMode.Point };
             for (int y = 0; y < shadow.height; y++)
                 for (int x = 0; x < shadow.width; x++)
@@ -59,43 +71,109 @@ namespace Mosslight.B4
             if (Array.IndexOf(arguments, "-b4-smoke") >= 0) StartCoroutine(SmokeTest());
             int capture = Array.IndexOf(arguments, "-b4-capture");
             if (capture >= 0 && capture + 1 < arguments.Length) StartCoroutine(CaptureCarrotTown(arguments[capture + 1]));
+            int hudCapture = Array.IndexOf(arguments, "-b4-capture-hud");
+            if (hudCapture >= 0 && hudCapture + 1 < arguments.Length)
+                StartCoroutine(CaptureBattleHud(arguments[hudCapture + 1]));
+            int prepCapture = Array.IndexOf(arguments, "-b4-capture-preparation");
+            if (prepCapture >= 0 && prepCapture + 1 < arguments.Length)
+                StartCoroutine(CapturePreparation(arguments[prepCapture + 1]));
+            int talentCapture = Array.IndexOf(arguments, "-b4-capture-talents");
+            if (talentCapture >= 0 && talentCapture + 1 < arguments.Length)
+                StartCoroutine(CaptureTalentWeb(arguments[talentCapture + 1]));
+            int monsterCapture = Array.IndexOf(arguments, "-b4-capture-monsters");
+            if (monsterCapture >= 0 && monsterCapture + 1 < arguments.Length)
+                StartCoroutine(CaptureMonsterPreview(arguments[monsterCapture + 1]));
+            int eliteCapture = Array.IndexOf(arguments, "-b4-capture-elites");
+            if (eliteCapture >= 0 && eliteCapture + 1 < arguments.Length)
+                StartCoroutine(CaptureElitePreview(arguments[eliteCapture + 1]));
+            int smallMonsterCapture = Array.IndexOf(arguments, "-b4-capture-small-monsters");
+            if (smallMonsterCapture >= 0 && smallMonsterCapture + 1 < arguments.Length)
+                StartCoroutine(CaptureSmallMonsterPreview(arguments[smallMonsterCapture + 1]));
+            int relicCapture = Array.IndexOf(arguments, "-b4-capture-relics");
+            if (relicCapture >= 0 && relicCapture + 1 < arguments.Length)
+                StartCoroutine(CaptureRelicFeedback(arguments[relicCapture + 1]));
+            int patrolCapture = Array.IndexOf(arguments, "-b4-capture-patrol");
+            if (patrolCapture >= 0 && patrolCapture + 1 < arguments.Length)
+                StartCoroutine(CapturePatrol(arguments[patrolCapture + 1]));
             if (Array.IndexOf(arguments, "-b4-fx-directions") >= 0)
                 StartCoroutine(PreviewDirections());
         }
 
         private void OnDestroy()
         {
+            if (talentHeaderFade != null) Destroy(talentHeaderFade);
             if (shadow != null) Destroy(shadow);
+#if !UNITY_WEBGL || UNITY_EDITOR
             if (townFont != null) Destroy(townFont);
+#endif
+            if (whistleRange != null) Destroy(whistleRange);
             ReleasePackEffects();
         }
 
         private void Update()
         {
+            if (page == TownPage.Talents)
+            {
+                ReadTalentTouches();
+                return;
+            }
             if (page != TownPage.Battle) return;
             ReadTouches();
+            AdvanceBattle(Time.unscaledDeltaTime);
+            talentToastLife = Mathf.Max(0, talentToastLife - Time.unscaledDeltaTime);
+            if (preparation.Reward > 0 && !captureFrozen)
+                roundResultAge = Mathf.Min(VictoryRevealTime + .5f, roundResultAge + Time.unscaledDeltaTime);
+            RecordBattleResult();
+            if (battle.Paused || battle.State != BattleState.Active ||
+                (heldSlot >= 0 && heldPack != battle.PackAt(heldSlot))) CancelPackGesture();
+        }
+
+        private void AdvanceBattle(float realTime)
+        {
+            if (captureFrozen || battle.Paused) return;
             const float step = 1f / 60;
-            time += Mathf.Min(.1f, Time.unscaledDeltaTime);
+            time += (double)Mathf.Min(.1f, realTime) * battleSpeed;
             while (time >= step)
             {
-                if (!captureFrozen)
-                {
-                    if (!battle.Paused) animationTime += step;
-                    battle.Step(step);
-                }
+                animationTime += step;
+                battle.Step(step);
                 time -= step;
             }
-            if (battle.Paused || battle.State != BattleState.Active) CancelPackGesture();
+        }
+
+        private void RecordBattleResult()
+        {
+            if (!preparation.InBattle || preparation.Reward > 0) return;
+            int gained = preparation.ObserveWaves(battle.CompletedWaves);
+            if (gained > 0)
+            {
+                talentToastPoints = gained;
+                talentToastLife = TalentToastDuration;
+            }
+            if (battle.State == BattleState.Victory)
+            {
+                preparation.Settle(true);
+                ArrangeVictoryHeroes();
+            }
+            else if (battle.State == BattleState.Defeat) preparation.Settle(false);
         }
 
         private void OnApplicationFocus(bool hasFocus)
         {
-            if (!hasFocus) CancelPackGesture();
+            if (!hasFocus)
+            {
+                CancelPackGesture();
+                CancelTalentGesture();
+            }
         }
 
         private void OnApplicationPause(bool isPaused)
         {
-            if (isPaused) CancelPackGesture();
+            if (isPaused)
+            {
+                CancelPackGesture();
+                CancelTalentGesture();
+            }
         }
 
         private void OnGUI()
@@ -118,7 +196,7 @@ namespace Mosslight.B4
             {
                 ReadMouse();
                 var aim = draggingPack && battle.PackAt(heldSlot) is B4Pack pack && B4Battle.IsSpell(pack)
-                    ? battle.AimSpell(pack, new NVector(packDrag.x, packDrag.y)) : null;
+                    ? battle.AimSpell(pack, new NVector(packDrag.x, packDrag.y), heldSlot) : null;
                 DrawArena(aim);
                 DrawInterface();
                 DrawDragPreview(aim);
@@ -148,30 +226,54 @@ namespace Mosslight.B4
             };
             smallText = new GUIStyle(largeText) { fontSize = 10 };
             buttonText = new GUIStyle(largeText) { fontSize = 19 };
+            hudText = new GUIStyle(largeText) { fontSize = 15 };
         }
 
         private void DrawArena(B4SpellAim? aim)
         {
             GUI.DrawTexture(new Rect(0, 0, Width, DockTop), arena);
+            DrawRubble();
+            DrawWaterImprint();
             DrawPackSpellGround();
+            DrawFrostFields();
+            DrawMonsterMudAndLandings();
+            DrawHeroRelicAim();
+            foreach (var unit in battle.Units) if (unit.Health > 0) DrawMonsterWarning(unit);
             if (aim.HasValue) DrawSpellAim(aim.Value);
             var tower = ToGui(B4Battle.Beacon);
-            DrawBeacon(tower);
             foreach (var cue in battle.Cues)
                 if (cue.Kind == CueKind.HealArea) DrawHealGround(cue);
             sortedUnits.Clear();
-            foreach (var unit in battle.Units) sortedUnits.Add(unit);
-            sortedUnits.Sort((a, b) => a.Position.Y.CompareTo(b.Position.Y));
+            foreach (var unit in battle.Units)
+                if (unit.Health > 0) sortedUnits.Add(unit);
+            var defeatedFlashes = battle.DefeatedFlashes;
+            for (int i = 0; i < defeatedFlashes.Count; i++) sortedUnits.Add(defeatedFlashes[i]);
+            sortedUnits.Sort((a, b) => UnitGroundY(a).CompareTo(UnitGroundY(b)));
+            float beaconGroundY = tower.y + BeaconGroundOffset;
+            bool drewBeacon = false;
             foreach (var unit in sortedUnits)
             {
+                if (!drewBeacon && UnitGroundY(unit) >= beaconGroundY)
+                {
+                    DrawBeacon(tower);
+                    drewBeacon = true;
+                }
+                if (unit.Health > 0 && unit.KnockbackTime > 0) DrawPackKnockback(unit);
+                DrawRelicUnitStatus(unit);
                 DrawUnit(unit);
+                if (unit.Health > 0 && unit.Allied && battle.InMonsterMud(unit.Position)) DrawMuddyFeet(unit);
+                if (unit.Health > 0 && !unit.Allied && battle.InFrostField(unit.Position)) DrawFrostStatus(unit);
                 if (aim.HasValue && aim.Value.Hits(unit)) DrawSpellTarget(unit, aim.Value.Pack);
             }
+            if (!drewBeacon) DrawBeacon(tower);
             DrawPackSpellEffects();
             foreach (var shot in battle.Shots) DrawShot(shot);
             foreach (var cue in battle.Cues) DrawCue(cue);
             foreach (var drop in battle.Drops) DrawDrop(drop);
         }
+
+        private float UnitGroundY(B4Unit unit) =>
+            battle.State == BattleState.Victory ? VictoryPosition(unit).y : unit.Position.Y;
 
         private void DrawBeacon(Vector2 tower)
         {
@@ -179,41 +281,61 @@ namespace Mosslight.B4
             if (battle.BeaconHealth <= 0) GUI.color = new Color(.69f, .58f, .45f);
             GUI.DrawTexture(new Rect(tower.x - 34, tower.y - 33, 68, 60), carrot, ScaleMode.ScaleToFit);
             GUI.color = tint;
-            Bar(new Rect(tower.x - 29, tower.y + 30, 58, 5), battle.BeaconHealth / (float)B4Battle.BeaconMaximum,
-                new Color32(171, 213, 62, 255));
         }
 
         private void DrawUnit(B4Unit unit)
         {
             var pos = ToGui(unit.Position);
             var old = GUI.color;
-            GUI.DrawTexture(new Rect(pos.x - (unit.Allied ? 10 : 7), pos.y - 3, unit.Allied ? 20 : 14, 6), shadow);
-            if (unit.HitFlash > 0 && unit.GuardTime <= 0) GUI.color = new Color(1, .82f, .59f, 1);
+            bool defeated = unit.Health <= 0;
+            bool celebrating = !defeated && unit.Allied && battle.State == BattleState.Victory;
+            if (celebrating) pos = VictoryPosition(unit);
+            float jump = celebrating ? VictoryJump(unit) : 0;
+            float shadowWidth = (unit.Allied ? 20 : EnemyBarWidth(unit.Role) * .84f) - jump * .38f;
+            float shadowHeight = unit.Role == Role.RootKing ? 15 : unit.Role == Role.BarkBeetle ? 12 : 6;
+            GUI.DrawTexture(new Rect(pos.x - shadowWidth * .5f, pos.y - shadowHeight * .5f, shadowWidth, shadowHeight), shadow);
+            if (unit.HitFlash > 0 && !celebrating)
+            {
+                // Tint the existing sprite quad. Its alpha still defines the silhouette.
+                float remaining = Mathf.Clamp01(unit.HitFlash / B4Unit.HitFlashDuration);
+                float strength = remaining * (2 - remaining);
+                if (unit.GuardTime > 0) strength *= unit.Role == Role.BarkBeetle ? .24f : .64f;
+                float alpha = defeated ? old.a * Mathf.Clamp01(remaining * 3) : old.a;
+                GUI.color = new Color(old.r, old.g * (1 - .74f * strength),
+                    old.b * (1 - .66f * strength), alpha);
+            }
             float bob = unit.Moving ? Mathf.Abs(Mathf.Sin(animationTime * 14 + pos.x * .1f)) * 2 : 0;
             if (unit.Allied)
             {
-                var pose = unit.Pose;
-                var pivot = ToGui(unit.PoseFeet(pose));
+                var pose = celebrating ? (jump > 4 ? B4Pose.Breathe : B4Pose.Idle) : unit.Pose;
+                var pivot = celebrating ? pos : ToGui(unit.PoseFeet(pose));
                 float width = ActorCellWidth * ActorScale;
-                GUI.DrawTextureWithTexCoords(new Rect(pivot.x - width * .5f,
-                    pivot.y - bob * .45f - ActorFoot, width, ActorCellHeight * ActorScale),
-                    heroes[(int)unit.Role], PoseUv(pose, unit.Facing), true);
-                DrawWeaponCharge(unit);
+                bool patrol = B4Battle.IsPatrolHero(unit.Role);
+                var rect = new Rect(pivot.x - width * .5f,
+                    pivot.y - (celebrating ? jump : patrol ? 0 : bob * .45f) - ActorFoot, width, ActorCellHeight * ActorScale);
+                if (patrol && (defeated || unit.Moving && pose is B4Pose.Idle or B4Pose.WalkNear or B4Pose.WalkFar))
+                    DrawPatrolSequence(unit, rect, defeated);
+                else
+                    GUI.DrawTextureWithTexCoords(rect, heroes[(int)unit.Role], PoseUv(pose, unit.Facing), true);
             }
             else
             {
-                float width = unit.Role == Role.Mushroom ? 21 : 19;
-                float height = unit.Windup > 0 ? 14 : 17 + bob;
-                float shift = unit.Recovery > .17f ? unit.Facing * 2 : 0;
-                GUI.DrawTextureWithTexCoords(new Rect(Mathf.Round(pos.x + shift - width * .5f), Mathf.Round(pos.y - height),
-                    width, height), unit.Role == Role.Mushroom ? mushroom : sprout,
-                    new Rect(unit.Facing < 0 ? 1 : 0, 0, unit.Facing, 1), true);
+                DrawMonster(unit, pos, bob);
+                if (!defeated)
+                {
+                    DrawMonsterStatuses(unit, pos, MonsterHeight(unit.Role));
+                    DrawMonsterGuard(unit);
+                }
             }
             GUI.color = old;
-            if (unit.Health < unit.Maximum)
-                Bar(new Rect(Mathf.Round(pos.x - 9), Mathf.Round(pos.y + 2), 18, 3),
+            if (defeated || celebrating) return;
+            if (unit.Allied) DrawWeaponCharge(unit);
+            float barWidth = unit.Allied ? 18 : EnemyBarWidth(unit.Role);
+            if (unit.Health < unit.Maximum || unit.Role == Role.RootKing)
+                Bar(new Rect(Mathf.Round(pos.x - barWidth / 2), Mathf.Round(pos.y + 2), barWidth, 3),
                     unit.Health / (float)unit.Maximum, unit.Allied ? new Color32(128, 205, 122, 255) : new Color32(207, 99, 63, 255));
-            if (unit.Stun > 0) goldGlint.Draw(pos - Vector2.up * 22, Mathf.Repeat(unit.Stun * 2, 1), .28f);
+            if (unit.PatrolShield > 0)
+                Fill(new Rect(Mathf.Round(pos.x - 9), Mathf.Round(pos.y + 2), 18 * unit.PatrolShield / (float)B4Battle.KnightShield, 2), Gold);
         }
 
         private static Rect PoseUv(B4Pose pose, int facing)
@@ -229,41 +351,43 @@ namespace Mosslight.B4
             if (t < 0) return;
             var at = ToGui(drop.Position);
             var from = drop.Opening ? at + new Vector2(0, -34) : new Vector2(FanCenter.x, DockTop - 10);
-            var pack = Vector2.Lerp(from, at, t) - Vector2.up * (Mathf.Sin(t * Mathf.PI) * 19);
+            var wrapperPosition = Vector2.Lerp(from, at, t) - Vector2.up * (Mathf.Sin(t * Mathf.PI) * 19);
             GUI.DrawTexture(new Rect(at.x - 8, at.y - 2, 16, 4), shadow);
-            DrawSeedPack(new Rect(pack.x - 9, pack.y - 23, 18, 24), 0, (int)drop.Role);
+            var wrapper = new Rect(wrapperPosition.x - 9, wrapperPosition.y - 23, 18, 24);
+            if (drop.SupplyPack is B4Pack supplyPack) DrawPackArt(wrapper, 0, supplyPack);
+            else DrawWrapper(wrapper, 0, drop.PurchaseOffer is int offer ? ShopCover(offer) : prepCareers[(int)drop.Role],
+                ScaleMode.ScaleToFit);
         }
 
         private void DrawInterface()
         {
             DrawBattleCounters();
+            DrawBeaconHealth();
+            DrawTalentToast();
             if (battle.State == BattleState.Opening)
             {
                 PanelFrame(new Rect(126, 51, 108, 21));
-                Label(new Rect(126, 51, 108, 21), "正在打开首发补给", smallText, Cream);
+                Label(new Rect(126, 51, 108, 21), "正在部署已购卡包", smallText, Cream);
             }
 
-            GUI.DrawTexture(new Rect(0, DockTop, Width, Height - DockTop), dock);
+            GUI.DrawTexture(new Rect(0, DockTop, Width, Height - DockTop), battleDock);
             DrawPackStorage();
+            DrawRelayHornReady();
             if (battle.State == BattleState.Opening || battle.State == BattleState.Active)
             {
-                if (Button(PauseButton, "暂停", smallText)) TogglePause();
-                if (battle.Paused)
+                DrawBattleRelics();
+                if (showRelicDetails && battle.Paused)
                 {
-                    PanelFrame(new Rect(83, 237, 194, 121));
-                    Label(new Rect(90, 247, 180, 29), "战斗暂停", largeText, Gold);
-                    if (Button(new Rect(108, 284, 144, 28), "继续守卫", buttonText)) TogglePause();
-                    if (Button(new Rect(126, 321, 108, 23), "返回菜园", smallText)) ShowGarden();
+                    DrawRelicDetails(inBattle: true);
+                    return;
                 }
+                DrawBattleControls();
+                if (battle.Paused) DrawBattlePause();
                 return;
             }
 
-            PanelFrame(new Rect(48, 215, 264, 145));
-            Label(new Rect(52, 227, 256, 30), battle.State == BattleState.Victory ? "保住收成！" : "萝卜失守", largeText, Gold);
-            Label(new Rect(52, 261, 256, 19),
-                battle.State == BattleState.Victory ? "成功击退五波菜园怪物" : $"守到了第 {battle.Wave} / {B4Battle.WaveCount} 波", smallText, Cream);
-            if (Button(new Rect(107, 287, 146, 28), "再守一次", buttonText)) ResetBattle();
-            if (Button(new Rect(126, 325, 108, 23), "返回菜园", smallText)) ShowGarden();
+            if (battle.State == BattleState.Victory) DrawVictoryResult();
+            else DrawDefeatResult();
         }
 
         private bool Button(Rect rect, string label, GUIStyle style)
@@ -278,12 +402,52 @@ namespace Mosslight.B4
         private void HandleKeyboard()
         {
             if (Event.current.type != EventType.KeyDown) return;
+            if (showClaspRanges)
+            {
+                if (Event.current.keyCode == KeyCode.Escape) showClaspRanges = false;
+                Event.current.Use();
+                return;
+            }
+            if (showRelicDetails)
+            {
+                if (Event.current.keyCode == KeyCode.Escape) showRelicDetails = false;
+                Event.current.Use();
+                return;
+            }
             if (page != TownPage.Battle)
             {
-                if (Event.current.keyCode == KeyCode.Space && page == TownPage.Garden) EnterBattle();
+                if (page == TownPage.Preparation && (inspectedOffer >= 0 || choosingCareer))
+                {
+                    if (Event.current.keyCode == KeyCode.Escape)
+                    {
+                        inspectedOffer = -1;
+                        choosingCareer = false;
+                        Event.current.Use();
+                    }
+                    return;
+                }
+                if (Event.current.keyCode == KeyCode.Space && page == TownPage.Garden) OpenPreparation();
+                else if (Event.current.keyCode == KeyCode.Space && page == TownPage.Preparation) StartPreparedBattle();
+                else if (Event.current.keyCode == KeyCode.Escape && page == TownPage.Talents) OpenPreparation();
                 else if (Event.current.keyCode == KeyCode.Escape && page != TownPage.Garden) ShowGarden();
                 else return;
                 Event.current.Use();
+                return;
+            }
+            if (battle.State == BattleState.Victory || battle.State == BattleState.Defeat)
+            {
+                if (battle.State == BattleState.Victory)
+                {
+                    if (Event.current.keyCode != KeyCode.Space) return;
+                    AdvanceVictoryResult();
+                    Event.current.Use();
+                }
+                else if (Event.current.keyCode == KeyCode.Space || Event.current.keyCode == KeyCode.R ||
+                    Event.current.keyCode == KeyCode.Escape)
+                {
+                    CompletePreparationRound();
+                    Event.current.Use();
+                }
                 return;
             }
             switch (Event.current.keyCode)
@@ -306,12 +470,30 @@ namespace Mosslight.B4
         {
             CancelPackGesture();
             battle.SetPaused(!battle.Paused);
+            supplyInspectUntil = 0;
+            inspectedBattleRelic = null;
+            showRelicDetails = false;
         }
 
-        private void ResetBattle()
+        private void CycleBattleSpeed() => battleSpeed = battleSpeed % 3 + 1;
+
+        private void ResetBattle(IReadOnlyList<Role> previewRoster = null)
         {
             CancelPackGesture();
-            battle.Reset();
+            time = 0;
+            animationTime = 0;
+            roundResultAge = 0;
+            selectedRelic = null;
+            showClaspRanges = false;
+            showRelicDetails = false;
+            supplyInspectUntil = 0;
+            inspectedBattleRelic = null;
+            talentToastLife = 0;
+            victoryPositions.Clear();
+            bool fromShop = previewRoster == null && preparation.InBattle;
+            battle.Reset(fromShop ? preparation.Opening : previewRoster, preparation.Round,
+                preparation.InBattle ? preparation.Loadout : default, preparation.Relics,
+                fromShop ? preparation.GetOpeningOffers() : null);
         }
 
         private void ReadMouse()
@@ -362,6 +544,7 @@ namespace Mosslight.B4
             heldSlot = PickPack(position);
             if (heldSlot < 0) return false;
             packPointer = pointer;
+            heldPack = battle.PackAt(heldSlot);
             packPress = packDrag = position;
             return true;
         }
@@ -375,8 +558,11 @@ namespace Mosslight.B4
         private void FinishPackGesture(Vector2 position)
         {
             MovePackGesture(position);
-            if (draggingPack) battle.TryUsePack(new NVector(position.x, position.y), heldSlot);
-            else battle.TryUsePack(storageSlot: heldSlot);
+            if (heldPack == battle.PackAt(heldSlot) && battle.PackArrivalProgress(heldSlot) >= 1)
+            {
+                if (draggingPack) battle.TryUsePack(new NVector(position.x, position.y), heldSlot);
+                else battle.TryUsePack(storageSlot: heldSlot);
+            }
             CancelPackGesture();
         }
 
@@ -384,37 +570,37 @@ namespace Mosslight.B4
         {
             packPointer = NoPointer;
             heldSlot = -1;
+            heldPack = null;
             draggingPack = false;
         }
 
         private void DrawDragPreview(B4SpellAim? aim)
         {
             if (!draggingPack || battle.PackAt(heldSlot) is not B4Pack pack) return;
+            bool overArena = new Rect(0, 0, Width, DockTop).Contains(packDrag);
             var ghost = new Rect(packDrag.x - 12, packDrag.y - 51, 24, 38);
-            if (pack == B4Pack.Pebble)
+            if (overArena)
             {
-                DrawPebbleDrag(ghost, aim.HasValue);
-                return;
+                if (!B4Battle.IsSpell(pack))
+                {
+                    bool valid = B4Battle.CanDeployAt(new NVector(packDrag.x, packDrag.y));
+                    DrawLandingIndicator(packDrag, valid ? ValidDrop : InvalidDrop);
+                }
+                else if (!aim.HasValue)
+                {
+                    DrawLandingIndicator(packDrag, pack == B4Pack.Pebble ? Cream : InvalidDrop);
+                }
             }
-            bool spell = B4Battle.IsSpell(pack);
-            bool valid = spell ? aim.HasValue : B4Battle.CanDeployAt(new NVector(packDrag.x, packDrag.y));
-            float x = packDrag.x, y = packDrag.y;
-            if (!spell || !valid)
-            {
-                Color color = valid ? ValidDrop : InvalidDrop;
-                Fill(new Rect(x - 13, y - 4, 26, 2), color);
-                Fill(new Rect(x - 13, y + 4, 26, 2), color);
-                Fill(new Rect(x - 13, y - 2, 2, 6), color);
-                Fill(new Rect(x + 11, y - 2, 2, 6), color);
-            }
+
+            var previous = GUI.color;
+            if (overArena) GUI.color = WithAlpha(previous, previous.a * .5f);
             DrawPackArt(ghost, 0, pack);
+            GUI.color = previous;
+            DrawPackRelicSeals(ghost, heldSlot, dragging: true);
         }
 
-        private static void Label(Rect rect, string text, GUIStyle style, Color color)
-        {
-            style.normal.textColor = color;
-            GUI.Label(rect, text, style);
-        }
+        private static void Label(Rect rect, string text, GUIStyle style, Color color) =>
+            GameText.DrawLabel(rect, text, style, color);
 
         private static void Fill(Rect rect, Color color)
         {
@@ -436,7 +622,30 @@ namespace Mosslight.B4
         private IEnumerator SmokeTest()
         {
             if (page != TownPage.Garden) throw new InvalidOperationException("B4 did not start in the garden.");
-            EnterBattle();
+            OpenPreparation();
+            StartPreparedBattle();
+            if (page != TownPage.Preparation) throw new InvalidOperationException("An empty order started a battle.");
+            preparation.SetShopFixture(0, 1, 2, 3, B4Preparation.CareerOffer(Role.Fox), B4Preparation.PatrolOffer);
+            if (!preparation.TryBuy(1)) throw new InvalidOperationException("Could not purchase the opening smoke packs.");
+            StartPreparedBattle();
+            if (page != TownPage.Battle || battle.Drops.Count != 3)
+                throw new InvalidOperationException("Only the three purchased packs may deploy.");
+            CycleBattleSpeed();
+            CycleBattleSpeed();
+            ResetBattle();
+            if (battle.Drops.Count != 3 || preparation.Coins != B4Preparation.StartingCoins - 7)
+                throw new InvalidOperationException("Restart must replay the paid order without charging it again.");
+            if (battleSpeed != 3) throw new InvalidOperationException("B4 restart did not keep X3.");
+            ReturnFromBattle();
+            StartPreparedBattle();
+            if (page != TownPage.Battle || battleSpeed != 3)
+                throw new InvalidOperationException("Returning through preparation did not keep X3.");
+            ReturnFromBattle();
+            preparation.Refund();
+            CheckBattleSpeed();
+            EnterBattle(B4DirectionFixture.Roster);
+            if (!B4Battle.IsHeroPoolPack(battle.NextSupplyPack))
+                throw new InvalidOperationException("B4 first supply preview must be a hero pool.");
             const float step = 1f / 60;
             for (int i = 0; i < 90 && battle.State == BattleState.Opening; i++) battle.Step(step);
             int allies = 0;
@@ -450,7 +659,7 @@ namespace Mosslight.B4
                 throw new InvalidOperationException("B4 fan accepted input before the pack landed.");
             for (int i = 0; i < 24; i++) battle.Step(step);
             Vector2 firstSlot = FanCenter;
-            if (PickPack(BasketLining.min + Vector2.one * 5) >= 0)
+            if (PickPack(new Vector2(37, 549)) >= 0)
                 throw new InvalidOperationException("B4 basket lining behaved like a pack.");
             if (!BeginPackGesture(MousePointer, firstSlot)) throw new InvalidOperationException("B4 pack input is disabled.");
             FinishPackGesture(ToGui(B4Battle.Beacon));
@@ -461,6 +670,7 @@ namespace Mosslight.B4
             FinishPackGesture(destination);
             if (battle.PackCount != 0 || battle.Drops.Count != 1 || ToGui(battle.Drops[0].Position) != destination)
                 throw new InvalidOperationException("B4 smoke drag deployment failed.");
+            battle.SetSupplyFixture(B4Pack.Pebble);
             for (int i = 0; i < 480; i++) battle.Step(step);
             if (battle.PackAt(0) != B4Pack.Pebble || !BeginPackGesture(MousePointer, firstSlot))
                 throw new InvalidOperationException("B4 smoke did not receive the previewed stone pack.");
@@ -471,16 +681,57 @@ namespace Mosslight.B4
             FinishPackGesture(firstSlot);
             if (battle.PackCount != 0 || battle.PackSpells.Count != 1 || battle.PackSpells[0].Aim.Pack != B4Pack.Pebble)
                 throw new InvalidOperationException("B4 smoke click skill failed.");
-            ResetBattle();
+            ResetBattle(B4DirectionFixture.Roster);
             if (battle.State != BattleState.Opening || battle.Drops.Count != 5 || packPointer != NoPointer)
                 throw new InvalidOperationException("B4 smoke restart failed.");
+            battle.SetSupplyFixture(B4Pack.BasicHero, B4Pack.UpgradeHero, B4Pack.PatrolHero, B4Pack.Cyclone);
             CheckFullStorage();
+            CheckVictorySettlement();
             ShowGarden();
             if (page != TownPage.Garden || packPointer != NoPointer)
                 throw new InvalidOperationException("B4 return to garden failed.");
             yield return null;
-            Debug.Log("B4 SMOKE PASS: 5 heroes, 8-second mixed supply, single and full fan input, hero drag, skill tap, invalid drop, restart and garden return.");
+            Debug.Log("B4 SMOKE PASS: speed inheritance on restart, defeat retry and next stage, new-run speed, pause, mixed supply, pack input, and first-win relic choice.");
             Application.Quit(0);
+        }
+
+        private void CheckBattleSpeed()
+        {
+            const float frameTime = 1f / 60;
+            int[] framesToSupply = { 480, 240, 160 };
+            double[] elapsed = new double[framesToSupply.Length];
+            for (int index = 0; index < framesToSupply.Length; index++)
+            {
+                battleSpeed = 1;
+                EnterBattle(B4DirectionFixture.Roster);
+                for (int tick = 0; battle.State == BattleState.Opening && tick < 100; tick++) battle.Step(frameTime);
+                if (battle.State != BattleState.Active) throw new InvalidOperationException("B4 speed fixture never started.");
+                for (int i = 0; i < index; i++) CycleBattleSpeed();
+                if (battleSpeed != index + 1) throw new InvalidOperationException("B4 speed selector skipped a speed.");
+
+                for (int frame = 1; frame < framesToSupply[index]; frame++) AdvanceBattle(frameTime);
+                if (battle.PackCount != 0) throw new InvalidOperationException("B4 sped-up supply arrived early.");
+                double beforePause = battle.CombatTime;
+                float beforeAnimation = animationTime;
+                TogglePause();
+                for (int frame = 0; frame < 60; frame++) AdvanceBattle(frameTime);
+                if (battle.CombatTime != beforePause || animationTime != beforeAnimation || battle.PackCount != 0)
+                    throw new InvalidOperationException("B4 speed continued advancing during pause.");
+                TogglePause();
+                AdvanceBattle(frameTime);
+                if (battle.PackCount != 1 || Math.Abs(animationTime - battle.CombatTime) > .001)
+                    throw new InvalidOperationException("B4 speed, animation and supply clocks did not match.");
+                elapsed[index] = battle.CombatTime;
+            }
+            if (Math.Abs(elapsed[0] - elapsed[1]) > .001 || Math.Abs(elapsed[0] - elapsed[2]) > .001)
+                throw new InvalidOperationException("B4 speed changed the simulation length.");
+            CycleBattleSpeed();
+            if (battleSpeed != 1) throw new InvalidOperationException("B4 speed did not wrap from X3 to X1.");
+            CycleBattleSpeed();
+            ResetBattle(B4DirectionFixture.Roster);
+            if (battleSpeed != 2) throw new InvalidOperationException("B4 restart did not keep X2.");
+            StartNewRun();
+            if (battleSpeed != 1) throw new InvalidOperationException("A new campaign must start at X1.");
         }
 
         private bool HasVisibleEnemy()

@@ -47,9 +47,10 @@ namespace Mosslight.B4
             var feet = ToGui(unit.Position);
             int face = unit.Facing;
             var weapon = ToGui(unit.WeaponPoint(unit.Pose));
+            if (DrawPatrolCharge(unit, weapon)) return;
             if (unit.GuardTime > 0)
             {
-                float held = B4Battle.GuardDuration - unit.GuardTime;
+                float held = battle.FoxGuardDuration - unit.GuardTime;
                 float phase = Mathf.Repeat(held / .80f, 1);
                 float opacity = Mathf.Clamp01(unit.GuardTime * 9) * Mathf.Lerp(1, .76f, Mathf.Clamp01(held * 4));
                 if (unit.HitFlash > 0)
@@ -107,6 +108,23 @@ namespace Mosslight.B4
             float p = shot.Progress;
             var at = Vector2.Lerp(from, to, p);
             float angle = Bearing(from, to);
+            if (shot.Kind == ShotKind.ThornNeedle)
+            {
+                DrawThornNeedle(from, at, angle, shot);
+                return;
+            }
+            if (shot.Kind is ShotKind.PodSeed or ShotKind.MudClod)
+            {
+                DrawSmallMonsterShot(at, angle, shot);
+                return;
+            }
+            if (shot.Role == Role.MouseWizard)
+            {
+                at.y -= Mathf.Sin(p * Mathf.PI) * 4;
+                iceFlight.Draw(at, Mathf.Repeat(shot.Age / .42f, 1),
+                    shot.Kind == ShotKind.FrostSeed ? .78f : .53f, angle);
+                return;
+            }
             if (shot.Role == Role.Rabbit)
             {
                 bool fan = shot.Kind == ShotKind.WindArrow;
@@ -162,13 +180,48 @@ namespace Mosslight.B4
             float tilt = Mathf.Clamp((at.y - from.y) * cue.Facing, -1, 1);
             switch (cue.Kind)
             {
+                case CueKind.CatDash:
+                case CueKind.CatImpact:
+                case CueKind.KnightReady:
+                case CueKind.KnightThrust:
+                case CueKind.KnightBlock:
+                case CueKind.FrostImpact:
+                case CueKind.FrostBoltHit:
+                    DrawPatrolCue(cue, from, at, angle);
+                    break;
+                case CueKind.Relic:
+                    DrawRelicCue(cue);
+                    break;
+                case CueKind.MonsterGuardBlock:
+                case CueKind.MonsterQuake:
+                case CueKind.MonsterRoots:
+                    DrawMonsterCue(cue);
+                    break;
+                case CueKind.PlowSweep:
+                case CueKind.PlowContact:
+                case CueKind.NeedleRelease:
+                case CueKind.NeedleContact:
+                    DrawEliteCue(cue, from, at, angle);
+                    break;
+                case CueKind.PodRelease:
+                case CueKind.PodBurst:
+                case CueKind.PodContact:
+                case CueKind.GnawContact:
+                case CueKind.BellRing:
+                case CueKind.BellHeal:
+                case CueKind.MudRelease:
+                case CueKind.MudSplash:
+                case CueKind.BurstPodBlast:
+                    DrawSmallMonsterCue(cue, from, at, angle);
+                    break;
                 case CueKind.ShieldContact:
                     OneShot(foxShieldThump, at, age, .23f, .37f, mirrored: left);
                     if (age >= .025f)
                         OneShot(towerDust, at + Vector2.up * 7, age - .025f, .38f, .48f, opacity: .84f);
                     break;
                 case CueKind.Slash:
-                    OneShot(sword, from, age, .60f, .72f, tilt * 22, mirrored: left);
+                    if (cue.Role == Role.CatAssassin) OneShot(catSwipe, from, age, .31f, .46f, angle);
+                    else OneShot(sword, from, age, .60f, .72f, tilt * 22, mirrored: left);
                     break;
                 case CueKind.SwordContact:
                     OneShot(bladeContact, at, age, .23f, .40f, angle);
@@ -195,7 +248,7 @@ namespace Mosslight.B4
                     OneShot(arcaneHit, at, age, .30f, .40f, angle);
                     break;
                 case CueKind.OrbBurst:
-                    OneShot(orbBurst, at, age, .62f, .48f, opacity: .89f);
+                    OneShot(orbBurst, at, age, .62f, .48f * cue.Radius / B4Battle.OrbRadius, opacity: .89f);
                     break;
                 case CueKind.HolyHit:
                     OneShot(goldGlint, at, age, .24f, .31f * Mathf.Clamp01(1 - age * 3), opacity: Mathf.Clamp01(1 - age * 4));
@@ -221,6 +274,9 @@ namespace Mosslight.B4
         {
             switch (cue.Role)
             {
+                case Role.MouseWizard:
+                    OneShot(goldGlint, at, cue.Age, .13f, cue.Empowered ? .26f : .17f, angle);
+                    break;
                 case Role.Rabbit:
                     OneShot(cue.Empowered ? healSeed : goldGlint, at, cue.Age, .13f,
                         cue.Empowered ? .20f : .14f, angle, opacity: .9f * Mathf.Clamp01(1 - cue.Age / .13f));

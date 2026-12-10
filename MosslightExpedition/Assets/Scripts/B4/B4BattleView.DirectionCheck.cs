@@ -51,7 +51,7 @@ namespace Mosslight.B4
             var grid = Matrix4x4.Scale(new Vector3(scale, scale, 1));
             GUI.matrix = grid;
             Fill(new Rect(0, 0, labels + width * 8, headings + height * 5), new Color32(42, 60, 50, 255));
-            GUI.Label(new Rect(0, 0, labels + width * 8, 24), directionTitle, largeText);
+            Label(new Rect(0, 0, labels + width * 8, 24), directionTitle, largeText, Cream);
             for (int direction = 0; direction < 8; direction++)
                 Label(new Rect(labels + direction * width, 24, width, 18), B4DirectionFixture.Labels[direction], smallText, Cream);
             for (int role = 0; role < 5; role++)

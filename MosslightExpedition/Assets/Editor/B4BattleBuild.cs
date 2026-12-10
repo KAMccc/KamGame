@@ -19,38 +19,65 @@ public static class B4BattleBuild
     }
 
     [MenuItem("Mosslight/Build B4 Windows Demo")]
-    public static void MakeWindows()
+    public static void MakeWindows() => Build(BuildTarget.StandaloneWindows64);
+
+    public static void MakeWeb() => Build(BuildTarget.WebGL);
+
+    private static void Build(BuildTarget target)
     {
         string[] args = Environment.GetCommandLineArgs();
+        bool web = target == BuildTarget.WebGL;
         int option = Array.IndexOf(args, "-b4-output");
         if (option >= 0 && (option + 1 >= args.Length || args[option + 1].StartsWith("-", StringComparison.Ordinal)))
-            throw new ArgumentException("Provide -b4-output followed by the Windows executable path.");
+            throw new ArgumentException("Provide a path after -b4-output.");
         string output = option >= 0
             ? Path.GetFullPath(args[option + 1])
             : Path.GetFullPath(Path.Combine(Application.dataPath, "..", "..", "outputs",
-                "MosslightExpedition", "Windows", "Carrot-Town.exe"));
+                "MosslightExpedition", web ? "Web" : Path.Combine("Windows", "Carrot-Town.exe")));
+        int version = Array.IndexOf(args, "-b4-version");
+        if (version >= 0 && (version + 1 >= args.Length || args[version + 1].StartsWith("-", StringComparison.Ordinal)))
+            throw new ArgumentException("Provide a version after -b4-version.");
+        if (web && !BuildPipeline.IsBuildTargetSupported(BuildTargetGroup.WebGL, BuildTarget.WebGL))
+            throw new InvalidOperationException("Install Web Build Support for this Unity Editor.");
         Directory.CreateDirectory(Path.GetDirectoryName(output));
         EnsureScene();
 
         int oldWidth = PlayerSettings.defaultScreenWidth, oldHeight = PlayerSettings.defaultScreenHeight;
+        int oldWebWidth = PlayerSettings.defaultWebScreenWidth, oldWebHeight = PlayerSettings.defaultWebScreenHeight;
         var oldMode = PlayerSettings.fullScreenMode;
         string oldName = PlayerSettings.productName;
+        string oldVersion = PlayerSettings.bundleVersion;
+        string oldTemplate = PlayerSettings.WebGL.template;
+        var oldCompression = PlayerSettings.WebGL.compressionFormat;
+        bool oldDecompression = PlayerSettings.WebGL.decompressionFallback;
+        bool oldHashes = PlayerSettings.WebGL.nameFilesAsHashes, oldDataCaching = PlayerSettings.WebGL.dataCaching;
         try
         {
             PlayerSettings.defaultScreenWidth = 540;
             PlayerSettings.defaultScreenHeight = 960;
             PlayerSettings.fullScreenMode = FullScreenMode.Windowed;
             PlayerSettings.productName = "萝卜镇守卫";
+            if (version >= 0) PlayerSettings.bundleVersion = args[version + 1];
+            if (web)
+            {
+                PlayerSettings.defaultWebScreenWidth = 540;
+                PlayerSettings.defaultWebScreenHeight = 960;
+                PlayerSettings.WebGL.template = "PROJECT:Mosslight";
+                PlayerSettings.WebGL.compressionFormat = WebGLCompressionFormat.Gzip;
+                PlayerSettings.WebGL.decompressionFallback = true;
+                PlayerSettings.WebGL.nameFilesAsHashes = true;
+                PlayerSettings.WebGL.dataCaching = false;
+            }
             BuildReport report = BuildPipeline.BuildPlayer(new BuildPlayerOptions
             {
                 scenes = new[] { ScenePath },
                 locationPathName = output,
-                target = BuildTarget.StandaloneWindows64,
+                target = target,
                 options = BuildOptions.None,
             });
             if (report.summary.result != BuildResult.Succeeded)
                 throw new InvalidOperationException("B4 build " + report.summary.result);
-            Debug.Log("B4 Windows build succeeded: " + output);
+            Debug.Log($"B4 {target} build succeeded: {output}");
         }
         finally
         {
@@ -58,6 +85,17 @@ public static class B4BattleBuild
             PlayerSettings.defaultScreenHeight = oldHeight;
             PlayerSettings.fullScreenMode = oldMode;
             PlayerSettings.productName = oldName;
+            PlayerSettings.bundleVersion = oldVersion;
+            if (web)
+            {
+                PlayerSettings.defaultWebScreenWidth = oldWebWidth;
+                PlayerSettings.defaultWebScreenHeight = oldWebHeight;
+                PlayerSettings.WebGL.template = oldTemplate;
+                PlayerSettings.WebGL.compressionFormat = oldCompression;
+                PlayerSettings.WebGL.decompressionFallback = oldDecompression;
+                PlayerSettings.WebGL.nameFilesAsHashes = oldHashes;
+                PlayerSettings.WebGL.dataCaching = oldDataCaching;
+            }
         }
     }
 

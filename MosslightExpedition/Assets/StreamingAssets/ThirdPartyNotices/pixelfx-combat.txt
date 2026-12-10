@@ -19,9 +19,29 @@ https://github.com/patch-gg/pixelfx/tree/5294518ce7c72e48b6100a744596e0acf57f282
   B4/guard-ripple: src/fx/impacts/shield-block.js
   B4/fox-shield-thump: src/fx/impacts/blunt-hit.js
   B4/fox-guard-parry: src/fx/impacts/parry.js
+  B4/Patrol/cat-swipe and cat-contact: src/fx/melee/sword-slash.js and src/fx/impacts/hit-spark.js
+  B4/Patrol/cat-flash-path and knight-rim: authored with the PixelFX painter
+  B4/Patrol/frost-field: circular field using PixelFX, inspired by src/fx/ice/frost-nova.js
+  B4/beacon-health: damage-trail timing inspired by src/fx/ui/health-bar-hit.js
+  B4/victory-firework-gold, victory-firework-mint: src/fx/explosions/firework-burst.js
+  B4/victory-confetti: src/fx/ui/confetti.js
   B4/cleave-sand: src/fx/melee/heavy-cleave.js
   B4/gold-glint, heal-seed: src/fx/holy/sunburst.js
   B4/heal-range, heal-mark: adapted from src/fx/holy/heal-aoe.js and src/fx/holy/_lib.js
+  B4/Packs/fire-ground, fire-front: battlefield adaptations of Fire Ring, Brazier and src/fx/fire/_lib.js flame tongues
+  B4/Packs/fire-wave-crest, fire-wave-trail: adapted from src/fx/fire/_lib.js flame tongues, Fire Ring heat bands and Wave Crash rolling crests
+  B4/Packs/pack-meteor-flight and pack-fireball-impact: battlefield adaptations of src/fx/fire/meteor.js
+  B4/Packs/fire-ring-ignition: battlefield adaptation of src/fx/fire/flame-pillar.js
+  B4/Packs/water-ground, water-crest, water-swell: battlefield adaptations of Wave Crash and Splash
+  B4/Packs/undertow-wave, undertow-breaker: wide Wave Crash-style crest and foam authored with the PixelFX painter
+  B4/Packs/earth-impact: radial adaptation of Earth Spike with Ground Slam shock fronts and Quake fault timing
+  B4/Packs/quake-warning: Quake fault timing adapted for the battlefield telegraph
+  B4/Packs/stone-impact: single-target adaptation of nature/boulder.js and the faceted-rock painter
+  B4/Packs/wind-burst, wind-funnel: directional B4 adaptation of nature/tornado.js
+  B4/Packs/triple-wind-funnel: an enhanced Tornado-inspired upright spiral authored with the PixelFX painter
+  B4/Packs/burning-status, stunned-status: monster-sized adaptations of status/burning.js and status/stunned.js
+  B4/Packs/bark-guard, bark-guard-block: traced bark-shield rim and a Parry-derived contact flash
+  B4/Packs/root-king-quake, root-king-spike: battle-sized adaptations of Quake and Earth Spike
 
 MIT License
 
