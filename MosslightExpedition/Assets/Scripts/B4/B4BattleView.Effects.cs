@@ -58,13 +58,14 @@ namespace Mosslight.B4
                     phase = 1 - Mathf.Clamp01(unit.HitFlash / B4Unit.HitFlashDuration);
                     opacity = 1;
                 }
-                foxGuardRim.Draw(ToGui(unit.PoseFeet(unit.Pose)), phase, ActorScale, mirrored: face < 0, opacity: opacity);
+                foxGuardRim.Draw(ToGui(unit.PoseFeet(unit.Pose)), phase, ActorScale * unit.VisualScale,
+                    mirrored: face < 0, opacity: opacity);
                 return;
             }
             if (unit.Role == Role.Fox && unit.Pose == B4Pose.AttackRelease)
             {
                 OneShot(foxBashRim, ToGui(unit.PoseFeet(unit.Pose)), unit.RecoveryLength - unit.Recovery,
-                    .13f, ActorScale, mirrored: face < 0);
+                    .13f, ActorScale * unit.VisualScale, mirrored: face < 0);
                 return;
             }
 
@@ -201,21 +202,23 @@ namespace Mosslight.B4
                 case CueKind.PlowContact:
                 case CueKind.NeedleRelease:
                 case CueKind.NeedleContact:
+                case CueKind.NeedleVictim:
                     DrawEliteCue(cue, from, at, angle);
                     break;
                 case CueKind.PodRelease:
                 case CueKind.PodBurst:
                 case CueKind.PodContact:
                 case CueKind.GnawContact:
-                case CueKind.BellRing:
                 case CueKind.BellHeal:
                 case CueKind.MudRelease:
                 case CueKind.MudSplash:
                 case CueKind.BurstPodBlast:
+                case CueKind.BurstPodContact:
                     DrawSmallMonsterCue(cue, from, at, angle);
                     break;
                 case CueKind.ShieldContact:
-                    OneShot(foxShieldThump, at, age, .23f, .37f, mirrored: left);
+                    float bashScale = cue.Variant == B4HeroVariant.Giant ? .45f : .37f;
+                    OneShot(foxShieldThump, at, age, .23f, bashScale, mirrored: left);
                     if (age >= .025f)
                         OneShot(towerDust, at + Vector2.up * 7, age - .025f, .38f, .48f, opacity: .84f);
                     break;
@@ -258,14 +261,29 @@ namespace Mosslight.B4
                     OneShot(healMark, at - Vector2.up * 14, age, .54f, .71f);
                     break;
                 case CueKind.GuardBlock:
-                    OneShot(foxGuardParry, at, age, .29f, .30f, mirrored: left, opacity: .78f);
-                    OneShot(wardBlock, at, age, .28f, .42f, mirrored: left, opacity: .70f);
+                    float guardScale = cue.Variant == B4HeroVariant.Giant ? 1.30f : 1;
+                    OneShot(foxGuardParry, at, age, .29f, .30f * guardScale, mirrored: left, opacity: .78f);
+                    OneShot(wardBlock, at, age, .28f, .42f * guardScale, mirrored: left, opacity: .70f);
                     break;
                 case CueKind.BeaconHit:
                     OneShot(towerDust, at, age, .29f, .54f);
                     break;
                 case CueKind.PackOpened:
                     OneShot(packScraps, at - Vector2.up * 7, age, .27f, .60f);
+                    if (cue.Variant == B4HeroVariant.Giant)
+                        OneShot(towerDust, at, age, .40f, .61f, opacity: .82f);
+                    if (cue.Variant == B4HeroVariant.Tiny)
+                    {
+                        OneShot(goldGlint, at + new Vector2(-9, -1), age, .29f, .16f);
+                        OneShot(goldGlint, at + new Vector2(10, -3), age, .26f, .13f);
+                    }
+                    if (cue.Variant != B4HeroVariant.None && age < .66f)
+                    {
+                        float opacity = Mathf.Clamp01((.66f - age) / .20f);
+                        var tag = new Rect(at.x - 18, at.y - 52 - age * 6, 36, 15);
+                        Paper(tag, WithAlpha(VariantColor(cue.Variant), opacity), 3);
+                        Label(tag, VariantName(cue.Variant), smallText, WithAlpha(Cream, opacity));
+                    }
                     break;
             }
         }

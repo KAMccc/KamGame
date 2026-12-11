@@ -109,6 +109,7 @@ public static class B4BattleBuild
         camera.backgroundColor = new Color32(19, 34, 29, 255);
         camera.cullingMask = 0;
         camera.orthographic = true;
+        camera.gameObject.AddComponent<AudioListener>();
         new GameObject("B4 Battle Demo").AddComponent<B4BattleView>();
         if (!EditorSceneManager.SaveScene(scene, ScenePath))
             throw new InvalidOperationException("Could not save B4 battle scene.");

@@ -33,6 +33,7 @@ namespace Mosslight.B4
             TalentPoints -= B4TalentWeb.Node(talent).Cost;
             learned |= B4TalentWeb.Bit(talent);
             if (talent == B4Talent.MarketIncome) CreditCoins(IncomeBonus);
+            CheckpointChanged?.Invoke();
             return true;
         }
 

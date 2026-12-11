@@ -5,12 +5,16 @@ namespace Mosslight.B4
     public sealed partial class B4BattleView
     {
         private const float FireFieldArtRadius = 38f, FireFieldFade = .30f;
+        // The existing sprites were authored for these footprints. Scale them from their original sizes.
+        private const float FireRingArtRadius = 48, QuakeArtRadius = 56;
+        private const float WaterArtWidth = 88, WaterArtDepth = 50, UndertowArtWidth = 132, UndertowArtDepth = 76;
+        private const float WindArtLength = 144, WindArtWidth = 32, CycloneArtLaneWidth = 40;
         private static readonly Color[] SpellColors =
         {
             new Color32(255, 247, 220, 255), new Color32(255, 116, 45, 255), new Color32(74, 217, 246, 255),
             new Color32(219, 150, 85, 255), new Color32(152, 247, 204, 255)
         };
-        private Texture2D fireArea, fireEdge, earthArea, targetRing;
+        private Texture2D fireArea, fireEdge, earthArea, earthEdge, targetRing;
         private BattleFxClip fireGround, fireFront, waterGround, waterCrest, waterSplash, earthImpact, windBurst, windFunnel, stoneImpact;
         private BattleFxClip burningStatus, stunnedStatus;
         private BattleFxClip packFireball, packFireballImpact, fireRing;
@@ -25,6 +29,7 @@ namespace Mosslight.B4
             fireArea = CircleMask(B4SpellAim.FireRadius, false);
             fireEdge = CircleMask(B4SpellAim.FireRadius, true);
             earthArea = CircleMask(B4SpellAim.EarthRadius, false);
+            earthEdge = CircleMask(B4SpellAim.EarthRadius, true);
             targetRing = CircleMask(13, true);
             fireGround = LoadPackClip("fire-ground");
             fireFront = LoadPackClip("fire-front");
@@ -67,6 +72,7 @@ namespace Mosslight.B4
             Destroy(fireArea);
             Destroy(fireEdge);
             Destroy(earthArea);
+            Destroy(earthEdge);
             Destroy(targetRing);
         }
 
@@ -113,8 +119,10 @@ namespace Mosslight.B4
                 switch (aim.Pack)
                 {
                     case B4Pack.Fire:
+                        if (spell.Age <= spell.FireWindow)
+                            DrawSpellFootprint(aim, SpellColor(aim.Pack), .07f, .33f);
                         fireGround.Draw(point, FireFieldProgress(spell), aim.FireSize / FireFieldArtRadius);
-                        OneShot(fireRing, point, spell.Age, .56f, aim.FireSize / B4SpellAim.FireRadius);
+                        OneShot(fireRing, point, spell.Age, .56f, aim.FireSize / FireRingArtRadius);
                         break;
                     case B4Pack.Fireball:
                         if (spell.Pulses == 0)
@@ -122,10 +130,10 @@ namespace Mosslight.B4
                         break;
                     case B4Pack.Water:
                     case B4Pack.Undertow:
-                        if (spell.Duration > B4PackSpell.WaterDuration)
-                            DrawSpellFootprint(aim, SpellColor(aim.Pack), .055f, .38f);
-                        float widthScale = aim.WaveWidth / B4SpellAim.WaterWidth;
-                        float depthScale = aim.WaveDepth / B4SpellAim.WaterDepth;
+                        float fade = Mathf.Clamp01((spell.Duration - spell.Age) / .26f);
+                        DrawSpellFootprint(aim, SpellColor(aim.Pack), .06f * fade, .36f * fade);
+                        float widthScale = aim.WaveWidth / WaterArtWidth;
+                        float depthScale = aim.WaveDepth / WaterArtDepth;
                         waterGround.Draw(point, spell.Age / spell.Duration, widthScale,
                             Bearing(Vector2.zero, ToGui(aim.Forward)), horizontalScale: depthScale / widthScale);
                         break;
@@ -134,17 +142,20 @@ namespace Mosslight.B4
                         {
                             float charge = Mathf.Clamp01(spell.Age / B4PackSpell.EarthWarning);
                             DrawSpellFootprint(aim, SpellColor(aim.Pack), Mathf.Lerp(.08f, .32f, charge), .75f * charge);
-                            quakeWarning.Draw(point, charge, aim.EarthSize / B4SpellAim.EarthRadius);
+                            quakeWarning.Draw(point, charge, aim.EarthSize / QuakeArtRadius);
                         }
                         else
                         {
-                            float scale = aim.EarthSize / B4SpellAim.EarthRadius;
-                            OneShot(earthImpact, point, spell.Age - B4PackSpell.EarthWarning, .61f, scale);
+                            float impactAge = spell.Age - B4PackSpell.EarthWarning;
+                            float fadeImpact = Mathf.Clamp01(1 - impactAge / .28f);
+                            DrawSpellFootprint(aim, SpellColor(aim.Pack), .13f * fadeImpact, .58f * fadeImpact);
+                            OneShot(earthImpact, point, impactAge, .61f, aim.EarthSize / QuakeArtRadius);
                         }
                         break;
                     case B4Pack.Wind:
                     case B4Pack.Cyclone:
-                        if (aim.Boosted) DrawSpellFootprint(aim, SpellColor(aim.Pack), .08f, .32f);
+                        if (spell.Age <= spell.SweepTravel)
+                            DrawSpellFootprint(aim, SpellColor(aim.Pack), .055f, .28f);
                         DrawWindLanes(spell, point, drawFunnel: false);
                         break;
                 }
@@ -173,6 +184,7 @@ namespace Mosslight.B4
                     break;
                 case B4Pack.Earth:
                     DrawGroundCircle(point, aim.EarthSize, earthArea, WithAlpha(EarthOutline, fill * 1.4f));
+                    DrawGroundCircle(point, aim.EarthSize, earthEdge, WithAlpha(EarthOutline, edge));
                     break;
                 case B4Pack.Undertow:
                 case B4Pack.Water:
@@ -230,7 +242,10 @@ namespace Mosslight.B4
                         DrawPackFireball(spell, point);
                         break;
                     case B4Pack.Water:
-                        OneShot(waterCrest, point, age, .73f, 1, Bearing(Vector2.zero, ToGui(aim.Forward)));
+                        float scale = aim.WaveWidth / WaterArtWidth;
+                        if (age < .73f)
+                            waterCrest.Draw(point, age / .73f, scale, Bearing(Vector2.zero, ToGui(aim.Forward)),
+                                horizontalScale: (aim.WaveDepth / WaterArtDepth) / scale);
                         DrawWaterSplash(aim, point, age);
                         break;
                     case B4Pack.Undertow:
@@ -248,8 +263,10 @@ namespace Mosslight.B4
         {
             if (spell.Pulses > 0)
             {
-                OneShot(packFireballImpact, point, spell.Age - B4PackSpell.FireballFlight, B4PackSpell.FireballImpact,
-                    B4SpellAim.FireballRadius / 18f);
+                float impactAge = spell.Age - B4PackSpell.FireballFlight;
+                float fade = Mathf.Clamp01(1 - impactAge / .18f);
+                DrawSpellFootprint(spell.Aim, SpellColor(spell.Aim.Pack), .12f * fade, .62f * fade);
+                OneShot(packFireballImpact, point, impactAge, B4PackSpell.FireballImpact, B4SpellAim.FireballRadius / 18f);
                 return;
             }
             var start = ToGui(B4Battle.Beacon) - Vector2.up * 16;
@@ -263,17 +280,23 @@ namespace Mosslight.B4
 
         private void DrawUndertow(B4PackSpell spell, Vector2 point)
         {
-            var forward = ToGui(spell.Aim.Forward);
-            var across = ToGui(spell.Aim.Across);
+            var aim = spell.Aim;
+            var forward = ToGui(aim.Forward);
+            var across = ToGui(aim.Across);
             if (across.y < 0) across = -across;
-            OneShot(undertowWave, point, spell.Age, .65f, 1, Bearing(Vector2.zero, forward));
-            var front = point + forward * (spell.SweepFront(spell.Age) - 6);
+            float scale = aim.WaveWidth / UndertowArtWidth;
+            if (spell.Age < .65f)
+                undertowWave.Draw(point, spell.Age / .65f, scale, Bearing(Vector2.zero, forward),
+                    horizontalScale: (aim.WaveDepth / UndertowArtDepth) / scale);
+            var front = point + forward * spell.SweepFront(spell.Age);
+            if (spell.Age <= spell.SweepTravel)
+                DrawSweepFront(front, across, aim.WaveWidth, new Color32(204, 252, 255, 255));
             for (int lane = -1; lane <= 1; lane++)
             {
                 float breakerAge = spell.Age - (lane == 0 ? .025f : .065f);
                 if (breakerAge < 0) continue;
-                var crest = front + across * (lane * spell.Aim.WaveWidth * .26f);
-                OneShot(undertowBreaker, crest, breakerAge, .48f, lane == 0 ? 1.02f : .81f,
+                var crest = front - forward * 6 + across * (lane * aim.WaveWidth * .26f);
+                OneShot(undertowBreaker, crest, breakerAge, .48f, scale * (lane == 0 ? 1.02f : .81f),
                     mirrored: (forward.x < 0) ^ (lane == -1), opacity: lane == 0 ? .88f : .70f);
             }
         }
@@ -298,21 +321,29 @@ namespace Mosslight.B4
                 if (drawFunnel)
                 {
                     var head = origin + forward * spell.SweepFront(spell.Age);
+                    if (spell.Age <= travel) DrawSweepFront(head, across, laneWidth, SpellColor(aim.Pack));
                     bool mirrored = (forward.x < 0) ^ (lane == -1);
                     if (aim.Pack == B4Pack.Cyclone)
-                        tripleWindFunnel.Draw(head, spell.Age / spell.Duration, lane == 0 ? 1.06f : .89f,
+                        tripleWindFunnel.Draw(head, spell.Age / spell.Duration,
+                            laneWidth / CycloneArtLaneWidth * (lane == 0 ? 1.06f : .89f),
                             mirrored: mirrored, opacity: lane == 0 ? .98f : .84f);
                     else
-                        windFunnel.Draw(head, progress, 1, mirrored: mirrored);
+                        windFunnel.Draw(head, progress, laneWidth / WindArtWidth, mirrored: mirrored);
                 }
                 else
                 {
-                    float scale = laneWidth / B4SpellAim.WindWidth;
+                    float scale = laneWidth / WindArtWidth;
                     windBurst.Draw(origin, progress, scale, Bearing(Vector2.zero, forward),
                         opacity: aim.Pack == B4Pack.Cyclone ? .50f : 1,
-                        horizontalScale: aim.WindReach / B4SpellAim.WindLength / scale);
+                        horizontalScale: aim.WindReach / WindArtLength / scale);
                 }
             }
+        }
+
+        private static void DrawSweepFront(Vector2 point, Vector2 across, float width, Color color)
+        {
+            var half = across * (width / 2);
+            SpellLine(point - half, point + half, 2, WithAlpha(color, .62f));
         }
 
         private static void DrawPackKnockback(B4Unit enemy)
@@ -340,8 +371,9 @@ namespace Mosslight.B4
             {
                 float laneAge = age - (.03f + Mathf.Abs(i) * .08f);
                 if (laneAge < 0) continue;
-                Vector2 at = point + across * (i * 26) + forward * (i == 0 ? 2 : 12);
-                OneShot(waterSplash, at, laneAge, .62f, i == 0 ? 1 : .81f, mirrored: i < 0);
+                float scale = aim.WaveWidth / WaterArtWidth;
+                Vector2 at = point + across * (i * 26 * scale) + forward * ((i == 0 ? 2 : 12) * aim.WaveDepth / WaterArtDepth);
+                OneShot(waterSplash, at, laneAge, .62f, scale * (i == 0 ? 1 : .81f), mirrored: i < 0);
             }
         }
 

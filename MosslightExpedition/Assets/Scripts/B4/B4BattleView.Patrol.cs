@@ -28,13 +28,12 @@ namespace Mosslight.B4
             frostField = LoadFx("B4/Patrol/frost-field");
         }
 
-        private void DrawPatrolSequence(B4Unit unit, Rect rect, bool defeated)
+        private void DrawPatrolDefeat(B4Unit unit, Rect rect)
         {
-            int column = defeated ? Mathf.Min(3, (int)(unit.DefeatAge * 7)) : (int)(unit.MotionTime * 12) % 4;
-            float v = defeated ? 0 : 5f / 6;
+            int column = Mathf.Min(3, (int)(unit.DefeatAge * 7));
             int face = unit.Facing;
             GUI.DrawTextureWithTexCoords(rect, patrolSequences[(int)unit.Role - (int)Role.CatAssassin],
-                new Rect((column + (face < 0 ? 1 : 0)) * .25f, v, face * .25f, 1f / 6), true);
+                new Rect((column + (face < 0 ? 1 : 0)) * .25f, 0, face * .25f, 1f / 6), true);
         }
 
         private void DrawFrostFields()

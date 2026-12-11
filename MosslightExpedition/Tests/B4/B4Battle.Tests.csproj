@@ -13,6 +13,7 @@
     <EmbeddedResource Include="../../Assets/Resources/B4MonsterBalance.csv" LogicalName="B4MonsterBalance.csv" />
     <Compile Include="B4RelicOfferTests.cs" />
     <Compile Include="../../Assets/Scripts/B4/B4Battle.cs" />
+    <Compile Include="../../Assets/Scripts/B4/B4Battle.Audio.cs" />
     <Compile Include="../../Assets/Scripts/B4/B4Battle.Patrol.cs" />
     <Compile Include="../../Assets/Scripts/B4/B4Battle.Relics.cs" />
     <Compile Include="../../Assets/Scripts/B4/B4Battle.Skills.cs" />
@@ -22,6 +23,7 @@
     <Compile Include="../../Assets/Scripts/B4/B4Battle.SmallMonsters.cs" />
     <Compile Include="../../Assets/Scripts/B4/B4DirectionFixture.cs" />
     <Compile Include="../../Assets/Scripts/B4/B4Preparation.cs" />
+    <Compile Include="../../Assets/Scripts/B4/B4Preparation.Checkpoint.cs" />
     <Compile Include="../../Assets/Scripts/B4/B4Preparation.Relics.cs" />
     <Compile Include="../../Assets/Scripts/B4/B4Preparation.Talents.cs" />
     <Compile Include="../../Assets/Scripts/B4/B4Preparation.Shop.cs" />

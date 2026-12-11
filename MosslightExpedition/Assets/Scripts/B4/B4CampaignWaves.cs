@@ -9,16 +9,18 @@ namespace Mosslight.B4
         internal readonly struct WavePlan
         {
             public readonly Role SmallA, SmallB, Elite;
+            public readonly bool FlankGroups;
             public readonly int CountA, CountB, EliteCount, BossCount;
             public readonly float Interval, EliteDelay, BossDelay, Rest;
 
             public WavePlan(Role smallA, int countA, Role smallB, int countB, Role elite,
-                int eliteCount, int bossCount, float interval, float eliteDelay, float bossDelay, float rest)
+                int eliteCount, int bossCount, float interval, float eliteDelay, float bossDelay, float rest, bool flankGroups)
             {
                 SmallA = smallA; CountA = countA;
                 SmallB = smallB; CountB = countB;
                 Elite = elite; EliteCount = eliteCount; BossCount = bossCount;
                 Interval = interval; EliteDelay = eliteDelay; BossDelay = bossDelay; Rest = rest;
+                FlankGroups = flankGroups;
             }
 
             public int SmallCount => CountA + CountB;
@@ -48,7 +50,7 @@ namespace Mosslight.B4
             using var stream = typeof(B4CampaignWaves).Assembly.GetManifestResourceStream(resource + ".csv");
             using var reader = new StreamReader(stream ?? throw new InvalidOperationException($"Missing embedded {resource}.csv."));
 #endif
-            if (reader.ReadLine() != "stage,wave,small_A,count_A,small_B,count_B,elite,elite_count,boss_count,spawn_seconds,elite_delay_seconds,boss_delay_seconds,rest_seconds")
+            if (reader.ReadLine() != "stage,wave,small_A,count_A,small_B,count_B,elite,elite_count,boss_count,spawn_seconds,elite_delay_seconds,boss_delay_seconds,rest_seconds,formation")
                 throw new FormatException($"Unexpected {resource}.csv header.");
 
             var result = new WavePlan[B4Preparation.StageCount, B4Battle.WaveCount];
@@ -58,7 +60,7 @@ namespace Mosslight.B4
                 lineNumber++;
                 if (string.IsNullOrWhiteSpace(line)) continue;
                 var cells = line.Split(',');
-                if (cells.Length != 13 ||
+                if (cells.Length != 14 ||
                     !ReadCount(cells[0], out int stage) || stage < 1 || stage > B4Preparation.StageCount ||
                     !ReadCount(cells[1], out int wave) || wave < 1 || wave > B4Battle.WaveCount ||
                     result[stage - 1, wave - 1].Total != 0 ||
@@ -72,11 +74,11 @@ namespace Mosslight.B4
                     !ReadSeconds(cells[9], out float interval) || interval <= 0 ||
                     !ReadSeconds(cells[10], out float eliteDelay) || (eliteCount > 0 && eliteDelay <= 0) ||
                     !ReadSeconds(cells[11], out float bossDelay) || (bossCount > 0 && bossDelay <= 0) ||
-                    !ReadSeconds(cells[12], out float rest))
+                    !ReadSeconds(cells[12], out float rest) || cells[13] is not ("spread" or "flanks"))
                     throw new FormatException($"Invalid or duplicate {resource}.csv row {lineNumber}.");
 
                 result[stage - 1, wave - 1] = new WavePlan(smallA, countA, smallB, countB, elite,
-                    eliteCount, bossCount, interval, eliteDelay, bossDelay, rest);
+                    eliteCount, bossCount, interval, eliteDelay, bossDelay, rest, flankGroups: cells[13] == "flanks");
                 rows++;
             }
             if (rows != result.Length)

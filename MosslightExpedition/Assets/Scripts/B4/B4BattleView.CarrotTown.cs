@@ -8,7 +8,7 @@ namespace Mosslight.B4
 {
     public sealed partial class B4BattleView
     {
-        private enum TownPage { Garden, Companions, Preparation, Talents, Battle }
+        private enum TownPage { Cover, Garden, RunMenu, Companions, Preparation, Talents, Battle }
 
         private const int DockTop = 508;
         private static readonly Vector2 FanCenter = new Vector2(137, 568);
@@ -21,22 +21,26 @@ namespace Mosslight.B4
             new (float, float)[] { (-77, -16), (-42, -9), (50, 13), (3, 0) },
             new (float, float)[] { (-78, -17), (-40, -10), (79, 17), (42, 9), (0, 0) },
         };
-        // Match the button artwork in CarrotTown/home on the 360 x 640 canvas.
-        private static readonly Rect StartButton = new Rect(73, 430, 218, 98);
-        private static readonly Rect CompanionsButton = new Rect(137, 538, 86, 69);
+        private static readonly Rect CoverEntry = new Rect(66, 483, 228, 84);
+        private static readonly Rect GardenEntry = new Rect(69, 454, 222, 82);
+        private static readonly Rect CompanionsButton = new Rect(122, 551, 116, 44);
+        private static readonly Rect StagePlaque = new Rect(20, 97, 193, 35);
         private static readonly string[] HeroDuties =
             { "举盾防御", "下劈重击", "大魔球术", "扇形风箭", "范围治疗", "穿影一闪", "举盾戳击", "霜晶法阵" };
         private static readonly string[] SkillNames = { "投石子", "燎原火阵", "横流", "地震", "逐风", "火球", "巨浪", "三重台风" };
         private readonly int[] fanSlots = new int[B4Battle.MaximumPackCapacity];
-        private Texture2D townHome, dock, battleDock, townHud, carrot, carrotIcon, beaconHealthArt, portraitFrame;
+        private Texture2D townCover, townSquare, townAction, dock, battleDock, townHud, carrot, carrotIcon, beaconHealthArt, portraitFrame;
+        private GUIStyle townTitle, townActionText;
         private Texture2D[] skillPacks;
         private Font townFont;
-        private TownPage page;
+        private TownPage page = TownPage.Cover;
         private bool captureFrozen;
 
         private void LoadCarrotTown()
         {
-            townHome = Asset("CarrotTown/home");
+            townCover = Asset("CarrotTown/home");
+            townSquare = Asset("CarrotTown/town-square");
+            townAction = Asset("CarrotTown/garden-action");
             arena = Asset("CarrotTown/arena-simple");
             dock = Asset("CarrotTown/dock");
             battleDock = Asset("CarrotTown/battle-dock-ivory");
@@ -63,14 +67,16 @@ namespace Mosslight.B4
         {
             if (page == TownPage.Preparation) { DrawPreparation(); return; }
             if (page == TownPage.Talents) { DrawTalentEntry(); return; }
-            GUI.DrawTexture(new Rect(0, 0, Width, Height), townHome);
-
-            if (page == TownPage.Garden)
+            if (page == TownPage.Cover)
             {
-                if (ArtworkButton(StartButton, "开园迎敌")) OpenPreparation();
-                if (ArtworkButton(CompanionsButton, "伙伴")) page = TownPage.Companions;
+                GUI.DrawTexture(new Rect(0, 0, Width, Height), townCover);
+                if (DrawTownAction(CoverEntry, CoverCaption)) EnterTownFromCover();
                 return;
             }
+
+            GUI.DrawTexture(new Rect(0, 0, Width, Height), townSquare);
+            if (page == TownPage.Garden) { DrawGardenHome(); return; }
+            if (page == TownPage.RunMenu) { DrawRunMenu(); return; }
 
             Fill(new Rect(0, 0, Width, Height), new Color(.12f, .15f, .06f, .51f));
             PanelFrame(new Rect(27, 134, 306, 386));
@@ -82,8 +88,50 @@ namespace Mosslight.B4
                 Label(new Rect(112, y + 3, 122, 36), HeroNames[i], buttonText, Cream);
                 Label(new Rect(223, y + 3, 83, 36), HeroDuties[i], smallText, Gold);
             }
-            if (Button(new Rect(115, 466, 130, 31), "返回菜园", buttonText)) ShowGarden();
+            if (Button(new Rect(115, 469, 130, 36), "返回主页", buttonText)) ShowGarden();
         }
+
+        private string CoverCaption => hasRun ? "继续游戏" : "开始游戏";
+        private string StageCaption => preparation.CampaignCleared ? "十关已通关" :
+            $"第 {preparation.Round} 关 · {preparation.StageName}";
+
+        private void DrawGardenHome()
+        {
+            townTitle ??= new GUIStyle(largeText) { fontSize = 26 };
+            DrawTalentArt(new Rect(88, 9, 184, 82), TalentArt.Title);
+            Label(new Rect(100, 38, 160, 42), "萝卜镇", townTitle, PrepText);
+
+            GUI.DrawTexture(StagePlaque, prepPurchase);
+            Label(new Rect(25, 96, 165, 34), StageCaption, hudText, PrepText);
+            Label(new Rect(184, 96, 21, 34), "›", largeText, PrepMuted);
+            if (ArtworkButton(StagePlaque, "本局进度")) page = TownPage.RunMenu;
+
+            var wallet = new Rect(224, 97, 116, 35);
+            GUI.DrawTexture(wallet, prepPurchase);
+            GUI.DrawTexture(new Rect(232, 104, 23, 18), beanIcon, ScaleMode.ScaleToFit);
+            Label(new Rect(258, 96, 73, 34), $"豆币 {preparation.Coins}",
+                preparation.Coins < 1000 ? hudText : smallText, PrepText);
+
+            if (DrawTownAction(GardenEntry, "开园迎敌")) EnterPreparationFromTown();
+            GUI.DrawTexture(CompanionsButton, prepPurchase);
+            GUI.DrawTextureWithTexCoords(new Rect(127, 554, 44, 34), heroes[(int)Role.Fox], PoseUv(B4Pose.Idle, 1), true);
+            Label(new Rect(171, 550, 55, 42), "伙伴", largeText, PrepText);
+            if (ArtworkButton(CompanionsButton, "伙伴")) page = TownPage.Companions;
+        }
+
+        private bool DrawTownAction(Rect rect, string caption)
+        {
+            townActionText ??= new GUIStyle(largeText) { fontSize = 26 };
+            GUI.DrawTexture(rect, townAction);
+            var face = new Rect(rect.x, rect.y + rect.height * .24f, rect.width, rect.height * .62f);
+            foreach (Vector2 offset in TownTextOutline)
+                Label(new Rect(face.position + offset, face.size), caption, townActionText, Ink);
+            Label(face, caption, townActionText, PrepCream);
+            return ArtworkButton(rect, caption);
+        }
+
+        private static readonly Vector2[] TownTextOutline =
+            { new Vector2(-1.5f, 0), new Vector2(1.5f, 0), new Vector2(0, -1.5f), new Vector2(0, 2) };
 
         private static bool ArtworkButton(Rect rect, string label)
         {
@@ -147,12 +195,15 @@ namespace Mosslight.B4
         {
             ResetBattle(previewRoster);
             page = TownPage.Battle;
+            UpdateAudioPause();
         }
 
         private void ShowGarden()
         {
+            if (page == TownPage.Battle) battleAudio.ResetBattle();
             CancelPackGesture();
             page = TownPage.Garden;
+            UpdateAudioPause();
         }
 
         private int OldestReadyPack()
@@ -270,7 +321,10 @@ namespace Mosslight.B4
                 int slot = fanSlots[index];
                 if (battle.PackAt(slot) is not B4Pack pack || (draggingPack && slot == heldSlot) ||
                     battle.PackArrivalProgress(slot) < 1) continue;
-                DrawPackRelicSeals(FanPackRect(index, count, pack, out _), slot);
+                var face = FanPackRect(index, count, pack, out _);
+                if (battle.RevealedVariantAt(slot) is { } hero)
+                    DrawVariantPackSeal(face, hero.Role, hero.Variant);
+                DrawPackRelicSeals(face, slot);
             }
 
             if (battle.State == BattleState.Active && !battle.Paused && !draggingPack)
@@ -278,11 +332,42 @@ namespace Mosslight.B4
                 int selected = packPointer == NoPointer ? PickPack(Event.current.mousePosition) : heldSlot;
                 if (battle.PackAt(selected) is B4Pack selectedPack)
                 {
-                    var hint = new Rect(102, DockTop - 25, 94, 21);
+                    bool revealed = variantReveal == VariantReveal.Basket && battle.RevealedVariantAt(selected).HasValue;
+                    var hint = revealed ? new Rect(96, DockTop - 24, 244, 21) : new Rect(102, DockTop - 25, 94, 21);
                     PanelFrame(hint);
-                    Label(hint, PackName(selectedPack), smallText, Cream);
+                    if (revealed && battle.RevealedVariantAt(selected) is { } hero)
+                    {
+                        string effect = hero.Variant == B4HeroVariant.Giant
+                            ? "更能扛，盾撞更远，走得慢" : "补位更快，生命较低";
+                        Label(hint, $"{VariantName(hero.Variant)}·{HeroNames[(int)hero.Role]}  {effect}", smallText, Cream);
+                    }
+                    else Label(hint, PackName(selectedPack), smallText, Cream);
                 }
             }
+        }
+
+        private static string VariantName(B4HeroVariant variant) => variant == B4HeroVariant.Giant ? "巨大" : "微小";
+
+        private static Color VariantColor(B4HeroVariant variant) =>
+            variant == B4HeroVariant.Giant ? new Color32(120, 56, 30, 255) : new Color32(30, 88, 81, 255);
+
+        private void DrawVariantRibbon(Rect rect, string label, Color background)
+        {
+            Paper(rect, background, 3);
+            Label(rect, label, smallText, Cream);
+        }
+
+        private void DrawVariantPackSeal(Rect face, Role role, B4HeroVariant variant, bool compact = false)
+        {
+            if (variant == B4HeroVariant.None || variantReveal == VariantReveal.Landing) return;
+            if (variantReveal == VariantReveal.FlagOnly)
+            {
+                DrawVariantRibbon(new Rect(face.center.x - 22, face.yMax - 13, 44, 14), "有变种", Ink);
+                return;
+            }
+            if (!compact)
+                DrawHeroPortrait(new Rect(face.center.x - 14, face.center.y - 13, 28, 22), role);
+            DrawVariantRibbon(new Rect(face.center.x - 14, face.yMax - 13, 28, 14), VariantName(variant), VariantColor(variant));
         }
 
         private static string PackName(B4Pack pack) => pack switch
@@ -372,10 +457,58 @@ namespace Mosslight.B4
             }
         }
 
+        private IEnumerator CaptureHeroVariants(string directory)
+        {
+            Application.runInBackground = true;
+            Directory.CreateDirectory(directory);
+            captureFrozen = true;
+            EnterBattle(B4DirectionFixture.Roster);
+            battle.SetVariantSupplyFixture((B4Pack.BasicHero, B4HeroVariant.Giant),
+                (B4Pack.BasicHero, B4HeroVariant.Tiny), (B4Pack.Water, B4HeroVariant.None));
+            while (battle.State == BattleState.Opening) battle.Step(BattleStep);
+            yield return new WaitForEndOfFrame();
+            SaveFrame(Path.Combine(directory, "01-supply-preview.png"));
+            AdvanceToPackCount(2);
+            if (battle.RevealedVariantAt(0) != (Role.Fox, B4HeroVariant.Giant) ||
+                battle.RevealedVariantAt(1) != (Role.Rabbit, B4HeroVariant.Tiny))
+                throw new InvalidOperationException("The two supply variants must be identifiable in the basket.");
+            yield return new WaitForEndOfFrame();
+            SaveFrame(Path.Combine(directory, "02-basket-reveal.png"));
+            int count = GetFanSlots();
+            int giantIndex = Array.IndexOf(fanSlots, 0, 0, count);
+            var card = FanPackRect(giantIndex, count, B4Pack.BasicHero, out _);
+            var post = new Vector2(91, 283);
+            if (!BeginPackGesture(MousePointer, card.center) || heldSlot != 0)
+                throw new InvalidOperationException("The giant pack must be draggable once it arrives.");
+            MovePackGesture(post);
+            yield return new WaitForEndOfFrame();
+            SaveFrame(Path.Combine(directory, "03-drag-giant.png"));
+            FinishPackGesture(post);
+            if (battle.PackAt(0).HasValue || !battle.TryUsePack(new NVector(245, 340), 1))
+                throw new InvalidOperationException("The tiny pack could not be used.");
+            for (int i = 0; i < 19; i++) battle.Step(BattleStep);
+            yield return new WaitForEndOfFrame();
+            SaveFrame(Path.Combine(directory, "04-both-landed.png"));
+            CycleBattleSpeed();
+            yield return new WaitForEndOfFrame();
+            SaveFrame(Path.Combine(directory, "05-battle-scale-x2.png"));
+            foreach (var unit in battle.Units)
+                unit.Recovery = 100;
+            for (int i = 0; i < 45; i++) battle.Step(BattleStep);
+            CycleBattleSpeed();
+            yield return new WaitForEndOfFrame();
+            SaveFrame(Path.Combine(directory, "06-battle-scale-x3.png"));
+            Debug.Log("B4 HERO VARIANT CAPTURE PASS");
+            Application.Quit(0);
+        }
+
         private IEnumerator CaptureCarrotTown(string directory)
         {
             Directory.CreateDirectory(directory);
             captureFrozen = true;
+            yield return new WaitForEndOfFrame();
+            SaveFrame(Path.Combine(directory, "launch-cover.png"));
+            EnterTownFromCover();
             yield return new WaitForEndOfFrame();
             SaveFrame(Path.Combine(directory, "main-menu.png"));
             EnterBattle(B4DirectionFixture.Roster);
@@ -413,10 +546,14 @@ namespace Mosslight.B4
             var offscreen = new NVector(1800, 1800);
             target.Position = offscreen;
             // Keep both monster silhouettes in the fire and water footage for the alpha regression.
-            for (int i = 0; i < 76; i++) battle.Step(step);
             B4Unit secondary = null;
-            foreach (var unit in battle.Units)
-                if (unit.Role == Role.Mushroom) { secondary = unit; break; }
+            for (int i = 0; i < 360 && secondary == null; i++)
+            {
+                foreach (var unit in battle.Units) unit.Recovery = 1000;
+                battle.Step(step);
+                foreach (var unit in battle.Units)
+                    if (unit.Role == Role.Mushroom) { secondary = unit; break; }
+            }
             if (secondary == null) throw new InvalidOperationException("Monster overlay capture did not spawn a mushroom.");
             secondary.Recovery = 1000;
             secondary.Position = offscreen;
@@ -458,6 +595,8 @@ namespace Mosslight.B4
                 });
                 target.Position = pack == B4Pack.Earth ? origin : origin + new NVector(1, 8);
                 target.Health = recordMotion ? 500 : 150;
+                var actors = (System.Collections.Generic.List<B4Unit>)battle.Units;
+                if (!actors.Contains(target)) actors.Add(target);
                 if (pack == B4Pack.Wind)
                 {
                     var direction = NVector.Normalize(origin - B4Battle.Beacon);
@@ -467,8 +606,25 @@ namespace Mosslight.B4
                 }
                 else if (pack == B4Pack.Fire || pack == B4Pack.Water || pack == B4Pack.Earth)
                 {
-                    secondary.Position = origin + new NVector(-19, 12);
+                    secondary.Position = origin + (pack switch
+                    {
+                        B4Pack.Earth => new NVector(-51, 34),
+                        B4Pack.Fire => new NVector(-45, -24),
+                        _ => new NVector(-48, 0)
+                    });
                     secondary.Health = recordMotion ? 500 : 150;
+                }
+                else if (pack == B4Pack.Fireball)
+                {
+                    secondary.Position = origin + new NVector(-23, 5);
+                    secondary.Health = 150;
+                }
+                if (!actors.Contains(secondary)) actors.Add(secondary);
+                foreach (var unit in actors)
+                {
+                    unit.Recovery = 1000;
+                    unit.Windup = 0;
+                    if (!unit.Allied && unit != target && unit != secondary) unit.Position = offscreen;
                 }
                 if (pack == B4Pack.Pebble)
                 {
@@ -544,9 +700,9 @@ namespace Mosslight.B4
             if (battle.PackAt(1) != B4Pack.Earth || battle.PackAt(2) != B4Pack.Fire)
                 throw new InvalidOperationException("The visual fixture did not automatically merge both pairs.");
             bool record = Array.IndexOf(Environment.GetCommandLineArgs(), "-b4-capture-merged-motion") >= 0;
-            if (!battle.TryUsePack(origin, 2)) throw new InvalidOperationException("Could not cast the merged fire ring.");
+            yield return CaptureMergedAim(directory, B4Pack.Fire, origin, 2);
             yield return CaptureMergedCast(directory, "FireRing", record, peak: 12, duration: 204);
-            if (!battle.TryUsePack(target.Position, 1)) throw new InvalidOperationException("Could not cast the merged earth quake.");
+            yield return CaptureMergedAim(directory, B4Pack.Earth, target.Position, 1);
             yield return CaptureMergedCast(directory, "Earth", record, peak: 30);
 
             // Draw both pairs from the normal supply schedule.
@@ -569,16 +725,37 @@ namespace Mosslight.B4
                 others[i].Position = tideAt + new NVector(-30 + i * 25, -22 + i * 13);
             }
             target.Position = tideAt + new NVector(14, -12);
+            others[0].Position = tideAt + NVector.Normalize(new NVector(78, -34)) * 71;
             target.Health = 150;
-            if (!battle.TryUsePack(tideAt, 1)) throw new InvalidOperationException("Could not cast the merged undertow.");
+            yield return CaptureMergedAim(directory, B4Pack.Undertow, tideAt, 1);
             yield return CaptureMergedCast(directory, "Undertow", record, peak: 12, duration: 132);
+            while (battle.PackSpells.Count > 0) battle.Step(1f / 60);
 
             var windAt = B4Battle.Beacon + new NVector(0, 42);
             for (int i = 0; i < others.Count; i++)
                 others[i].Position = windAt + new NVector((i - 1) * 43, 81 + i * 4);
-            target.Position = windAt + new NVector(58, 120);
-            if (!battle.TryUsePack(windAt, 2)) throw new InvalidOperationException("Could not cast the merged cyclone.");
+            target.Position = windAt + new NVector(65, 120);
+            yield return CaptureMergedAim(directory, B4Pack.Cyclone, windAt, 2);
             yield return CaptureMergedCast(directory, "Cyclone", record, peak: 22);
+        }
+
+        private IEnumerator CaptureMergedAim(string directory, B4Pack pack, NVector at, int slot)
+        {
+            int count = GetFanSlots();
+            int index = Array.IndexOf(fanSlots, slot, 0, count);
+            if (index < 0 || battle.PackAt(slot) != pack)
+                throw new InvalidOperationException($"Could not pick up the merged {pack}.");
+            var face = FanPackRect(index, count, pack, out _);
+            var pickup = face.center + Vector2.right * (index == count - 1 ? 0 : Mathf.Sign(face.center.x - FanCenter.x) * face.width * .39f);
+            if (PickPack(pickup) != slot || !BeginPackGesture(MousePointer, pickup))
+                throw new InvalidOperationException($"The merged {pack} is covered in the fan.");
+            var destination = ToGui(at);
+            MovePackGesture(destination);
+            yield return new WaitForEndOfFrame();
+            SaveFrame(Path.Combine(directory, $"aim-{pack}.png"));
+            FinishPackGesture(destination);
+            if (battle.PackAt(slot).HasValue)
+                throw new InvalidOperationException($"Could not cast the merged {pack}.");
         }
 
         private IEnumerator CaptureMergedCast(string directory, string skill, bool record, int peak, int duration = 60)

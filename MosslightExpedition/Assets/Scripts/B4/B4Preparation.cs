@@ -52,6 +52,7 @@ namespace Mosslight.B4
         public bool InBattle { get; private set; }
         public bool Won { get; private set; }
         public bool CampaignCleared => Round == StageCount && Reward > 0 && Won;
+        public event Action CheckpointChanged;
 
         public static IReadOnlyList<(Role Role, int Weight)> DropPool(int offer) =>
             offer == PatrolOffer ? PatrolPool : Offers[offer].Upgrade ? UpgradePool : BasicPool;
@@ -77,7 +78,11 @@ namespace Mosslight.B4
             ResolveTalentReward(won);
             Reward = StartingCoins + (won ? 2 : 0);
             ClearOrder();
-            if (won) OfferRelics();
+            if (won)
+            {
+                OfferRelics();
+                CheckpointChanged?.Invoke();
+            }
             else ClaimReward();
         }
 
@@ -87,6 +92,7 @@ namespace Mosslight.B4
             CreditCoins(Reward);
             ClaimTalentReward();
             RewardClaimed = true;
+            CheckpointChanged?.Invoke();
             return true;
         }
 
@@ -100,6 +106,7 @@ namespace Mosslight.B4
             InBattle = false;
             TalentReward = pendingMilestones = 0;
             BeginShopRound();
+            CheckpointChanged?.Invoke();
             return true;
         }
 

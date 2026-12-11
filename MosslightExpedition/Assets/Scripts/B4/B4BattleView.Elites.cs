@@ -9,7 +9,8 @@ namespace Mosslight.B4
 {
     public sealed partial class B4BattleView
     {
-        private static readonly Color NeedleWarning = new Color32(127, 38, 62, 255);
+        private static readonly Color NeedleTrail = new Color32(127, 38, 62, 255);
+        private static readonly Color Furrow = new Color32(129, 70, 34, 255);
 
         private void DrawEliteWarning(B4Unit unit)
         {
@@ -18,12 +19,7 @@ namespace Mosslight.B4
             var axis = ToGui(plow ? B4Battle.MonsterSkillDirection(unit) : B4Battle.NeedleDirection(unit));
             float length = plow ? B4Battle.PlowLength : B4Battle.NeedleLength;
             float width = plow ? B4Battle.PlowWidth : B4Battle.NeedleWidth;
-            float opacity = .17f + .25f * unit.Charge;
-            Color tint = plow ? MonsterWarning : NeedleWarning;
-            DrawRectFootprint(origin + axis * (length / 2), axis, length, width, tint, opacity, opacity + .25f);
-            if (!plow)
-                for (int i = 9; i < length; i += 11)
-                    SpellLine(origin + axis * i, origin + axis * (i + 5), 1, WithAlpha(tint, opacity + .25f));
+            DrawMonsterDamageStrip(origin, axis, length, width, unit.Charge);
         }
 
         private void DrawThornNeedle(Vector2 from, Vector2 at, float angle, B4Shot shot)
@@ -31,10 +27,30 @@ namespace Mosslight.B4
             var lift = new Vector2(0, B4Battle.NeedleHeight);
             float travelled = Vector2.Distance(from, at);
             var forward = travelled > 0 ? (at - from) / travelled : Vector2.zero;
-            from = at - lift - forward * Mathf.Min(14, travelled);
+            float wake = Mathf.Min(14, travelled);
+            from = at - lift - forward * wake;
             at -= lift;
-            SpellLine(from, at, 2, WithAlpha(NeedleWarning, .72f));
-            bowArrow.Draw(at, Mathf.Repeat(shot.Age * 3, 1), .52f, angle);
+            if (wake > 0) SpellLine(from, at, 2, WithAlpha(NeedleTrail, .78f));
+            bowArrow.Draw(at, Mathf.Repeat(shot.Age * 3, 1), .49f, angle, tailLength: wake);
+            Fill(new Rect(Mathf.Round(at.x) - 1, Mathf.Round(at.y) - 1, 2, 2), new Color32(255, 234, 174, 255));
+        }
+
+        private static void DrawPlowImpact(B4Cue cue, Vector2 source, Vector2 direction)
+        {
+            if (cue.Age >= .27f) return;
+            float life = 1 - cue.Age / .27f;
+            var across = new Vector2(-direction.y, direction.x);
+            DrawRectFootprint(source + direction * (B4Battle.PlowLength / 2), direction,
+                B4Battle.PlowLength, B4Battle.PlowWidth, Furrow, .24f * life, .48f * life);
+            for (int i = 0; i < 5; i++)
+            {
+                float distance = 13 + i * 11;
+                var tip = source + direction * distance;
+                var shoulder = tip - direction * 4;
+                var color = WithAlpha(new Color32(255, 219, 132, 255), .72f * life);
+                SpellLine(shoulder - across * 9, tip, 2, color);
+                SpellLine(shoulder + across * 9, tip, 2, color);
+            }
         }
 
         private void DrawEliteCue(B4Cue cue, Vector2 from, Vector2 at, float angle)
@@ -44,22 +60,20 @@ namespace Mosslight.B4
             {
                 case CueKind.PlowSweep:
                     var forward = (at - from).normalized;
-                    var across = new Vector2(-forward.y, forward.x);
-                    for (int i = 0; i < 5; i++)
-                    {
-                        var soil = from + forward * (9 + i * 11) + across * (i % 2 == 0 ? -4 : 4);
-                        OneShot(towerDust, soil, age, .34f, i == 2 ? .50f : .33f, angle, opacity: .78f);
-                    }
+                    OneShot(towerDust, from + forward * 17, age, .29f, .42f, angle, opacity: .70f);
+                    OneShot(towerDust, from + forward * 48, age, .30f, .38f, angle, opacity: .60f);
                     break;
                 case CueKind.PlowContact:
-                    OneShot(foxShieldThump, from - Vector2.up * 6, age, .22f, .28f, angle);
-                    OneShot(towerDust, from, age, .34f, .45f, angle);
+                    OneShot(towerDust, from, age, .26f, .48f, angle);
                     break;
                 case CueKind.NeedleRelease:
-                    OneShot(goldGlint, from, age, .18f, .40f, angle);
+                    OneShot(goldGlint, from, age, .10f, .26f, angle);
                     break;
                 case CueKind.NeedleContact:
-                    OneShot(bladeContact, at, age, .24f, .38f, angle);
+                    OneShot(bladeContact, at, age, .12f, .23f, angle);
+                    break;
+                case CueKind.NeedleVictim:
+                    OneShot(bladeContact, at - Vector2.up * 11, age, .17f, .24f);
                     break;
             }
         }
@@ -118,7 +132,7 @@ namespace Mosslight.B4
                         if (i < 2) others[i].Position = new NVector(225 + 30 * i, 417 - 10 * i);
                         else others[i].Health = 0;
                     }
-                    bool sawRelease = false, sawContact = false;
+                    bool sawRelease = false, sawContact = false, sawFlight = false;
                     for (int frame = 0; frame < 100; frame++)
                     {
                         foreach (var unit in battle.Units)
@@ -128,17 +142,21 @@ namespace Mosslight.B4
                         animationTime += step;
                         bool released = !sawRelease && battle.Cues.Any(cue => cue.Kind == release);
                         bool contacted = !sawContact && battle.Cues.Any(cue => cue.Kind == contact);
-                        if (frame == 35 || released || contacted || (bearing == 0 && frame % 2 == 0))
+                        bool airborne = !plow && !sawFlight &&
+                            battle.Shots.Any(shot => shot.Kind == ShotKind.ThornNeedle && shot.Progress >= .10f);
+                        if (frame == 35 || released || contacted || airborne || (bearing == 0 && frame % 2 == 0))
                         {
                             yield return new WaitForEndOfFrame();
                             string name = frame == 35 ? "windup" : contacted ? "contact" : "release";
                             if (bearing == 0 && frame % 2 == 0) SaveFrame(Path.Combine(path, $"{frame:D3}.png"));
                             if (frame == 35 || released || contacted) SaveFrame(Path.Combine(path, name + ".png"));
+                            if (airborne) SaveFrame(Path.Combine(path, "flight.png"));
                         }
                         sawRelease |= released;
                         sawContact |= contacted;
+                        sawFlight |= airborne;
                     }
-                    if (!sawRelease || !sawContact || heroes[2].Health != heroes[2].Maximum ||
+                    if (!sawRelease || !sawContact || (!plow && !sawFlight) || heroes[2].Health != heroes[2].Maximum ||
                         heroes[1].Health == heroes[1].Maximum ||
                         (heroes[0].Health < heroes[0].Maximum) != plow)
                         throw new InvalidOperationException($"{role} direction {bearing} capture missed its hit or edge case.");

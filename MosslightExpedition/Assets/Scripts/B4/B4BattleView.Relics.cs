@@ -137,9 +137,14 @@ namespace Mosslight.B4
             var confirm = new Rect(105, details.yMax + 13, 150, 36);
             RelicChoiceFrame(confirm, ready ? RelicChoiceAmber : RelicPaper, Ink);
             Label(confirm, "确认领取", relicButton, ready ? Ink : new Color32(143, 112, 78, 255));
-            if (ready && GUI.Button(confirm, GUIContent.none, GUIStyle.none) &&
-                preparation.TryClaimRelic(selectedRelic.Value))
-                selectedRelic = null;
+            if (ready && GUI.Button(confirm, GUIContent.none, GUIStyle.none)) ConfirmRelicChoice();
+        }
+
+        private void ConfirmRelicChoice()
+        {
+            if (!selectedRelic.HasValue || !preparation.TryClaimRelic(selectedRelic.Value)) return;
+            selectedRelic = null;
+            if (page == TownPage.Preparation) CompletePreparationRound();
         }
 
         private static string RelicUseDescription(B4Relic relic) => relic switch

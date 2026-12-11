@@ -11,6 +11,7 @@ namespace Mosslight.B4
         BarkBeetle, PlowBeast, ThornWasp, RootKing
     }
     internal enum BattleState { Opening, Active, Victory, Defeat }
+    internal enum B4HeroVariant { None, Giant, Tiny }
     internal enum CueKind
     {
         Shield, Slash, ArrowHit, ArcaneHit, HolyHit, Heal, BeaconHit, PackOpened,
@@ -18,7 +19,8 @@ namespace Mosslight.B4
         ShieldContact, SwordContact, CleaveContact, ShotRelease, MonsterGuard, MonsterQuake, MonsterRoots, MonsterGuardBlock, Relic,
         CatDash, CatImpact, KnightReady, KnightThrust, KnightBlock, FrostImpact, FrostBoltHit,
         PlowSweep, PlowContact, NeedleRelease, NeedleContact,
-        PodRelease, PodBurst, PodContact, GnawContact, BellRing, BellHeal, MudRelease, MudSplash, BurstPodBlast
+        PodRelease, PodBurst, PodContact, GnawContact, BellRing, BellHeal, MudRelease, MudSplash, BurstPodBlast,
+        NeedleVictim, BurstPodContact
     }
     internal enum ShotKind { Normal, WindArrow, BigOrb, PartyHeal, FrostSeed, ThornNeedle, PodSeed, MudClod }
     // Atlas cells follow the approved four-column, three-row pose sheet.
@@ -29,6 +31,7 @@ namespace Mosslight.B4
     {
         public const float FlightTime = .27f;
         public readonly Role Role;
+        public readonly B4HeroVariant Variant;
         public readonly Vector2 Position;
         public readonly bool Opening, Purchased;
         public readonly B4Pack? SupplyPack;
@@ -38,9 +41,11 @@ namespace Mosslight.B4
         public float Progress => 1 - TimeToLand / FlightTime;
 
         public B4PackDrop(Role role, Vector2 position, bool opening, float delay = 0, int storageSlot = -1,
-            bool purchased = false, int reserveWave = 0, B4Pack? supplyPack = null, int? purchaseOffer = null)
+            bool purchased = false, int reserveWave = 0, B4Pack? supplyPack = null, int? purchaseOffer = null,
+            B4HeroVariant variant = B4HeroVariant.None)
         {
             Role = role;
+            Variant = variant;
             Position = position;
             Opening = opening;
             Purchased = purchased;
@@ -56,6 +61,7 @@ namespace Mosslight.B4
     {
         public const float HitFlashDuration = .10f;
         public readonly Role Role;
+        public readonly B4HeroVariant Variant;
         public readonly int Maximum;
         public readonly Vector2 RallyPoint;
         public Vector2 Position, SkillAim, KnockbackDirection;
@@ -81,12 +87,14 @@ namespace Mosslight.B4
         public B4Unit Target;
         public bool Allied => Role <= Role.MouseWizard;
         public float Charge => Windup > 0 ? 1 - Windup / WindupLength : 0;
+        public float VisualScale => Variant switch { B4HeroVariant.Giant => 1.30f, B4HeroVariant.Tiny => .80f, _ => 1 };
+        public float MoveScale => Variant switch { B4HeroVariant.Giant => .80f, B4HeroVariant.Tiny => 1.35f, _ => 1 };
 
         public Vector2 PoseFeet(B4Pose pose)
         {
             float lean = pose == B4Pose.Hit ? -Facing * 2 :
                 (pose == B4Pose.AttackRelease || pose == B4Pose.SkillRelease) && Role <= Role.Badger ? Facing * 3 : 0;
-            return new Vector2(MathF.Round(Position.X + lean), MathF.Round(Position.Y));
+            return new Vector2(MathF.Round(Position.X + lean * VisualScale), MathF.Round(Position.Y));
         }
 
         // Weapon attachment points measured from the foot pivot, in battle coordinates.
@@ -121,7 +129,7 @@ namespace Mosslight.B4
                 (Role.MouseWizard, _) => new Vector2(19.8f, -21.6f),
                 _ => Vector2.Zero
             };
-            return PoseFeet(pose) + new Vector2(Facing * offset.X, offset.Y);
+            return PoseFeet(pose) + new Vector2(Facing * offset.X, offset.Y) * VisualScale;
         }
 
         public B4Pose Pose
@@ -153,9 +161,10 @@ namespace Mosslight.B4
             }
         }
 
-        public B4Unit(Role role, Vector2 position, int health)
+        public B4Unit(Role role, Vector2 position, int health, B4HeroVariant variant = B4HeroVariant.None)
         {
             Role = role;
+            Variant = variant;
             Position = RallyPoint = position;
             Maximum = Health = health;
         }
@@ -203,13 +212,15 @@ namespace Mosslight.B4
         public readonly Role Role;
         public readonly bool Empowered;
         public readonly B4Relic Relic;
+        public readonly B4HeroVariant Variant;
         public float Age;
         public B4Cue(CueKind kind, Vector2 source, Vector2 point, int facing, float radius = 0,
-            Role role = Role.Fox, bool empowered = false, B4Relic relic = default)
+            Role role = Role.Fox, bool empowered = false, B4Relic relic = default, B4HeroVariant variant = B4HeroVariant.None)
         {
             Kind = kind; Source = source; Point = point; Facing = facing; Radius = radius;
             Role = role; Empowered = empowered;
             Relic = relic;
+            Variant = variant;
         }
     }
 
@@ -250,6 +261,7 @@ namespace Mosslight.B4
         private static readonly int[] Health = { 98, 78, 53, 52, 63, 62, 91, 58 };
         private static readonly int[] Damage = { 19, 29, 23, 22, 15, 14, 19, 17 };
         private static readonly float[] Range = { 22, 25, 111, 120, 97, 25, 28, 106 };
+        private static float BasicRange(B4Unit unit) => Range[(int)unit.Role] + (unit.Variant == B4HeroVariant.Giant ? 4 : 0);
         private static readonly float[] RecoveryTime = { .37f, .42f, .32f, .31f, .34f, .25f, .37f, .33f };
         private static readonly float[] CooldownTime = { 1.13f, 1.21f, 1.28f, 1.05f, 1.38f, .82f, 1.15f, 1.32f };
         internal static bool IsSmallMonster(Role role) => role is >= Role.Sprout and <= Role.BurstPod;
@@ -263,6 +275,7 @@ namespace Mosslight.B4
         private readonly List<B4Cue> cues = new List<B4Cue>();
         private readonly List<B4PackDrop> drops = new List<B4PackDrop>();
         private readonly B4Pack?[] packs = new B4Pack?[MaximumPackCapacity];
+        private readonly (Role Role, B4HeroVariant Variant)?[] packHeroes = new (Role, B4HeroVariant)?[MaximumPackCapacity];
         private readonly double[] packArrival = new double[MaximumPackCapacity];
         private readonly int[] packOrder = new int[MaximumPackCapacity];
         private readonly bool[] mergedPacks = new bool[MaximumPackCapacity];
@@ -275,8 +288,11 @@ namespace Mosslight.B4
             (B4Pack.Earth, 26), (B4Pack.Fire, 18), (B4Pack.Undertow, 18), (B4Pack.Cyclone, 18)
         };
         private readonly Random random;
-        private readonly Queue<B4Pack> supplyFixture = new Queue<B4Pack>();
+        private readonly Random heroSupplyRandom;
+        private readonly Queue<(B4Pack Pack, B4HeroVariant Variant)> supplyFixture =
+            new Queue<(B4Pack, B4HeroVariant)>();
         private B4Pack supplyPreview;
+        private (Role Role, B4HeroVariant Variant)? supplyHero;
         private int nextSupply, storedPackCount;
         private double lastFullDraw;
         private int spawned, remaining, flankSpawned;
@@ -297,6 +313,7 @@ namespace Mosslight.B4
         public int StorageCapacity => talents.Has(B4Talent.LargerBasket) ? MaximumPackCapacity : PackCapacity;
         public B4Pack? NextPack => PackAt(OldestPackSlot());
         public B4Pack NextSupplyPack => swappedPreview ?? supplyPreview;
+        public bool NextSupplyHasVariant => supplyHero is { Variant: not B4HeroVariant.None };
         public B4Pack? NextSupplyMerge => FindMergeSlot(NextSupplyPack) >= 0 ? UpgradePack(NextSupplyPack) : null;
         public double CombatTime { get; private set; }
         public double SecondsUntilSupply => Math.Max(0, nextSupply - CombatTime);
@@ -319,6 +336,7 @@ namespace Mosslight.B4
         {
             this.monsterBalance = monsterBalance ?? B4MonsterBalance.Default;
             random = seed.HasValue ? new Random(seed.Value) : new Random();
+            heroSupplyRandom = seed.HasValue ? new Random(unchecked(seed.Value * 16777619 + 486187739)) : new Random();
             Reset();
         }
 
@@ -332,6 +350,7 @@ namespace Mosslight.B4
             units.Clear(); defeatedFlashes.Clear(); shots.Clear(); cues.Clear(); drops.Clear(); packSpells.Clear(); frostFields.Clear();
             mudPatches.Clear();
             Array.Clear(packs, 0, packs.Length);
+            Array.Clear(packHeroes, 0, packHeroes.Length);
             Array.Clear(mergedPacks, 0, mergedPacks.Length);
             PackCount = storedPackCount = 0;
             State = BattleState.Opening;
@@ -344,7 +363,7 @@ namespace Mosslight.B4
             lastFullDraw = double.NegativeInfinity;
             nextSupply = talents.Has(B4Talent.EarlySupply) ? 6 : SupplyInterval;
             supplyFixture.Clear();
-            supplyPreview = SupplyAtRoll(random.Next(HeroSupplyWeight));
+            SetSupplyPreview(SupplyAtRoll(random.Next(HeroSupplyWeight)));
             NextWave = 0;
             nextSpawn = 0;
             if (purchased == null) return;
@@ -370,6 +389,9 @@ namespace Mosslight.B4
         public float PackArrivalProgress(int slot) => PackAt(slot).HasValue
             ? (float)Math.Clamp((CombatTime - packArrival[slot]) / SupplyFlightTime, 0, 1) : 0;
 
+        public (Role Role, B4HeroVariant Variant)? RevealedVariantAt(int slot) =>
+            PackArrivalProgress(slot) >= 1 && packHeroes[slot] is { Variant: not B4HeroVariant.None } hero ? hero : null;
+
         private int OldestPackSlot()
         {
             int oldest = -1;
@@ -391,19 +413,14 @@ namespace Mosslight.B4
             else
             {
                 if (requested.HasValue && !CanDeployAt(requested.Value)) return false;
-                var role = pack switch
-                {
-                    B4Pack.BasicHero => B4Preparation.DrawHero(B4Preparation.BasicSingleOffer, random),
-                    B4Pack.UpgradeHero => B4Preparation.DrawHero(B4Preparation.UpgradeSingleOffer, random),
-                    B4Pack.PatrolHero => B4Preparation.DrawHero(B4Preparation.PatrolOffer, random),
-                    _ => (Role)pack
-                };
+                var (role, variant) = packHeroes[slot] ?? ((Role)pack, B4HeroVariant.None);
                 Vector2 point = requested ?? DefaultDeployment(role);
                 if (!CanDeployAt(point)) return false;
                 drops.Add(new B4PackDrop(role, point, false, storageSlot: slot,
-                    reserveWave: TakeReserveKnot(slot), supplyPack: pack));
+                    reserveWave: TakeReserveKnot(slot), supplyPack: pack, variant: variant));
             }
             packs[slot] = null;
+            packHeroes[slot] = null;
             PackCount--;
             ReleaseRelicPack(slot);
             return true;
@@ -477,10 +494,13 @@ namespace Mosslight.B4
                 if (drop.TimeToLand > 0) { i++; continue; }
                 bool front = IsMeleeHero(drop.Role);
                 int bonus = talents.Has(front ? B4Talent.Frontline : B4Talent.Backline) ? 8 : 0;
-                var hero = new B4Unit(drop.Role, drop.Position, Health[(int)drop.Role] + bonus);
+                float healthScale = drop.Variant switch { B4HeroVariant.Giant => 1.30f, B4HeroVariant.Tiny => .85f, _ => 1 };
+                int health = (int)MathF.Round(Health[(int)drop.Role] * healthScale) + bonus;
+                var hero = new B4Unit(drop.Role, drop.Position, health, drop.Variant);
                 if (!drop.Opening) OnRelicHeroLanded(hero, drop.ReserveWave);
                 units.Add(hero);
-                cues.Add(new B4Cue(CueKind.PackOpened, drop.Position, drop.Position, 1));
+                cues.Add(new B4Cue(CueKind.PackOpened, drop.Position, drop.Position, 1, role: drop.Role, variant: drop.Variant));
+                EmitSound(B4Sound.PackOpen, drop.Position.X);
                 drops.RemoveAt(i);
             }
         }
@@ -499,8 +519,59 @@ namespace Mosslight.B4
         internal void SetSupplyFixture(params B4Pack[] sequence)
         {
             supplyFixture.Clear();
+            foreach (var pack in sequence) supplyFixture.Enqueue((pack, B4HeroVariant.None));
+            AdvanceSupplyPreview();
+        }
+
+        internal void SetVariantSupplyFixture(params (B4Pack Pack, B4HeroVariant Variant)[] sequence)
+        {
+            supplyFixture.Clear();
             foreach (var pack in sequence) supplyFixture.Enqueue(pack);
-            supplyPreview = supplyFixture.Dequeue();
+            AdvanceSupplyPreview();
+        }
+
+        internal void SetVariantTrialFixture(int firstWave, B4HeroVariant variant, B4Pack supportPack)
+        {
+            Wave = CompletedWaves = firstWave - 1;
+            StorePack(supportPack, -SupplyFlightTime);
+            nextSupply = 1;
+            SetVariantSupplyFixture((B4Pack.BasicHero, variant), (B4Pack.Pebble, B4HeroVariant.None));
+        }
+
+        internal static B4HeroVariant HeroVariantAtRoll(Role role, int roll) => (role, roll < 20) switch
+        {
+            (Role.Fox, true) => B4HeroVariant.Giant,
+            (Role.Rabbit, true) => B4HeroVariant.Tiny,
+            _ => B4HeroVariant.None
+        };
+
+        private void SetSupplyPreview(B4Pack pack, B4HeroVariant? fixtureVariant = null)
+        {
+            supplyPreview = pack;
+            supplyHero = null;
+            if (!IsHeroPoolPack(pack)) return;
+            var role = fixtureVariant switch
+            {
+                B4HeroVariant.Giant => Role.Fox,
+                B4HeroVariant.Tiny => Role.Rabbit,
+                _ => B4Preparation.DrawHero(pack switch
+                {
+                    B4Pack.BasicHero => B4Preparation.BasicSingleOffer,
+                    B4Pack.UpgradeHero => B4Preparation.UpgradeSingleOffer,
+                    _ => B4Preparation.PatrolOffer
+                }, heroSupplyRandom)
+            };
+            supplyHero = (role, fixtureVariant ?? HeroVariantAtRoll(role, heroSupplyRandom.Next(100)));
+        }
+
+        private void AdvanceSupplyPreview()
+        {
+            if (supplyFixture.Count > 0)
+            {
+                var next = supplyFixture.Dequeue();
+                SetSupplyPreview(next.Pack, next.Variant);
+            }
+            else SetSupplyPreview(SupplyAtRoll(random.Next(SupplyWeightTotal)));
         }
 
         private void GrantSupply()
@@ -512,6 +583,7 @@ namespace Mosslight.B4
                 lastFullDraw = nextSupply;
                 return;
             }
+            packHeroes[slot] = supplyHero;
             if (PreviewHasClasp && packs[slot] is B4Pack.Earth or B4Pack.Fire or B4Pack.Wind or B4Pack.Cyclone)
             {
                 claspSlots[slot] = true;
@@ -520,7 +592,7 @@ namespace Mosslight.B4
             if (nextSupply <= SupplyInterval && talents.Has(B4Talent.PurchaseSupply) && talents.PaidPacks >= 3)
                 StorePack(B4Pack.Pebble, nextSupply);
             swappedPreview = null;
-            supplyPreview = supplyFixture.Count > 0 ? supplyFixture.Dequeue() : SupplyAtRoll(random.Next(SupplyWeightTotal));
+            AdvanceSupplyPreview();
         }
 
         private int StorePack(B4Pack pack, double arrival)
@@ -615,6 +687,7 @@ namespace Mosslight.B4
             if (BeaconHealth == 0) State = BattleState.Defeat;
             else if (CompletedWaves == WaveCount)
                 State = BattleState.Victory;
+            double previousCombatTime = CombatTime;
             CombatTime += dt;
             frostFields.RemoveAll(field => field.End <= CombatTime);
             mudPatches.RemoveAll(patch => patch.End <= CombatTime);
@@ -623,6 +696,8 @@ namespace Mosslight.B4
             if (State != BattleState.Active)
             {
                 drops.Clear();
+                shots.RemoveAll(shot => shot.Kind is ShotKind.ThornNeedle or ShotKind.PodSeed or ShotKind.MudClod);
+                mudPatches.Clear();
                 foreach (var unit in units)
                 {
                     unit.BurnTicksLeft = 0;
@@ -635,6 +710,7 @@ namespace Mosslight.B4
                 GrantSupply();
                 nextSupply += SupplyInterval;
             }
+            EmitSupplyArrivalSounds(previousCombatTime);
         }
 
         private void StartWave()
@@ -661,7 +737,14 @@ namespace Mosslight.B4
             int lane = Stage >= 3 ? (spawned / 2) * 3 + (spawned % 2) * 4 : spawned * 3;
             Role role = wavePlan.RoleAt(spawned);
             int index = (lane + rotation) % Entries.Length;
-            if (role == Role.RootGnawer)
+            if (wavePlan.FlankGroups && spawned < wavePlan.SmallCount)
+            {
+                // Send three small monsters from the same flank, then switch sides.
+                bool left = (spawned / 3 + Stage + Wave) % 2 == 0;
+                bool firstEntry = spawned % 2 == 0;
+                index = left ? (firstEntry ? 3 : 7) : (firstEntry ? 1 : 5);
+            }
+            else if (role == Role.RootGnawer)
                 index = (Wave + flankSpawned++) % 2 == 0 ? 1 : 3;
             else if (spawned >= wavePlan.SmallCount && role != Role.RootKing)
             {
@@ -733,7 +816,7 @@ namespace Mosslight.B4
                 var target = FindOpponent(unit, 165);
                 if (target != null)
                 {
-                    AimOrMove(unit, target, target.Position, Range[(int)unit.Role], dt);
+                    AimOrMove(unit, target, target.Position, BasicRange(unit), dt);
                     return;
                 }
                 var post = unit.RallyPoint;
@@ -778,6 +861,7 @@ namespace Mosslight.B4
         {
             if (unit.Allied)
             {
+                speed *= unit.MoveScale;
                 if (InMonsterMud(unit.Position)) speed *= MudSpeedScale;
             }
             else
@@ -880,11 +964,16 @@ namespace Mosslight.B4
                 var kind = unit.Role == Role.Fox ? CueKind.Shield : CueKind.Slash;
                 var direction = Direction(unit.Position, target?.Position ?? unit.Position, new Vector2(unit.Facing, 0));
                 cues.Add(new B4Cue(kind, weapon, weapon + direction, unit.Facing, role: unit.Role));
-                if (!InRange(unit, target, Range[index] + 12)) return;
-                if (!HurtWithHeroBasic(unit, target, Damage[index]))
+                if (unit.Role == Role.Badger) EmitSound(B4Sound.SwordSwing, weapon.X);
+                if (!InRange(unit, target, BasicRange(unit) + 12)) return;
+                bool guarded = HurtWithHeroBasic(unit, target, Damage[index]);
+                if (unit.Role == Role.Fox) EmitSound(B4Sound.ShieldBash, target.Position.X);
+                if (!guarded)
                 {
                     var contact = unit.Role == Role.Fox ? CueKind.ShieldContact : CueKind.SwordContact;
-                    cues.Add(new B4Cue(contact, weapon, target.Position - new Vector2(0, 7), unit.Facing, role: unit.Role));
+                    cues.Add(new B4Cue(contact, weapon, target.Position - new Vector2(0, 7), unit.Facing,
+                        role: unit.Role, variant: unit.Variant));
+                    if (unit.Role == Role.Badger) EmitSound(B4Sound.SwordHit, target.Position.X);
                 }
                 if (target.Health > 0 && unit.Role != Role.CatAssassin) target.Position += new Vector2(unit.Facing * 3, 0);
             }
@@ -912,6 +1001,7 @@ namespace Mosslight.B4
             BeaconHealthBeforeHit = BeaconHealth;
             BeaconHealth = Math.Max(0, BeaconHealth - damage);
             BeaconHitAge = 0;
+            EmitSound(B4Sound.BeaconImpact, Beacon.X);
             return true;
         }
 
@@ -929,8 +1019,12 @@ namespace Mosslight.B4
                     var position = MonsterShieldPoint(guard);
                     cues.Add(new B4Cue(CueKind.MonsterGuardBlock, position, position, guard.Facing));
                 }
-                else cues.Add(new B4Cue(CueKind.GuardBlock, unit.Position,
-                    unit.WeaponPoint(B4Pose.SkillHold), unit.Facing));
+                else
+                {
+                    var position = unit.WeaponPoint(B4Pose.SkillHold);
+                    cues.Add(new B4Cue(CueKind.GuardBlock, unit.Position, position, unit.Facing, variant: unit.Variant));
+                    if (unit.Role == Role.Fox) EmitSound(B4Sound.ShieldBlock, position.X);
+                }
             }
             if (unit.PatrolShield > 0)
             {

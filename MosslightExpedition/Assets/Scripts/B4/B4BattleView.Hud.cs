@@ -69,24 +69,27 @@ namespace Mosslight.B4
 
         private void DrawBattleRelics()
         {
+            const float tileSize = 30, gap = 5;
             for (int i = 0; i < preparation.Relics.Count; i++)
             {
                 var relic = preparation.Relics[i];
-                var tile = new Rect(13 + i * 47, 55, 30, 30);
+                var tile = new Rect(13 + i * (tileSize + gap), 55, tileSize, tileSize);
                 int remaining = battle.RelicRemaining(relic);
                 float glow = 0;
                 foreach (var cue in battle.Cues)
                     if (cue.Kind == CueKind.Relic && cue.Relic == relic)
                         glow = Mathf.Max(glow, 1 - cue.Age / .55f);
 
-                var hit = new Rect(tile.x - 4, tile.y - 5, 41, 42);
+                // Split the gap evenly between neighboring buttons and keep the row below the stage plaque.
+                var hit = new Rect(tile.x - gap / 2, tile.y - 1, tileSize + gap, tileSize + 8);
                 if (glow > 0)
-                    RelicChoiceShape(hit, WithAlpha(Gold, glow * .77f), 5);
+                    RelicChoiceShape(new Rect(tile.x - 2, tile.y - 1, tileSize + 4, tileSize + 5),
+                        WithAlpha(Gold, glow * .77f), 5);
                 BattleHudFrame(tile);
                 DrawRelicArtwork(new Rect(tile.x + 4, tile.y + 4, 22, 22), relic, remaining == 0 && glow <= 0 ? .52f : 1);
                 if (remaining > 1 && RelicHasUseCounter(relic))
                 {
-                    var counter = new Rect(tile.xMax - 8, tile.y - 4, 15, 13);
+                    var counter = new Rect(tile.xMax - 13, tile.y - 1, 15, 13);
                     BattleHudFrame(counter);
                     Label(counter, remaining.ToString(), smallText, Ink);
                 }
@@ -193,6 +196,8 @@ namespace Mosslight.B4
             }
             GUI.color = previous;
 
+            if (battle.NextSupplyHasVariant && variantReveal != VariantReveal.Landing)
+                DrawVariantRibbon(new Rect(face.center.x - 22, face.yMax - 13, 44, 14), "有变种", Ink);
             DrawPreviewClasp(face);
             var merge = battle.NextSupplyMerge;
             bool blocked = battle.PackCount >= battle.StorageCapacity && !merge.HasValue;

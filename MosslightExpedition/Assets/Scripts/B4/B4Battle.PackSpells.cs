@@ -12,16 +12,16 @@ namespace Mosslight.B4
 
     internal readonly struct B4SpellAim
     {
-        public const float FireRadius = 48, FireballRadius = 20, EarthRadius = 56;
-        public const float WaterWidth = 88, WaterDepth = 50, WindLength = 144, WindWidth = 32;
-        public const float UndertowWidth = 132, UndertowDepth = 76, CycloneLength = 190, CycloneWidth = 120;
+        public const float PebbleReach = 28, FireRadius = 54, FireballRadius = 28, EarthRadius = 66;
+        public const float WaterWidth = 104, WaterDepth = 62, WindLength = 156, WindWidth = 38;
+        public const float UndertowWidth = 156, UndertowDepth = 86, CycloneLength = 204, CycloneWidth = 140;
         public readonly B4Pack Pack;
         public readonly Vector2 Point, Forward;
         public readonly B4Unit Target;
         public readonly bool Boosted;
-        public float EarthSize => Boosted ? 66 : EarthRadius;
-        public float WindSize => Boosted ? 38 : WindWidth;
-        public float FireSize => Boosted ? 56 : FireRadius;
+        public float EarthSize => EarthRadius + (Boosted ? 10 : 0);
+        public float WindSize => WindWidth + (Boosted ? 6 : 0);
+        public float FireSize => FireRadius + (Boosted ? 8 : 0);
         public float WaveWidth => Pack == B4Pack.Undertow ? UndertowWidth : WaterWidth;
         public float WaveDepth => Pack == B4Pack.Undertow ? UndertowDepth : WaterDepth;
         public float WindReach => Pack == B4Pack.Cyclone ? CycloneLength : WindLength;
@@ -73,16 +73,17 @@ namespace Mosslight.B4
         public const float FireballFlight = .38f, FireballImpact = .34f;
         public const float UndertowTravel = .34f, CycloneTravel = .64f, CycloneDuration = .96f;
         public const float UndertowPush = 74, CyclonePush = 90;
-        public const int PebbleDamage = 52, UpgradedPebbleDamage = 68;
-        public const int FireballDamage = 38, WaterDamage = 16, EarthDamage = 40;
-        public const int FireContactDamage = 14, BurnDamage = 10, BurnTicks = 2;
-        public const int WindDamage = 22, UndertowDamage = 26, CycloneDamage = 34;
+        public const int PebbleDamage = 60, UpgradedPebbleDamage = 76;
+        public const int FireballDamage = 42, WaterDamage = 22, EarthDamage = 42;
+        public const int FireContactDamage = 18, BurnDamage = 12, BurnTicks = 2;
+        public const int WindDamage = 28, UndertowDamage = 34, CycloneDamage = 40;
         public readonly B4SpellAim Aim;
         public readonly HashSet<B4Unit> HitEnemies;
         public float Age;
         public int Pulses;
         public int BonusPercent, TideHits;
         public bool Handoff;
+        public bool PlayedImpact;
         public B4SpellAim? TideImprint;
         public float FireWindow = FireGroundDuration, WaterWindow = WaterDuration, EarthStun = StunDuration;
         public float Duration => Aim.Pack switch
@@ -156,7 +157,7 @@ namespace Mosslight.B4
             if (!IsSpell(pack) || !OnClearGround(requested)) return null;
             if (pack == B4Pack.Pebble)
             {
-                var target = NearestSpellTarget(requested, 23, true);
+                var target = NearestSpellTarget(requested, B4SpellAim.PebbleReach, true);
                 return target == null ? (B4SpellAim?)null : new B4SpellAim(pack, target.Position, Vector2.Zero, target);
             }
             var nearest = Vector2.DistanceSquared(requested, Beacon) <= .01f ? NearestSpellTarget(Beacon) : null;
@@ -238,6 +239,7 @@ namespace Mosslight.B4
             var spell = new B4PackSpell(aim);
             ApplyCastRelics(spell, slot);
             packSpells.Add(spell);
+            EmitSpellLaunch(aim);
             if (aim.Pack == B4Pack.Fire) IgniteEnemies(spell);
             else if (aim.Pack is B4Pack.Pebble or B4Pack.Water) PulsePackSpell(spell);
         }
@@ -278,6 +280,7 @@ namespace Mosslight.B4
             {
                 if (!aim.Hits(enemy)) continue;
                 Hurt(enemy, spell.DirectDamage(damage), finishSmall: aim.Pack == B4Pack.Pebble);
+                EmitSpellImpact(spell, aim.Point.X);
                 if (aim.Pack == B4Pack.Pebble) TryLeaveRubble(enemy);
                 if (enemy.Health <= 0) continue;
                 if (spell.Handoff) PauseEnemy(enemy, .35f);
@@ -287,6 +290,7 @@ namespace Mosslight.B4
                     quakeCue |= spell.EarthStun > B4PackSpell.StunDuration;
                 }
             }
+            if (aim.Pack == B4Pack.Water && !spell.PlayedImpact) EmitSound(B4Sound.WaterLaunch, aim.Point.X);
             if (quakeCue) ShowRelic(B4Relic.QuakeWedge, aim.Point);
         }
 
@@ -296,6 +300,7 @@ namespace Mosslight.B4
             {
                 if (!spell.Aim.Hits(enemy) || !spell.HitEnemies.Add(enemy)) continue;
                 Hurt(enemy, spell.DirectDamage(B4PackSpell.FireContactDamage));
+                EmitSpellImpact(spell, enemy.Position.X);
                 if (enemy.Health <= 0) continue;
                 if (spell.Handoff) PauseEnemy(enemy, .35f);
                 if (enemy.BurnTicksLeft == 0) enemy.BurnUntilTick = B4PackSpell.BurnTickInterval;
@@ -332,6 +337,7 @@ namespace Mosslight.B4
                 float depth = aim.DepthAt(enemy.Position);
                 if (depth < rear || depth > front || !spell.HitEnemies.Add(enemy)) continue;
                 Hurt(enemy, spell.DirectDamage(damage));
+                EmitSpellImpact(spell, enemy.Position.X);
                 if (enemy.Health <= 0) continue;
                 BeginSpellKnockback(enemy, spell, distance);
                 if (spell.Handoff) PauseEnemy(enemy, .35f);

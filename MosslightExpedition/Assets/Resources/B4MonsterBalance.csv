@@ -20,7 +20,7 @@ stage,monster,health,attack
 2,MudSnail,1.10,1.08
 2,BurstPod,1.10,1.08
 2,BarkBeetle,1.06,1.05
-2,PlowBeast,1.05,1.05
+2,PlowBeast,1.95,1.05
 2,ThornWasp,1.04,1.04
 2,RootKing,1.03,1.04
 3,Sprout,1.20,1.10
@@ -78,7 +78,7 @@ stage,monster,health,attack
 7,RootGnawer,1.25,1.17
 7,BellBloom,1.23,1.15
 7,MudSnail,1.25,1.17
-7,BurstPod,1.25,1.17
+7,BurstPod,1.25,0.97
 7,BarkBeetle,1.22,1.17
 7,PlowBeast,1.25,1.17
 7,ThornWasp,1.21,1.17
@@ -92,7 +92,7 @@ stage,monster,health,attack
 8,MudSnail,1.27,1.18
 8,BurstPod,1.27,1.18
 8,BarkBeetle,1.23,1.18
-8,PlowBeast,1.27,1.18
+8,PlowBeast,2.50,1.18
 8,ThornWasp,1.23,1.18
 8,RootKing,1.18,1.17
 9,Sprout,1.43,1.24
@@ -110,7 +110,7 @@ stage,monster,health,attack
 10,Sprout,1.46,1.25
 10,Mushroom,1.42,1.23
 10,Frog,1.34,1.21
-10,PodBug,1.34,1.21
+10,PodBug,1.34,0.94
 10,RootGnawer,1.32,1.20
 10,BellBloom,1.30,1.18
 10,MudSnail,1.32,1.20

@@ -12,8 +12,9 @@ namespace Mosslight.B4
         private const int MonsterFoot = 98;
         private Texture2D monsterSprout, monsterFrog, monsterBeetle, monsterPlow, monsterWasp, monsterBoss;
         private Texture2D monsterPod, monsterGnawer, monsterBell, monsterSnail, monsterBurstPod;
+        private Texture2D monsterDamageDisc, monsterDamageStrip;
         private BattleFxClip barkGuard, barkGuardBlock, rootQuake, rootSpike;
-        private static readonly Color MonsterWarning = new Color32(173, 64, 32, 255);
+        private static readonly Color MonsterDamageColor = new Color32(233, 102, 131, 255);
 
         private void LoadMonsters()
         {
@@ -32,6 +33,47 @@ namespace Mosslight.B4
             barkGuardBlock = LoadPackClip("bark-guard-block");
             rootQuake = LoadPackClip("root-king-quake");
             rootSpike = LoadPackClip("root-king-spike");
+            monsterDamageDisc = CreateMonsterDamageMask(104, 104, circular: true);
+            monsterDamageStrip = CreateMonsterDamageMask(128, 32, circular: false);
+        }
+
+        private static Texture2D CreateMonsterDamageMask(int width, int height, bool circular)
+        {
+            var mask = new Texture2D(width, height, TextureFormat.RGBA32, false)
+            {
+                filterMode = FilterMode.Bilinear,
+                wrapMode = TextureWrapMode.Clamp
+            };
+            var pixels = new Color32[width * height];
+            var center = new Vector2(width / 2f, height / 2f);
+            for (int y = 0; y < height; y++)
+            for (int x = 0; x < width; x++)
+            {
+                var offset = new Vector2(x + .5f, y + .5f) - center;
+                float inside = circular ? center.x - offset.magnitude :
+                    Mathf.Min(center.x - Mathf.Abs(offset.x), center.y - Mathf.Abs(offset.y));
+                byte alpha = (byte)Mathf.RoundToInt(255 * Mathf.SmoothStep(0, 1, inside / 3f));
+                pixels[y * width + x] = new Color32(255, 255, 255, alpha);
+            }
+            mask.SetPixels32(pixels);
+            mask.Apply(false, true);
+            return mask;
+        }
+
+        private static Color MonsterDamageTint(float charge) => WithAlpha(MonsterDamageColor, Mathf.Lerp(.25f, .38f, charge));
+
+        private void DrawMonsterDamageCircle(Vector2 center, float radius, float charge) =>
+            DrawGroundCircle(center, radius, monsterDamageDisc, MonsterDamageTint(charge));
+
+        private void DrawMonsterDamageStrip(Vector2 start, Vector2 axis, float length, float width, float charge)
+        {
+            var matrix = GUI.matrix;
+            var color = GUI.color;
+            GUI.matrix = RotatedGui(start, Bearing(Vector2.zero, axis));
+            GUI.color = MonsterDamageTint(charge);
+            GUI.DrawTexture(new Rect(start.x, start.y - width / 2, length, width), monsterDamageStrip);
+            GUI.color = color;
+            GUI.matrix = matrix;
         }
 
         private static Texture2D LoadMonsterAtlas(string name, int rows, int cellWidth = MonsterCellWidth)
@@ -104,11 +146,6 @@ namespace Mosslight.B4
 
         private void DrawMonsterWarning(B4Unit unit)
         {
-            if (unit.Role == Role.RootGnawer && unit.Windup > 0)
-            {
-                DrawGnawWarning(unit);
-                return;
-            }
             if (!unit.CastingSkill || unit.Windup <= 0) return;
             if (unit.Role is Role.PodBug or Role.BellBloom or Role.MudSnail or Role.BurstPod)
             {
@@ -122,15 +159,14 @@ namespace Mosslight.B4
             }
             if (unit.Role != Role.RootKing) return;
             var point = ToGui(unit.Position);
-            float opacity = .15f + .24f * unit.Charge;
             if (!unit.CastingRootSpikes)
             {
-                DrawGroundCircle(point, B4Battle.MonsterQuakeRadius, earthArea, WithAlpha(MonsterWarning, opacity));
+                DrawMonsterDamageCircle(point, B4Battle.MonsterQuakeRadius, unit.Charge);
                 return;
             }
             var forward = ToGui(B4Battle.MonsterSkillDirection(unit));
-            DrawRectFootprint(point + forward * (B4Battle.MonsterRootsLength / 2), forward,
-                B4Battle.MonsterRootsLength, B4Battle.MonsterRootsWidth, MonsterWarning, opacity, opacity + .29f);
+            DrawMonsterDamageStrip(point, forward,
+                B4Battle.MonsterRootsLength, B4Battle.MonsterRootsWidth, unit.Charge);
         }
 
         private void DrawMonsterGuard(B4Unit unit)
@@ -214,6 +250,7 @@ namespace Mosslight.B4
                 Directory.CreateDirectory(path);
                 int frames = role == Role.RootKing ? 186 : role == Role.BarkBeetle ? 130 : 60;
                 bool sawGuard = false, sawBlock = false, sawQuake = false, sawRoots = false;
+                bool sawQuakePreview = false, sawRootsPreview = false;
                 for (int frame = 0; frame < frames; frame++)
                 {
                     foreach (var unit in battle.Units)
@@ -228,6 +265,19 @@ namespace Mosslight.B4
                     }
                     yield return new WaitForEndOfFrame();
                     SaveFrame(Path.Combine(path, $"{frame:D3}.png"));
+                    if (role == Role.RootKing && monster.CastingSkill && monster.Charge >= .6f)
+                    {
+                        if (monster.CastingRootSpikes && !sawRootsPreview)
+                        {
+                            SaveFrame(Path.Combine(path, "roots-warning.png"));
+                            sawRootsPreview = true;
+                        }
+                        if (!monster.CastingRootSpikes && !sawQuakePreview)
+                        {
+                            SaveFrame(Path.Combine(path, "quake-warning.png"));
+                            sawQuakePreview = true;
+                        }
+                    }
                     battle.Step(step);
                     battle.Step(step);
                     animationTime += 2 * step;
@@ -239,7 +289,8 @@ namespace Mosslight.B4
                         sawRoots |= cue.Kind == CueKind.MonsterRoots;
                     }
                 }
-                if ((role == Role.BarkBeetle && !(sawGuard && sawBlock)) || (role == Role.RootKing && !(sawQuake && sawRoots)))
+                if ((role == Role.BarkBeetle && !(sawGuard && sawBlock)) ||
+                    (role == Role.RootKing && !(sawQuake && sawRoots && sawQuakePreview && sawRootsPreview)))
                     throw new InvalidOperationException($"Preview did not see all skill cues for {role}.");
             }
             Debug.Log("B4 MONSTER CAPTURE PASS");

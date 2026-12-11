@@ -7,7 +7,8 @@ namespace Mosslight.B4
     internal sealed partial class B4Battle
     {
         public const float PodReach = 94, PodRadius = 16, BellRadius = 40, MudRadius = 22;
-        public const float MudDuration = 1.8f, MudSpeedScale = .70f;
+        private float MudDuration => Stage == 6 ? 1.35f : 1.8f;
+        private float MudSpeedScale => Stage == 6 ? .82f : .70f;
         public const float BurstPodRadius = 24;
         private const float MudReach = 46, BurstPodTrigger = 18, BurstPodWindup = .66f;
         private const int BellHealing = 12, BellMissingHealth = 8;
@@ -84,7 +85,10 @@ namespace Mosslight.B4
             int damage = monsterBalance.ScaleAttack(Stage, unit.Role, 11);
             foreach (var hero in units)
                 if (hero.Allied && hero.Health > 0 && InsideCircle(unit.Position, hero.Position, BurstPodRadius))
+                {
                     Hurt(hero, damage);
+                    cues.Add(new B4Cue(CueKind.BurstPodContact, unit.Position, hero.Position, unit.Facing));
+                }
             if (InsideCircle(unit.Position, Beacon, BurstPodRadius) &&
                 DamageBeacon(monsterBalance.ScaleAttack(Stage, unit.Role, 6)))
                 cues.Add(new B4Cue(CueKind.BeaconHit, unit.Position, Beacon, unit.Facing));
@@ -166,7 +170,7 @@ namespace Mosslight.B4
                 cues.Add(new B4Cue(CueKind.MudSplash, shot.Origin, point, facing));
                 return;
             }
-            cues.Add(new B4Cue(CueKind.PodBurst, shot.Origin, point, facing));
+            cues.Add(new B4Cue(CueKind.PodBurst, shot.Origin, point, facing, PodRadius));
             foreach (var hero in units)
             {
                 if (!hero.Allied || hero.Health <= 0 || !InsideCircle(point, hero.Position, PodRadius)) continue;

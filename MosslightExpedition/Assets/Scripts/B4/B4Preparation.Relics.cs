@@ -154,6 +154,7 @@ namespace Mosslight.B4
             relicClaimedStages |= 1 << Round;
             LastRelicReward = relic;
             relicOffers = Array.Empty<B4Relic>();
+            CheckpointChanged?.Invoke();
             return true;
         }
     }

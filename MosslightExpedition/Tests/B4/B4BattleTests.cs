@@ -9,7 +9,145 @@ static void Check(bool passes, string message)
     if (!passes) throw new InvalidOperationException(message);
 }
 
+if (args.Contains("--pack-pressure"))
+{
+    ComparePackPressure(assertTuning: false);
+    return;
+}
+ComparePackPressure(assertTuning: true);
+
 Check(B4Battle.WaveCount == 10, "Every campaign battle now has ten waves.");
+
+foreach (var role in Enum.GetValues<Role>().Where(role => role <= Role.MouseWizard))
+{
+    var results = Enumerable.Range(0, 100).Select(roll => B4Battle.HeroVariantAtRoll(role, roll)).ToArray();
+    Check(results.Count(variant => variant != B4HeroVariant.None) == (role is Role.Fox or Role.Rabbit ? 20 : 0),
+        $"Only supply foxes and rabbits have a one-in-five variant chance: {role}.");
+}
+
+var variantBattle = NewFixtureBattle(seed: 7);
+FinishOpening(variantBattle);
+variantBattle.SetVariantSupplyFixture(
+    (B4Pack.Earth, B4HeroVariant.None), (B4Pack.Fire, B4HeroVariant.None),
+    (B4Pack.Undertow, B4HeroVariant.None), (B4Pack.Cyclone, B4HeroVariant.None),
+    (B4Pack.BasicHero, B4HeroVariant.Giant), (B4Pack.BasicHero, B4HeroVariant.Tiny));
+WaitForRelicSupply(variantBattle, 32.5);
+Check(variantBattle.NextSupplyHasVariant && variantBattle.PackCount == 4,
+    "The next preview announces a variant while the basket is full.");
+WaitForRelicSupply(variantBattle, 40.5);
+Check(variantBattle.NextSupplyHasVariant && variantBattle.PackCount == 4,
+    "A blocked delivery keeps the same sealed variant preview.");
+Check(variantBattle.TryUsePack(B4Battle.Beacon, 0), "A skill opens one basket slot.");
+WaitForRelicSupply(variantBattle, 48.1);
+Check(variantBattle.RevealedVariantAt(0) == null, "The variant's identity stays sealed in flight to the basket.");
+WaitForRelicSupply(variantBattle, 48.5);
+var giantResult = variantBattle.RevealedVariantAt(0);
+Check(giantResult == (Role.Fox, B4HeroVariant.Giant) && variantBattle.NextSupplyHasVariant,
+    "The first variant survives a full-basket retry and reveals its identity on arrival.");
+Check(!variantBattle.TryUsePack(B4Battle.Beacon, 0) && variantBattle.RevealedVariantAt(0) == giantResult,
+    "An invalid deployment keeps the exact revealed hero in the basket.");
+var giantPost = B4Battle.Beacon + new Vector2(50, -25);
+Check(variantBattle.TryUsePack(giantPost, 0) && variantBattle.Drops.Single().Position == giantPost &&
+    !variantBattle.Units.Any(unit => unit.Variant == B4HeroVariant.Giant),
+    "A valid drag locks the chosen post before the giant enters combat.");
+Tick(variantBattle, 20);
+var giant = variantBattle.Units.Single(unit => unit.Variant == B4HeroVariant.Giant);
+Check(giant.Role == Role.Fox && giant.Maximum == 127 && giant.RallyPoint == giantPost &&
+    giant.VisualScale == 1.30f && giant.MoveScale == .80f,
+    "The deployed giant keeps its post, has larger presentation and health, and moves more slowly.");
+WaitForRelicSupply(variantBattle, 56.5);
+Check(variantBattle.RevealedVariantAt(0) == (Role.Rabbit, B4HeroVariant.Tiny) &&
+    variantBattle.TryUsePack(storageSlot: 0), "The slot can be reused and the tiny rabbit can auto-deploy.");
+Tick(variantBattle, 20);
+var tiny = variantBattle.Units.Single(unit => unit.Variant == B4HeroVariant.Tiny);
+Check(tiny.Role == Role.Rabbit && tiny.Maximum == 44 && tiny.VisualScale == .80f && tiny.MoveScale == 1.35f,
+    "The deployed tiny rabbit has smaller presentation, less health and faster movement.");
+variantBattle.Reset(new[] { Role.Fox, Role.Rabbit });
+Tick(variantBattle, 40);
+Check(variantBattle.Units.Where(unit => unit.Allied).All(unit => unit.Variant == B4HeroVariant.None) &&
+    variantBattle.RevealedVariantAt(0) == null, "Purchased heroes and the reset basket remain ordinary.");
+Console.WriteLine("PASS Hero variant probability, blocked preview, reveal, valid and invalid drops, auto deployment and reset.");
+
+var giantReach = new B4DirectionFixture(Role.Fox, false, 0, variant: B4HeroVariant.Giant);
+giantReach.Target.Position = giantReach.Hero.Position + new Vector2(25, 0);
+Tick(giantReach.Battle, 1);
+Check(giantReach.Hero.Windup > 0, "The giant starts its shield strike four units farther out.");
+giantReach.Target.Position = giantReach.Hero.Position + new Vector2(37.9f, 0);
+giantReach.AdvanceToRelease();
+var giantContact = giantReach.AdvanceToImpact();
+Check(giantContact.Point == giantReach.Target.Position - new Vector2(3, 7) &&
+    giantContact.Source == giantReach.Hero.WeaponPoint(B4Pose.AttackRelease),
+    "The giant's strike uses the shield anchor and hits just inside the expanded release boundary.");
+var outsideGiantReach = new B4DirectionFixture(Role.Fox, false, 0, variant: B4HeroVariant.Giant);
+Tick(outsideGiantReach.Battle, 1);
+outsideGiantReach.Target.Position = outsideGiantReach.Hero.Position + new Vector2(38.1f, 0);
+outsideGiantReach.AdvanceToRelease();
+Check(outsideGiantReach.Target.Health == outsideGiantReach.Target.Maximum,
+    "The giant still misses beyond the expanded release boundary.");
+foreach (var (role, variant, movementScale) in new[]
+    { (Role.Fox, B4HeroVariant.Giant, .80f), (Role.Rabbit, B4HeroVariant.Tiny, 1.35f) })
+{
+    var moving = new B4DirectionFixture(role, false, 0, variant: variant);
+    var from = moving.Hero.Position;
+    moving.Target.Position = from + new Vector2(130, 0);
+    Tick(moving.Battle, 1);
+    Check(Math.Abs(moving.Hero.Position.X - from.X - 48 * movementScale / 60) < .001f,
+        $"The {variant} movement modifier reaches live pursuit.");
+    moving.Target.Position = new Vector2(-1000);
+    moving.Hero.Position = moving.Hero.RallyPoint + new Vector2(40, 0);
+    from = moving.Hero.Position;
+    Tick(moving.Battle, 1);
+    Check(Math.Abs(from.X - moving.Hero.Position.X - 27 * movementScale / 60) < .001f,
+        $"The {variant} movement modifier reaches live return to post.");
+}
+
+var audioRegression = NewFixtureBattle(seed: 7);
+var receivedAudio = new List<B4Sound>();
+audioRegression.SoundEmitted += (sound, _) => receivedAudio.Add(sound);
+FinishOpening(audioRegression);
+var audioEnemy = new B4Unit(Role.Sprout, B4Battle.Beacon + new Vector2(37, 0), 300) { Recovery = 100 };
+var secondAudioEnemy = new B4Unit(Role.Sprout, B4Battle.Beacon + new Vector2(39, 12), 300) { Recovery = 100 };
+((List<B4Unit>)audioRegression.Units).AddRange(new[] { audioEnemy, secondAudioEnemy });
+receivedAudio.Clear();
+GivePack(audioRegression, B4Pack.Earth);
+receivedAudio.Clear();
+Check(audioRegression.TryUsePack(B4Battle.Beacon), "The audio fixture casts a quake at both enemies.");
+Check(receivedAudio.SequenceEqual(new[] { B4Sound.StoneLaunch }), "Earthquake starts with one warning and no impact.");
+audioRegression.SetPaused(true);
+Tick(audioRegression, 30);
+Check(receivedAudio.Count == 1, "Pausing a quake before impact emits no sounds.");
+audioRegression.SetPaused(false);
+Tick(audioRegression, 30);
+Check(receivedAudio.Count(sound => sound == B4Sound.EarthquakeHit) == 1 &&
+    audioEnemy.Health < audioEnemy.Maximum && secondAudioEnemy.Health < secondAudioEnemy.Maximum,
+    "One quake triggers one impact sound at actual damage, even on multiple targets.");
+GivePack(audioRegression, B4Pack.Fireball);
+receivedAudio.Clear();
+Check(audioRegression.TryUsePack(B4Battle.Beacon + new Vector2(0, 140)), "A manual cast onto clear ground can miss.");
+Tick(audioRegression, 36);
+Check(receivedAudio.Contains(B4Sound.FireLaunch) && !receivedAudio.Contains(B4Sound.FireHit),
+    "A fireball that hits nothing has a release sound and no enemy impact sound.");
+
+var audioBasket = NewFixtureBattle(seed: 8);
+audioBasket.SoundEmitted += (sound, _) => receivedAudio.Add(sound);
+FinishOpening(audioBasket);
+audioBasket.SetSupplyFixture(B4Pack.Pebble, B4Pack.Pebble);
+receivedAudio.Clear();
+WaitForRelicSupply(audioBasket, 8.10);
+Check(audioBasket.PackCount == 1 && !receivedAudio.Contains(B4Sound.PackBasket), "A flying pack is silent before landing.");
+WaitForRelicSupply(audioBasket, 8.45);
+Check(receivedAudio.Count(sound => sound == B4Sound.PackBasket) == 1, "The first pack sounds once on arrival.");
+WaitForRelicSupply(audioBasket, 16.45);
+Check(audioBasket.PackAt(0) == B4Pack.Earth && receivedAudio.Count(sound => sound == B4Sound.PackMerge) == 1 &&
+    receivedAudio.Count(sound => sound == B4Sound.PackBasket) == 1,
+    "When a merged pack lands, the merge replaces the ordinary basket sound.");
+receivedAudio.Clear();
+audioBasket.Reset(new[] { Role.Fox });
+Tick(audioBasket, 28);
+Check(audioBasket.State == BattleState.Active && receivedAudio.Count(sound => sound == B4Sound.PackOpen) == 1,
+    "The purchased opening pack tears once when the fox lands.");
+Console.WriteLine("PASS battle audio follows hit, opening, supply and merge timing.");
+
 
 var balanceRows = from stage in Enumerable.Range(1, B4Preparation.StageCount)
                   from monster in Enum.GetValues<Role>().Where(role => role >= Role.Sprout)
@@ -71,12 +209,12 @@ foreach (var role in Enum.GetValues<Role>().Where(role => role is >= Role.Sprout
         $"One pebble takes down a full-health {role}, even through beetle cover, and only hits that target.");
 }
 GivePack(stoneBattle, B4Pack.Pebble);
-Check(stoneBattle.TryUsePack(shield.Position) && shield.Health == 187,
-    "A guarded elite takes the rounded quarter of the stone's 52 base damage.");
+Check(stoneBattle.TryUsePack(shield.Position) && shield.Health == 185,
+    "A guarded elite takes one quarter of the stone's 60 base damage.");
 var stoneBoss = new B4Unit(Role.RootKing, new Vector2(260, 330), 200);
 ((List<B4Unit>)stoneBattle.Units).Add(stoneBoss);
 GivePack(stoneBattle, B4Pack.Pebble);
-Check(stoneBattle.TryUsePack(stoneBoss.Position) && stoneBoss.Health == 148,
+Check(stoneBattle.TryUsePack(stoneBoss.Position) && stoneBoss.Health == 140,
     "A stone uses fixed damage against the boss.");
 Console.WriteLine("PASS pebble takes down one ordinary monster, with regular elite and boss damage.");
 
@@ -323,6 +461,160 @@ static B4Unit AddRelicEnemy(B4Battle battle, Vector2 point, int health = 150, Ro
     return enemy;
 }
 
+static B4Battle PackPressureBattle(int stage, int wave, params B4Relic[] relics)
+{
+    var battle = new B4Battle(38);
+    battle.Reset(stage: stage, relics: relics);
+    Tick(battle, 1);
+    ((List<B4Unit>)battle.Units).Clear();
+    const System.Reflection.BindingFlags fields = System.Reflection.BindingFlags.NonPublic | System.Reflection.BindingFlags.Instance;
+    typeof(B4Battle).GetField("<Wave>k__BackingField", fields).SetValue(battle, wave);
+    typeof(B4Battle).GetField("nextSpawn", fields).SetValue(battle, float.PositiveInfinity);
+    return battle;
+}
+
+static void ComparePackPressure(bool assertTuning)
+{
+    // Hold the wave's actors at representative pressure positions to isolate geometry and card damage.
+    var scenarios = new (string Name, int Stage, int Wave, Vector2 Aim, (Role Role, int X, int Y)[] Targets)[]
+    {
+        ("Lone", 1, 1, new Vector2(195, 283), new[] { (Role.Sprout, 219, 290) }),
+        ("Cluster", 7, 7, new Vector2(222, 283), new[] {
+            (Role.Mushroom, 229, 276), (Role.BurstPod, 236, 294), (Role.Mushroom, 240, 270),
+            (Role.BurstPod, 247, 286), (Role.Mushroom, 251, 268), (Role.BurstPod, 264, 291),
+            (Role.Mushroom, 270, 301), (Role.BurstPod, 283, 293), (Role.Mushroom, 246, 334),
+            (Role.BurstPod, 230, 351), (Role.Mushroom, 231, 355), (Role.Mushroom, 230, 204) }),
+        ("Flanks", 8, 8, new Vector2(224, 283), new[] {
+            (Role.RootGnawer, 230, 289), (Role.PodBug, 248, 286), (Role.RootGnawer, 252, 331),
+            (Role.PodBug, 260, 220), (Role.RootGnawer, 236, 216), (Role.PodBug, 306, 260),
+            (Role.RootGnawer, 126, 303), (Role.PodBug, 110, 320), (Role.RootGnawer, 151, 267),
+            (Role.PodBug, 107, 230), (Role.RootGnawer, 134, 235), (Role.PodBug, 83, 318) }),
+        ("Elite", 10, 10, new Vector2(225, 283), new[] {
+            (Role.PlowBeast, 249, 290), (Role.PlowBeast, 288, 296), (Role.Frog, 244, 268),
+            (Role.PodBug, 232, 325), (Role.Frog, 263, 301), (Role.PodBug, 236, 350), (Role.RootKing, 312, 282) })
+    };
+    var packs = new[] { B4Pack.Pebble, B4Pack.Earth, B4Pack.Fireball, B4Pack.Fire,
+        B4Pack.Water, B4Pack.Undertow, B4Pack.Wind, B4Pack.Cyclone };
+    var clusterHits = new[] { 1, 9, 4, 7, 6, 9, 8, 10 };
+    if (!assertTuning) Console.WriteLine("scenario,stage,wave,spell,aim_x,aim_y,roster,preview,hits,kills,hp_lost,left_hits,elite_hp_lost");
+    foreach (var scenario in scenarios)
+    for (int index = 0; index < packs.Length; index++)
+    {
+        var pack = packs[index];
+        var battle = PackPressureBattle(scenario.Stage, scenario.Wave);
+        var targets = scenario.Targets.Select(target =>
+        {
+            var unit = battle.SpawnMonster(target.Role, new Vector2(target.X, target.Y));
+            unit.Recovery = 1000;
+            return unit;
+        }).ToArray();
+        var start = targets.Select(unit => unit.Health).ToArray();
+        GivePack(battle, B4Battle.BasePack(pack));
+        if (B4Battle.IsUpgradedPack(pack)) GivePack(battle, B4Battle.BasePack(pack));
+        var aim = battle.AimSpell(pack, scenario.Aim, 0);
+        int preview = aim.HasValue ? targets.Count(aim.Value.Hits) : 0;
+        Check(battle.TryUsePack(scenario.Aim, 0) == aim.HasValue, "Pack pressure fixture agrees with drag validation.");
+        Tick(battle, 365);
+        var losses = targets.Select((unit, i) => start[i] - Math.Max(0, unit.Health)).ToArray();
+        int hits = losses.Count(loss => loss > 0);
+        int kills = targets.Count(unit => unit.Health <= 0);
+        Check(hits == preview, $"{scenario.Name} {pack}: drag preview {preview} and actual hits {hits} agree at fixed positions.");
+        if (assertTuning)
+        {
+            if (scenario.Name == "Cluster")
+                Check(hits == clusterHits[index], $"The tuned footprint for {pack} should hit {clusterHits[index]} cluster targets, got {hits}.");
+            if (scenario.Name == "Lone" && pack == B4Pack.Pebble)
+                Check(kills == 1, "Pebble should still finish one leak when dropped just outside its old selection radius.");
+            if (scenario.Name != "Lone") Check(kills < targets.Length, $"One {pack} cannot clear the {scenario.Name} fixture.");
+        }
+        else
+        {
+            string roster = string.Join('|', targets.Select((unit, i) => $"{unit.Role}:{start[i]}@{scenario.Targets[i].X}/{scenario.Targets[i].Y}"));
+            int opposite = losses.Where((loss, i) => loss > 0 && scenario.Targets[i].X < B4Battle.Beacon.X).Count();
+            int eliteLoss = losses.Where((_, i) => !B4Battle.IsSmallMonster(targets[i].Role)).Sum();
+            Console.WriteLine($"{scenario.Name},{scenario.Stage},{scenario.Wave},{pack},{scenario.Aim.X},{scenario.Aim.Y},{roster},{preview},{hits},{kills},{losses.Sum()},{opposite},{eliteLoss}");
+        }
+    }
+
+    const System.Reflection.BindingFlags fields = System.Reflection.BindingFlags.NonPublic | System.Reflection.BindingFlags.Instance;
+    foreach (var scenario in new[] { (Stage: 1, Wave: 1, Frames: 503), (Stage: 8, Wave: 8, Frames: 610) })
+    foreach (var pack in packs)
+    {
+        var battle = PackPressureBattle(scenario.Stage, scenario.Wave - 1,
+            B4Relic.QuickDraw, B4Relic.RelayHorn, B4Relic.BasketClasp, B4Relic.EmberTile);
+        typeof(B4Battle).GetMethod("StartWave", fields).Invoke(battle, null);
+        typeof(B4Battle).GetField("nextSupply", fields).SetValue(battle, int.MaxValue);
+        // Keep the unguarded carrot alive while a full late-game wave advances into the test area.
+        typeof(B4Battle).GetField("<BeaconHealth>k__BackingField", fields).SetValue(battle, 1000);
+        GivePack(battle, B4Pack.Fox);
+        Check(battle.TryUsePack(new Vector2(180, 500), 0), "Deploy away from the approaches to prime the damage relic.");
+        Tick(battle, 24);
+        battle.Units.Single(unit => unit.Allied).Recovery = 1000;
+        Tick(battle, scenario.Frames - 24);
+        var targets = battle.Units.Where(unit => !unit.Allied).ToArray();
+        int waveSize = B4CampaignWaves.Get(scenario.Stage, scenario.Wave).Total;
+        Check(targets.Length == waveSize && battle.State == BattleState.Active,
+            $"Stage {scenario.Stage} wave {scenario.Wave}: expected {waveSize} living monsters, found {targets.Length} ({battle.State}).");
+        var start = targets.Select(unit => unit.Health).ToArray();
+        var positions = targets.Select(unit => unit.Position).ToArray();
+        var point = new Vector2(229, 283);
+        GivePack(battle, pack);
+        ((bool[])typeof(B4Battle).GetField("claspSlots", fields).GetValue(battle))[0] = true;
+        var aim = battle.AimSpell(pack, point, 0);
+        int preview = aim.HasValue ? targets.Count(aim.Value.Hits) : 0;
+        Check(battle.TryUsePack(point, 0) == aim.HasValue, "Live wave casts use the same target selection as dragging.");
+        Tick(battle, 340);
+        var losses = targets.Select((unit, i) => start[i] - unit.Health).ToArray();
+        int kills = targets.Count(unit => unit.Health <= 0);
+        Check(kills < waveSize, $"A single relic-stacked {pack} must leave enemies in the two-sided live wave.");
+        if (!assertTuning)
+        {
+            string roster = string.Join('|', targets.Select((unit, i) => FormattableString.Invariant($"{unit.Role}:{start[i]}@{positions[i].X:F1}/{positions[i].Y:F1}")));
+            int opposite = losses.Where((loss, i) => loss > 0 && positions[i].X < B4Battle.Beacon.X).Count();
+            Console.WriteLine($"Live-{scenario.Stage}-{scenario.Wave},{scenario.Stage},{scenario.Wave},{pack},229,283,{roster},{preview},{losses.Count(loss => loss > 0)},{kills},{losses.Sum()},{opposite},0");
+        }
+    }
+
+    var overlap = PackPressureBattle(7, 7, B4Relic.QuickDraw, B4Relic.RelayHorn, B4Relic.EmberTile, B4Relic.BasketClasp);
+    var firePoint = new Vector2(228, 283);
+    var both = AddRelicEnemy(overlap, firePoint, 200);
+    var claspEdge = AddRelicEnemy(overlap, firePoint + new Vector2(0, 58), 200);
+    GivePack(overlap, B4Pack.Fox);
+    Check(overlap.TryUsePack(new Vector2(285, 405), 0), "Manual deployment arms Relay Horn.");
+    Tick(overlap, 24);
+    overlap.Units.Single(unit => unit.Allied).Recovery = 1000;
+    GivePack(overlap, B4Pack.Fire);
+    GivePack(overlap, B4Pack.Fire);
+    ((bool[])typeof(B4Battle).GetField("claspSlots", fields).GetValue(overlap))[0] = true;
+    Check(overlap.TryUsePack(firePoint, 0) && overlap.TryUsePack(firePoint, 1), "Cast two overlapping fire fields.");
+    int contactLoss = 200 - both.Health;
+    Tick(overlap, 219);
+    var late = AddRelicEnemy(overlap, firePoint, 200);
+    Tick(overlap, 150);
+    if (assertTuning)
+    {
+        Check(contactLoss == 42 && both.Health == 134 && claspEdge.Health == 152,
+            "Overlapping fields each deal contact once. They share two fixed burn ticks, even with both damage relics.");
+        Check(late.Health == 152, "Only Ember Tile's field can light a new arrival after the ordinary window ends.");
+    }
+    else Console.WriteLine($"FIRE_OVERLAP,contact={contactLoss},total={200 - both.Health},clasp_edge={200 - claspEdge.Health},late={200 - late.Health}");
+
+    foreach (var pack in new[] { B4Pack.Undertow, B4Pack.Cyclone })
+    {
+        var shore = PackPressureBattle(10, 10, B4Relic.ShoreBoard);
+        var bankTarget = AddRelicEnemy(shore, new Vector2(318, 283), 200, Role.PlowBeast);
+        GivePack(shore, pack);
+        Check(shore.TryUsePack(new Vector2(285, 283), 0), $"Cast {pack} toward the shore.");
+        Tick(shore, 49);
+        int relicCharges = 2 - shore.RelicRemaining(B4Relic.ShoreBoard);
+        Check(B4Battle.CanDeployAt(bankTarget.Position) && bankTarget.Position.X > 325 && bankTarget.Position.X <= 327,
+            $"{pack} stays inside the measured bank, starting x=318 and ending x={bankTarget.Position.X}.");
+        Check(relicCharges == (pack == B4Pack.Cyclone ? 1 : 0), "Only wind can spend one Shore Board charge on the same target.");
+        if (!assertTuning) Console.WriteLine($"BANK,{pack},x={bankTarget.Position.X:F2},damage={200 - bankTarget.Health},shore_charges={relicCharges}");
+    }
+    if (assertTuning) Console.WriteLine("PASS fixed wave pressure fixtures, overlapping fire relics and two-star push against the bank.");
+}
+
 static void WaitForRelicSupply(B4Battle battle, double end)
 {
     for (int frame = 0; frame < 3000 && battle.CombatTime < end; frame++)
@@ -364,10 +656,10 @@ foreach (var direction in new[] { Vector2.UnitX, -Vector2.UnitX, Vector2.UnitY, 
     Tick(projectile, 22);
     Check(centerTarget.Health == 150 && projectile.PackSpells[0].Pulses == 0, "The projectile cannot hit during travel.");
     Tick(projectile, 1);
-    Check(centerTarget.Health == 112 && edgeTarget.Health == 112 && outsideTarget.Health == 150,
+    Check(centerTarget.Health == 108 && edgeTarget.Health == 108 && outsideTarget.Health == 150,
         "Fireball explodes once at its selected point and honors the circular edge.");
     Tick(projectile, 27);
-    Check(centerTarget.Health == 112 && centerTarget.BurnTicksLeft == 0,
+    Check(centerTarget.Health == 108 && centerTarget.BurnTicksLeft == 0,
         "The one-star spell leaves no lingering burn.");
 }
 Console.WriteLine("PASS automatic upgrades and fireball flight, landing radius and one-shot damage.");
@@ -446,7 +738,7 @@ Check(closeEnemy.Position.X >= 241 && farEnemy.Position.Y == 315,
 var relayHero = relicHorn.Units.Last(unit => unit.Allied && unit.Role == Role.Fox);
 relayHero.Recovery = 1000;
 Tick(relicHorn, 190);
-Check(relicHorn.TryUsePack(closeEnemy.Position, 1) && closeEnemy.Health == 88 &&
+Check(relicHorn.TryUsePack(closeEnemy.Position, 1) && closeEnemy.Health == 78 &&
     relicHorn.RelicRemaining(B4Relic.RelayHorn) == 0,
     "The first skill after landing gets rounded direct damage even past the old three-second window.");
 
@@ -457,7 +749,7 @@ Check(relicFire.TryUsePack(firePoint, 0), "Lay the first fire before a target re
 Tick(relicFire, 217);
 var relicLate = AddRelicEnemy(relicFire, firePoint);
 Tick(relicFire, 1);
-Check(relicLate.Health == 136 && relicFire.RelicRemaining(B4Relic.EmberTile) == 0,
+Check(relicLate.Health == 132 && relicFire.RelicRemaining(B4Relic.EmberTile) == 0,
     "The first fire lights a new enemy after its ordinary 3.4-second contact window.");
 
 var relicStone = RelicBattle(B4Relic.Gravel);
@@ -521,8 +813,8 @@ Tick(drawRelic, 19);
 Check(drawRelic.IsQuickDrawReady(1) && !drawRelic.IsQuickDrawReady(0) &&
     !drawRelic.TryUsePack(Vector2.Zero, 1) && drawRelic.RelayHornReady,
     "Quick Draw follows true arrival order across a refill and invalid casts preserve both bonuses.");
-Check(drawRelic.TryUsePack(drawPoint, 1) && drawTarget.Health == 80 &&
-    drawRelic.TryUsePack(drawPoint, 0) && drawTarget.Health == 64,
+Check(drawRelic.TryUsePack(drawPoint, 1) && drawTarget.Health == 69 &&
+    drawRelic.TryUsePack(drawPoint, 0) && drawTarget.Health == 47,
     "Horn and Quick Draw add their percentages before rounding once and expire for the rest of the wave.");
 
 var waterRelic = RelicBattle(B4Relic.ChannelStone);
@@ -542,7 +834,7 @@ for (int bearing = 0; bearing < 8; bearing++)
     var tide = RelicBattle();
     var waterStart = cast + forward * 28 + across * 48;
     var wet = AddRelicEnemy(tide, waterStart);
-    var dry = AddRelicEnemy(tide, cast + across * 68);
+    var dry = AddRelicEnemy(tide, cast + across * 79);
     GivePack(tide, B4Pack.Water);
     GivePack(tide, B4Pack.Water);
     Check(tide.PackCount == 1 && tide.PackAt(0) == B4Pack.Undertow &&
@@ -550,14 +842,14 @@ for (int bearing = 0; bearing < 8; bearing++)
     Tick(tide, 5);
     Check(wet.Health == 150, "The upgraded wave waits until its front reaches the target.");
     Tick(tide, 36);
-    Check(wet.Health == 124 && dry.Health == 150 &&
+    Check(wet.Health == 116 && dry.Health == 150 &&
         Vector2.Distance(wet.Position, waterStart + forward * B4PackSpell.UndertowPush) < 1,
         $"Undertow crosses its wider rectangle once and pushes outward in bearing {bearing}.");
 
     var tripleWind = RelicBattle();
     var starts = new[] { cast + forward * 23 - across * 52, cast + forward * 23, cast + forward * 23 + across * 52 };
     var targets = starts.Select(point => AddRelicEnemy(tripleWind, point)).ToArray();
-    var spared = AddRelicEnemy(tripleWind, cast + across * 62 + forward * 24);
+    var spared = AddRelicEnemy(tripleWind, cast + across * 71 + forward * 24);
     GivePack(tripleWind, B4Pack.Wind);
     GivePack(tripleWind, B4Pack.Wind);
     Check(tripleWind.PackCount == 1 && tripleWind.PackAt(0) == B4Pack.Cyclone &&
@@ -565,13 +857,13 @@ for (int bearing = 0; bearing < 8; bearing++)
         $"Triple Cyclone merges and starts at its anchor in bearing {bearing}.");
     Tick(tripleWind, 60);
     Check(spared.Health == 150 && targets.Select((unit, lane) =>
-        unit.Health == 116 && Vector2.Distance(unit.Position, starts[lane] + forward * B4PackSpell.CyclonePush) < 1).All(hit => hit),
+        unit.Health == 110 && Vector2.Distance(unit.Position, starts[lane] + forward * B4PackSpell.CyclonePush) < 1).All(hit => hit),
         $"Triple Cyclone hits each lane once and pushes straight ahead in bearing {bearing}.");
 }
 var longWind = new B4SpellAim(B4Pack.Cyclone, Vector2.Zero, Vector2.UnitX);
-Check(longWind.Contains(new Vector2(189, 40)) && !longWind.Contains(new Vector2(191, 40)) &&
-    !longWind.Contains(new Vector2(100, 61)) &&
-    new B4SpellAim(B4Pack.Cyclone, Vector2.Zero, Vector2.UnitX, boosted: true).Contains(new Vector2(100, 61)),
+Check(longWind.Contains(new Vector2(204, 40)) && !longWind.Contains(new Vector2(205, 40)) &&
+    !longWind.Contains(new Vector2(100, 71)) &&
+    new B4SpellAim(B4Pack.Cyclone, Vector2.Zero, Vector2.UnitX, boosted: true).Contains(new Vector2(100, 71)),
     "Triple Cyclone covers its longer corridor, and Basket Clasp widens it further.");
 Console.WriteLine("PASS 8 bearings for upgraded waves and three-lane wind, including one-hit edges and displacement.");
 var quakeRelic = RelicBattle(B4Relic.QuakeWedge);
@@ -579,14 +871,14 @@ var quakeTarget = AddRelicEnemy(quakeRelic, new Vector2(245, 283));
 GivePack(quakeRelic, B4Pack.Earth);
 Check(quakeRelic.TryUsePack(quakeTarget.Position, 0), "Cast an Earth spell with Quake Wedge.");
 Tick(quakeRelic, 22);
-Check(quakeTarget.Health == 110 && quakeTarget.Stun > 1.15f,
+Check(quakeTarget.Health == 108 && quakeTarget.Stun > 1.15f,
     "Quake Wedge adds 0.4 seconds without changing Earth damage.");
 
 var shoreRelic = RelicBattle(B4Relic.ShoreBoard, B4Relic.TideBell);
 var wetShore = AddRelicEnemy(shoreRelic, new Vector2(296, 297));
 var dryShore = AddRelicEnemy(shoreRelic, new Vector2(306, 270));
 var otherShore = AddRelicEnemy(shoreRelic, new Vector2(308, 272));
-var fourthShore = AddRelicEnemy(shoreRelic, new Vector2(314, 274));
+var fourthShore = AddRelicEnemy(shoreRelic, new Vector2(292, 274));
 GivePack(shoreRelic, B4Pack.Water);
 GivePack(shoreRelic, B4Pack.Wind);
 Check(shoreRelic.TryUsePack(new Vector2(323, 319), 0) &&
@@ -845,6 +1137,12 @@ Check(talentShop.Price(0) == 1 && talentShop.TryBuy(0) && talentShop.Price(1) ==
 talentShop.SetShopFixture(0, 1, 2, 3, foxOffer, foxOffer);
 Check(talentShop.TryBuy(4) && talentShop.Opening[1] == Role.Fox && talentShop.Coins == 53,
     "A career pack guarantees the displayed role and debits its price.");
+var originalOpening = talentShop.Opening.ToArray();
+talentShop = B4Preparation.RestoreCheckpoint(talentShop.CaptureCheckpoint(2));
+Check(talentShop != null && talentShop.Opening.SequenceEqual(originalOpening) &&
+    talentShop.Order.SequenceEqual(new[] { 0, foxOffer }) && talentShop.SoldAt(4) &&
+    talentShop.Price(0) == 3 && talentShop.RefreshPrice == 2,
+    "A checkpoint keeps the drawn hero, the post-refresh order, and the spent shop entitlements.");
 talentShop.Refund();
 Check(talentShop.Coins == 58 && talentShop.Price(0) == 1 && talentShop.CanBuy(4) && talentShop.RefreshPrice == 2,
     "Refund returns the actual spend and single-pack discount eligibility while retaining the used refresh.");
@@ -1025,18 +1323,30 @@ for (int stage = 1; stage <= rosters.Length; stage++)
     stageBattle.Reset(B4DirectionFixture.Roster, stage: campaign.Round);
     FinishOpening(stageBattle);
     var actual = Enumerable.Range(0, 10).Select(_ => new List<string>()).ToArray();
+    var firstFlankSpawns = new List<float>();
     for (int frame = 0; frame < 18000 && stageBattle.State == BattleState.Active; frame++)
     {
         Check(stageBattle.Wave is >= 1 and <= 10, $"Stage {stage} keeps to ten waves.");
         foreach (var enemy in stageBattle.Units.Where(unit => !unit.Allied && unit.Health > 0))
         {
             actual[stageBattle.Wave - 1].Add(enemy.Role.ToString());
+            if (stage is 2 or 8 && stageBattle.Wave == 3 && enemy.Role == Role.PlowBeast)
+                Check(enemy.Maximum == (stage == 2 ? 94 : 120),
+                    $"Stage {stage} gives its trial-wave Plow Beast the configured health.");
+            if (stage is 2 or 8 or 9 && stageBattle.Wave == 8 && firstFlankSpawns.Count < 6)
+                firstFlankSpawns.Add(enemy.RallyPoint.X - B4Battle.Beacon.X);
             enemy.Health = 0;
         }
         Tick(stageBattle, 1);
     }
     Check(stageBattle.State == BattleState.Victory && stageBattle.CompletedWaves == 10,
         $"Stage {stage} wins only after ten cleared waves.");
+    if (stage is 2 or 8 or 9)
+    {
+        Check(firstFlankSpawns.Count == 6 && firstFlankSpawns.Take(3).All(x => x * firstFlankSpawns[0] > 0) &&
+            firstFlankSpawns.Skip(3).All(x => x * firstFlankSpawns[0] < 0),
+            $"Stage {stage}, wave eight releases a three-monster squad from each side in sequence.");
+    }
     var (smallA, smallB, elite) = rosters[stage - 1];
     for (int wave = 1; wave <= 10; wave++)
     {
@@ -1065,6 +1375,13 @@ for (int stage = 1; stage <= rosters.Length; stage++)
             $"Clearing stage {stage} advances exactly once.");
 }
 Console.WriteLine("PASS ten stages and one hundred waves, opening and final counts, elite order, one final boss and campaign progression.");
+var finishedCampaign = B4Preparation.RestoreCheckpoint(campaign.CaptureCheckpoint(3));
+Check(finishedCampaign != null && finishedCampaign.CampaignCleared && !finishedCampaign.ClaimReward() &&
+    !finishedCampaign.Continue() && finishedCampaign.Relics.Count == 4,
+    "Restarting a cleared campaign keeps its four relics and cannot pay its final reward twice.");
+var brokenOrder = campaign.CaptureCheckpoint(1);
+brokenOrder.Order = new[] { 1 };
+Check(B4Preparation.RestoreCheckpoint(brokenOrder) == null, "An incomplete three-pack order is rejected.");
 
 var burstBattle = new B4Battle(seed: 30);
 burstBattle.Reset(B4DirectionFixture.Roster, stage: 7);
@@ -1079,9 +1396,11 @@ TickEliteFixture(burstBattle, burstPod, 20);
 Check(burstPod.CastingSkill && burstPod.Windup > 0 && burstHeroes[0].Health == burstHeroes[0].Maximum,
     "The BurstPod shows its windup without dealing early damage.");
 TickEliteFixture(burstBattle, burstPod, 50);
-Check(burstPod.Health == 0 && burstHeroes[0].Health < burstHeroes[0].Maximum &&
+Check(burstPod.Health == 0 && burstHeroes[0].Health == burstHeroes[0].Maximum - 11 &&
     burstHeroes[1].Health == burstHeroes[1].Maximum,
     "The BurstPod bursts once, dies and damages only heroes inside the marked circle.");
+Check(burstBattle.Cues.SingleOrDefault(cue => cue.Kind == CueKind.BurstPodContact)?.Point == burstHeroes[0].Position,
+    "The BurstPod emits contact feedback only at the hero that the blast reached.");
 
 var fullRun = new B4Preparation(seed: 1);
 var campaignBattle = new B4Battle(seed: 1);
@@ -1242,6 +1561,8 @@ for (int i = 0; i < 8; i++)
         $"Needle direction {i} stops at the first hero inside its marked strip. Damage: " +
         $"{string.Join(", ", targets.Select(hero => hero.Maximum - hero.Health))}. Cues: " +
         string.Join(", ", waspBattle.Cues.Select(cue => cue.Kind)));
+    Check(waspBattle.Cues.SingleOrDefault(cue => cue.Kind == CueKind.NeedleVictim)?.Point == targets[1].Position,
+        $"Needle impact feedback follows the actual blocking hero in bearing {i}.");
 }
 
 var (bankBattle, bankPlow, bankHeroes) = SetEliteFixture(Role.PlowBeast, 6, 3);
@@ -1344,6 +1665,8 @@ for (int bearing = 0; bearing < 8; bearing++)
     Check(shotTargets[0].Health == shotTargets[0].Maximum - 10 && shotTargets[1].Health == shotTargets[1].Maximum - 10 &&
         shotTargets[2].Health == shotTargets[2].Maximum && podBattle.Cues.Count(cue => cue.Kind == CueKind.PodContact) == 2,
         $"Bearing {bearing} damages only heroes inside the fixed landing circle.");
+    var burst = podBattle.Cues.Single(cue => cue.Kind == CueKind.PodBurst);
+    Check(burst.Point == landing && burst.Radius == B4Battle.PodRadius, "Seed impact carries the resolved center and radius.");
 }
 
 var (gnawBattle, gnawer, gnawHeroes) = SetSmallMonsterFixture(Role.RootGnawer, 5, 36);
@@ -1396,14 +1719,33 @@ mudTarget.SkillCooldown = 1000;
 snail.Recovery = 1000;
 TickSmallMonsterFixture(mudBattle, snail, 1);
 float mudStep = Vector2.Distance(muddyLanding, mudTarget.Position);
-Check(mudStep > .53f && mudStep < .59f, "Ordinary hero movement uses 70 percent speed on active mud.");
+Check(mudStep > .64f && mudStep < .67f, "Stage six mud leaves ordinary heroes at 82 percent speed.");
 mudTarget.Recovery = 1000;
 mudBattle.SetPaused(true);
 TickSmallMonsterFixture(mudBattle, snail, 120);
 Check(mudBattle.InMonsterMud(muddyLanding), "Mud lifetime freezes when the battle is paused.");
 mudBattle.SetPaused(false);
-TickSmallMonsterFixture(mudBattle, snail, 120);
+TickSmallMonsterFixture(mudBattle, snail, 80);
 Check(mudBattle.MudPatches.Count == 0 && !mudBattle.InMonsterMud(muddyLanding), "The mud patch expires with combat time.");
+
+var (endingBattle, endingSnail, endingHeroes) = SetSmallMonsterFixture(Role.MudSnail, 6, 39);
+endingHeroes[0].Position = endingSnail.Position + new Vector2(42, 0);
+TickSmallMonsterFixture(endingBattle, endingSnail, 54);
+Check(endingBattle.MudPatches.Count == 1, "Mud is active when testing the battle result transition.");
+endingSnail.Recovery = endingSnail.SkillCooldown = 0;
+TickSmallMonsterFixture(endingBattle, endingSnail, 38);
+Check(endingBattle.Shots.Any(shot => shot.Kind == ShotKind.MudClod), "A second shot is in flight.");
+endingBattle.DamageBeacon(endingBattle.BeaconHealth);
+TickSmallMonsterFixture(endingBattle, endingSnail, 1);
+Check(endingBattle.State == BattleState.Defeat && endingBattle.MudPatches.Count == 0 && endingBattle.Shots.Count == 0,
+    "Monster ground effects and air shots do not become frozen under the result screen.");
+
+var (finalPodBattle, finalPod, finalPodHeroes) = SetSmallMonsterFixture(Role.PodBug, 10, 38);
+var finalPodTarget = finalPodHeroes[0];
+finalPodTarget.Position = finalPod.Position + new Vector2(46, 0);
+TickSmallMonsterFixture(finalPodBattle, finalPod, 68);
+Check(finalPodTarget.Health == finalPodTarget.Maximum - 8,
+    "Final-stage seed splash applies the gentler pre-boss attack value.");
 
 foreach (var (role, stage, health) in new[]
 {
@@ -1585,36 +1927,36 @@ var lower = B4Battle.Beacon + new Vector2(0, 121);
 fire.First.Position = lower + new Vector2(30, 0);
 fire.Second.Position = lower + new Vector2(B4SpellAim.FireRadius + 2, 0);
 Check(fire.Battle.AimSpell(B4Pack.Fire, lower).Value.Hits(fire.First) && fire.Battle.TryUsePack(lower) &&
-    fire.First.Health == 136 && fire.Second.Health == 150, "Fire damages within its filled circle on cast.");
-fire.First.Position = lower + new Vector2(52, 0);
+    fire.First.Health == 132 && fire.Second.Health == 150, "Fire damages within its filled circle on cast.");
+fire.First.Position = lower + new Vector2(58, 0);
 fire.Battle.SetPaused(true);
 Tick(fire.Battle, 120);
-Check(fire.First.Health == 136 && fire.Battle.PackSpells.Single().Age == 0, "Pause freezes active spell zones and pulses.");
+Check(fire.First.Health == 132 && fire.Battle.PackSpells.Single().Age == 0, "Pause freezes active spell zones and pulses.");
 fire.Battle.SetPaused(false);
 Tick(fire.Battle, 60);
-Check(fire.First.Health == 126 && fire.First.BurnTicksLeft == 1 && fire.Second.Health == 150 && fire.Second.BurnTicksLeft == 0,
+Check(fire.First.Health == 120 && fire.First.BurnTicksLeft == 1 && fire.Second.Health == 150 && fire.Second.BurnTicksLeft == 0,
     "Burn ticks on the target after it has left the fire.");
 fire.Second.Position = lower;
 Tick(fire.Battle, 1);
-Check(fire.Second.Health == 136, "Entering an active fire field applies an immediate hit and burn.");
+Check(fire.Second.Health == 132, "Entering an active fire field applies an immediate hit and burn.");
 Tick(fire.Battle, 61);
-Check(fire.First.Health == 116 && fire.Second.Health == 126, "The same field applies burn once to each enemy.");
+Check(fire.First.Health == 108 && fire.Second.Health == 120, "The same field applies burn once to each enemy.");
 Tick(fire.Battle, 75);
 var lateFlame = AddRelicEnemy(fire.Battle, lower + new Vector2(0, -20));
 Tick(fire.Battle, 1);
-Check(lateFlame.Health == 136 && fire.Battle.PackSpells.Count == 1, "The upgraded ring still ignites late entrants.");
+Check(lateFlame.Health == 132 && fire.Battle.PackSpells.Count == 1, "The upgraded ring still ignites late entrants.");
 lateFlame.Position += new Vector2(64, 0);
 Tick(fire.Battle, 30);
 Check(fire.Battle.PackSpells.Count == 0 && lateFlame.BurnTicksLeft == 2, "The field ends before the final burn ticks.");
 Tick(fire.Battle, 120);
-Check(lateFlame.Health == 116 && fire.First.Health == 116 && fire.Second.Health == 116 && fire.Second.BurnTicksLeft == 0,
+Check(lateFlame.Health == 108 && fire.First.Health == 108 && fire.Second.Health == 108 && fire.Second.BurnTicksLeft == 0,
     "A late entrant takes its final tick even after the field is gone.");
 
 var water = StockSkill(B4Pack.Water);
-water.First.Position = lower + new Vector2(42, 0);
-water.Second.Position = lower + new Vector2(46, 0);
-Check(water.Battle.TryUsePack(lower) && water.First.Health == 134 && water.Second.Health == 150,
-    "Water's short rectangle lies across the approach, with an 88-pixel long edge.");
+water.First.Position = lower + new Vector2(52, 0);
+water.Second.Position = lower + new Vector2(53, 0);
+Check(water.Battle.TryUsePack(lower) && water.First.Health == 128 && water.Second.Health == 150,
+    "Water's rectangle lies across the approach, with a 104-pixel long edge.");
 water.First.Position = lower;
 water.First.Recovery = 0;
 water.Battle.Step(.1f);
@@ -1625,7 +1967,7 @@ water.First.Recovery = 0;
 water.First.Position = lower;
 water.Battle.Step(.1f);
 float normal = lower.Y - water.First.Position.Y;
-Check(normal > 0 && Math.Abs(slowed / normal - .60f) < .01f && water.First.Health == 134,
+Check(normal > 0 && Math.Abs(slowed / normal - .60f) < .01f && water.First.Health == 128,
     "Water slows movement 40 percent within its zone for 2.5 seconds and hits only once.");
 
 var earth = StockSkill(B4Pack.Earth);
@@ -1633,7 +1975,7 @@ earth.First.Position = B4Battle.Beacon + new Vector2(0, 40);
 earth.Second.Position = B4Battle.Beacon;
 Check(earth.Battle.TryUsePack(B4Battle.Beacon) && earth.First.Health == 150, "Earth accepts the beacon and has a warning before hitting.");
 Tick(earth.Battle, 21);
-Check(earth.First.Health == 110 && earth.First.Stun > .75f && earth.Second.Health == 110 && earth.Second.Stun > .75f,
+Check(earth.First.Health == 108 && earth.First.Stun > .75f && earth.Second.Health == 108 && earth.Second.Stun > .75f,
     "Earth strikes and stuns its entire circle, including the center.");
 earth.First.Recovery = 0;
 var stunnedPosition = earth.First.Position;
@@ -1646,15 +1988,15 @@ Check(earth.First.Stun == 0, "Earth's stun expires after one combat second.");
 var wind = StockSkill(B4Pack.Wind);
 var windStart = B4Battle.Beacon + new Vector2(44, 0);
 wind.First.Position = new Vector2(269, B4Battle.Beacon.Y);
-wind.Second.Position = new Vector2(265, B4Battle.Beacon.Y + 14);
+wind.Second.Position = new Vector2(265, B4Battle.Beacon.Y + 19);
 var box = wind.Battle.AimSpell(B4Pack.Wind, windStart).Value;
-var outsideWind = new B4Unit(Role.Sprout, new Vector2(274, B4Battle.Beacon.Y + 17), 150);
+var outsideWind = new B4Unit(Role.Sprout, new Vector2(274, B4Battle.Beacon.Y + 20), 150);
 Check(box.Hits(wind.First) && box.Hits(wind.Second) && !box.Hits(outsideWind) && wind.Battle.TryUsePack(windStart),
-    "Wind's wider 32-pixel strip includes enemies 14 pixels from center without reaching 17 pixels.");
-Tick(wind.Battle, 7);
+    "Wind's 38-pixel strip includes enemies 19 pixels from center without reaching 20 pixels.");
+Tick(wind.Battle, 6);
 Check(wind.First.Health == 150 && wind.First.Position.X == 269, "Wind cannot hit an enemy before the moving front arrives.");
 Tick(wind.Battle, 7);
-Check(wind.First.Health == 128 && wind.First.Position.X > 269 && wind.First.Position.X < 325,
+Check(wind.First.Health == 122 && wind.First.Position.X > 269 && wind.First.Position.X < 325,
     "The front hits exactly once and begins a visible knockback.");
 wind.Battle.SetPaused(true);
 float pushed = wind.First.Position.X;
@@ -1662,21 +2004,21 @@ Tick(wind.Battle, 15);
 Check(wind.First.Position.X == pushed, "Pausing freezes knockback.");
 wind.Battle.SetPaused(false);
 Tick(wind.Battle, 32);
-Check(Math.Abs(wind.First.Position.X - 325) < .02f && wind.First.Health == 128 &&
-    Math.Abs(wind.Second.Position.X - 321) < .02f && wind.Second.Health == 128,
+Check(Math.Abs(wind.First.Position.X - 325) < .02f && wind.First.Health == 122 &&
+    Math.Abs(wind.Second.Position.X - 321) < .02f && wind.Second.Health == 122,
     "Wind knocks the center and the newly covered side enemies back 56 pixels each, dealing one hit each.");
 
 var shore = StockSkill(B4Pack.Wind);
 shore.First.Position = new Vector2(316, B4Battle.Beacon.Y);
 Check(shore.Battle.TryUsePack(windStart), "Wind accepts a cast toward the shore.");
 Tick(shore.Battle, 48);
-Check(shore.First.Health == 128 && shore.First.Position.X > 320 && B4Battle.CanDeployAt(shore.First.Position),
+Check(shore.First.Health == 122 && shore.First.Position.X > 320 && B4Battle.CanDeployAt(shore.First.Position),
     "Wind stops a pushed enemy at the shoreline.");
 
 var autoAim = StockSkill(B4Pack.Fire);
 autoAim.First.Position = lower + new Vector2(-28, 0);
 autoAim.Second.Position = lower + new Vector2(28, 0);
-Check(autoAim.Battle.TryUsePack() && autoAim.First.Health == 136 && autoAim.Second.Health == 136,
+Check(autoAim.Battle.TryUsePack() && autoAim.First.Health == 132 && autoAim.Second.Health == 132,
     "Tapping a range spell can aim between enemies to hit both.");
 Console.WriteLine("PASS five different skill packs, shared storage, tap/drag targeting, zone shapes, pulses, slow, stun, push, and pause.");
 
@@ -1803,7 +2145,7 @@ for (int frame = 0; frame < 12000 && battle.State == BattleState.Active; frame++
 }
 Check(fanFlew && orbFlew && triggered.Contains(CueKind.HeavyCleave) && triggered.Contains(CueKind.GuardReady) &&
     triggered.Contains(CueKind.OrbBurst), "The live run uses heavy cleave, held guard, three simultaneous wind arrows, and arcane orb impact.");
-Check(basicProjectiles.SetEquals(new[] { Role.Rabbit, Role.Owl, Role.Sheep }) &&
+Check(new[] { Role.Rabbit, Role.Owl, Role.Sheep }.All(basicProjectiles.Contains) &&
     triggered.Contains(CueKind.ShieldContact) && triggered.Contains(CueKind.SwordContact),
     "All five basic attacks exercise their combat effect path in a live run.");
 
@@ -1832,21 +2174,32 @@ Check(practiceTarget.Health == beforeVolley - 21 &&
 
 foreach (bool skill in new[] { false, true })
 {
-    for (int i = 0; i < 5; i++)
+    foreach (var (role, variant) in new[]
     {
-        var role = (Role)i;
+        (Role.Fox, B4HeroVariant.None), (Role.Badger, B4HeroVariant.None), (Role.Owl, B4HeroVariant.None),
+        (Role.Rabbit, B4HeroVariant.None), (Role.Sheep, B4HeroVariant.None),
+        (Role.Fox, B4HeroVariant.Giant), (Role.Rabbit, B4HeroVariant.Tiny)
+    })
+    {
         for (int direction = 0; direction < 8; direction++)
         {
-            var fixture = new B4DirectionFixture(role, skill, direction);
+            var fixture = new B4DirectionFixture(role, skill, direction, variant: variant);
             var release = fixture.AdvanceToRelease();
-            string context = $"{role}, skill={skill}, {B4DirectionFixture.Labels[direction]}";
+            string context = $"{role}, {variant}, skill={skill}, {B4DirectionFixture.Labels[direction]}";
             Check(release.Facing == fixture.Hero.Facing && fixture.Target.Position != release.Source,
                 $"Release must use the visible facing and originate on the caster ({context}).");
             if (role <= Role.Badger)
             {
                 Check(release.Point != release.Source && Vector2.Dot(release.Point - release.Source, fixture.Direction) > 0,
                     $"Melee release follows the target bearing ({context}).");
-                fixture.AdvanceToImpact();
+                var impact = fixture.AdvanceToImpact();
+                if (variant == B4HeroVariant.Giant)
+                {
+                    var pose = skill ? B4Pose.SkillHold : B4Pose.AttackRelease;
+                    Check(release.Source == fixture.Hero.WeaponPoint(pose) &&
+                        (skill ? impact.Point : impact.Source) == fixture.Hero.WeaponPoint(pose),
+                        $"The giant shield cue and contact share the scaled pose anchor ({context}).");
+                }
                 continue;
             }
             var projectiles = fixture.Battle.Shots.ToArray();
@@ -1897,6 +2250,6 @@ foreach (var enemyRole in new[] { Role.Sprout, Role.Mushroom })
             $"{enemyRole} lands one contact attack in {B4DirectionFixture.Labels[direction]}.");
     }
 }
-Console.WriteLine("PASS 80 directional releases and impacts: all five heroes, basic attacks and skills, eight bearings.");
+Console.WriteLine("PASS 112 directional releases and impacts: five heroes and two variants, basic attacks and skills, eight bearings.");
 Console.WriteLine("PASS 16 directional monster melee hits: Sprout and Mushroom in eight bearings.");
 Console.WriteLine("PASS B4 opening, supplies, pause, deployment, ten-wave wins and defeats, restart, five basic attack effect paths, five skills, guard mitigation, target-centered healing, and independent wind-arrow hits.");

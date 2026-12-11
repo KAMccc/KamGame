@@ -104,7 +104,10 @@ namespace Mosslight.B4
             if (hit == null) return false;
             Hurt(hit, shot.Damage);
             var flightStart = shot.Origin - new Vector2(0, NeedleHeight);
-            cues.Add(new B4Cue(CueKind.NeedleContact, flightStart, flightStart + direction * front, direction.X < 0 ? -1 : 1));
+            var contact = flightStart + direction * front;
+            int facing = direction.X < 0 ? -1 : 1;
+            cues.Add(new B4Cue(CueKind.NeedleContact, flightStart, contact, facing));
+            cues.Add(new B4Cue(CueKind.NeedleVictim, contact, hit.Position, facing));
             return true;
         }
     }

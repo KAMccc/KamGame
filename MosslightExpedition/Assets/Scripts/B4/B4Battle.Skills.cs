@@ -64,6 +64,8 @@ namespace Mosslight.B4
                     var blade = unit.WeaponPoint(B4Pose.SkillRelease);
                     int cleaveDamage = B4Damage.Direct(BadgerCleaveDamage, talents.Has(B4Talent.BadgerCleave) ? BadgerCleaveBonus : 0);
                     cues.Add(new B4Cue(CueKind.HeavyCleave, blade, blade + direction, unit.Facing, cleaveDamage));
+                    EmitSound(B4Sound.SwordSwing, blade.X);
+                    bool cleaveHit = false;
                     foreach (var enemy in units)
                     {
                         if (enemy.Allied || enemy.Health <= 0) continue;
@@ -71,8 +73,10 @@ namespace Mosslight.B4
                         if (offset.LengthSquared() > 39 * 39 || Vector2.Dot(Direction(unit.Position, enemy.Position, facing), direction) < .58f) continue;
                         cues.Add(new B4Cue(CueKind.CleaveContact, blade, enemy.Position - new Vector2(0, 7), unit.Facing));
                         Hurt(enemy, cleaveDamage);
+                        cleaveHit = true;
                         if (enemy.Health > 0) enemy.Position += direction * 9;
                     }
+                    if (cleaveHit) EmitSound(B4Sound.SwordHit, blade.X);
                     break;
                 case Role.Rabbit:
                     var bow = unit.WeaponPoint(B4Pose.SkillRelease);
@@ -116,6 +120,7 @@ namespace Mosslight.B4
         private void AddShotRelease(B4Unit unit, Vector2 origin, Vector2 aim, bool skill)
         {
             cues.Add(new B4Cue(CueKind.ShotRelease, origin, aim, unit.Facing, role: unit.Role, empowered: skill));
+            if (unit.Role == Role.Rabbit) EmitSound(B4Sound.BowRelease, origin.X);
         }
 
         private bool AdvanceShot(B4Shot shot, float dt)
@@ -146,9 +151,14 @@ namespace Mosslight.B4
             {
                 float radius = talents.Has(B4Talent.OwlBurst) ? OrbRadius * 1.15f : OrbRadius;
                 cues.Add(new B4Cue(CueKind.OrbBurst, shot.Origin, shot.Destination, 1, radius));
+                bool orbHit = false;
                 foreach (var enemy in units)
-                    if (!enemy.Allied && Vector2.DistanceSquared(shot.Destination, enemy.Position) <= radius * radius)
+                    if (!enemy.Allied && enemy.Health > 0 && Vector2.DistanceSquared(shot.Destination, enemy.Position) <= radius * radius)
+                    {
                         Hurt(enemy, shot.Damage);
+                        orbHit = true;
+                    }
+                if (orbHit) EmitSound(B4Sound.OrbImpact, shot.Destination.X);
                 return true;
             }
             // Regular projectiles still finish visually if their target dies in flight.
@@ -158,10 +168,14 @@ namespace Mosslight.B4
                 Role.MouseWizard => CueKind.FrostBoltHit, _ => CueKind.HolyHit
             };
             var point = shot.Aim;
+            bool targetAlive = shot.Target.Health > 0;
             bool guarded = shot.Source == null ? Hurt(shot.Target, shot.Damage) :
                 HurtWithHeroBasic(shot.Source, shot.Target, shot.Damage);
             if (!guarded)
+            {
                 cues.Add(new B4Cue(kind, shot.Origin, point, point.X < shot.Origin.X ? -1 : 1));
+                if (shot.Role == Role.Rabbit && targetAlive) EmitSound(B4Sound.ArrowHit, point.X);
+            }
             return true;
         }
 
@@ -187,7 +201,10 @@ namespace Mosslight.B4
             if (target == null) return false;
             var point = shot.Origin + leg * best;
             if (!Hurt(target, shot.Damage))
+            {
                 cues.Add(new B4Cue(CueKind.WindHit, shot.Origin, point, leg.X < 0 ? -1 : 1));
+                EmitSound(B4Sound.ArrowHit, point.X);
+            }
             return true;
         }
 

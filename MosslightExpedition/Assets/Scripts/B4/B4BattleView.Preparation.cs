@@ -51,6 +51,11 @@ namespace Mosslight.B4
 
         private void DrawPreparation()
         {
+            if (preparation.Reward > 0)
+            {
+                DrawResumedSettlement();
+                return;
+            }
             if (prepHeading == null)
             {
                 prepTitle = new GUIStyle(largeText) { fontSize = 26 };
@@ -87,7 +92,7 @@ namespace Mosslight.B4
                 return;
             }
 
-            if (ArtworkButton(PrepBack, "返回菜园")) ShowGarden();
+            if (ArtworkButton(PrepBack, "返回主页")) ShowGarden();
         }
 
         private static string OfferName(int offer)
@@ -124,7 +129,7 @@ namespace Mosslight.B4
             if (interactive && ArtworkButton(PrepRect(x + 6, y + 7, 116, 143), OfferName(offer)))
                 inspectedOffer = slot;
             if (DrawShopBuy(PrepRect(x + 8, y + 155, 112, 39), slot, interactive))
-                preparation.TryBuy(slot);
+                BuyShopSlot(slot);
         }
 
         private bool DrawShopBuy(Rect rect, int slot, bool interactive)
@@ -242,7 +247,14 @@ namespace Mosslight.B4
             if (count > 0 && ArtworkButton(PrepStart, "开始守卫")) StartPreparedBattle();
         }
 
-        private bool BuyInspectedOffer() => inspectedOffer >= 0 && preparation.TryBuy(inspectedOffer);
+        private bool BuyShopSlot(int slot)
+        {
+            if (!preparation.TryBuy(slot)) return false;
+            if (!captureFrozen) battleAudio.Play(B4Sound.PackPurchase, B4Battle.Beacon.X, 1);
+            return true;
+        }
+
+        private bool BuyInspectedOffer() => inspectedOffer >= 0 && BuyShopSlot(inspectedOffer);
 
         private void DrawDropPool()
         {
@@ -283,12 +295,14 @@ namespace Mosslight.B4
 
         private void OpenPreparation()
         {
+            if (page == TownPage.Battle) battleAudio.ResetBattle();
             CancelPackGesture();
             CancelTalentGesture();
             inspectedOffer = -1;
             choosingCareer = false;
             showRelicDetails = false;
             page = TownPage.Preparation;
+            UpdateAudioPause();
         }
 
         private void StartPreparedBattle()
@@ -331,9 +345,17 @@ namespace Mosslight.B4
 
         private void StartNewRun()
         {
-            preparation = new B4Preparation();
-            battleSpeed = 1;
+            ResetCampaign();
             OpenPreparation();
+        }
+
+        private void ResetCampaign()
+        {
+            AttachRun(new B4Preparation());
+            battleSpeed = 1;
+            selectedRelic = null;
+            showClaspRanges = false;
+            SaveLocalRun();
         }
 
         private IEnumerator CapturePreparation(string directory)

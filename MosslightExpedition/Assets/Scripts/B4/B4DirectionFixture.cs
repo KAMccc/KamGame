@@ -19,7 +19,8 @@ namespace Mosslight.B4
         public readonly Vector2 Direction;
         public readonly bool Skill;
 
-        public B4DirectionFixture(Role role, bool skill, int direction, B4TalentLoadout? talents = null)
+        public B4DirectionFixture(Role role, bool skill, int direction, B4TalentLoadout? talents = null,
+            B4HeroVariant variant = B4HeroVariant.None)
         {
             Battle.Reset(Roster, talents: talents.GetValueOrDefault());
             Skill = skill;
@@ -27,6 +28,13 @@ namespace Mosslight.B4
             Direction = new Vector2(MathF.Cos(angle), MathF.Sin(angle));
             for (int i = 0; i < 150 && Battle.State == BattleState.Opening; i++) Battle.Step(Step);
             Hero = Battle.Units.Single(unit => unit.Role == role);
+            if (variant != B4HeroVariant.None)
+            {
+                var units = (List<B4Unit>)Battle.Units;
+                var replacement = new B4Unit(role, Hero.Position, Hero.Maximum, variant);
+                units[units.IndexOf(Hero)] = replacement;
+                Hero = replacement;
+            }
             Target = skill && role == Role.Sheep ? Battle.Units.Single(unit => unit.Role == Role.Badger)
                 : Battle.Units.Single(unit => !unit.Allied);
             foreach (var unit in Battle.Units)

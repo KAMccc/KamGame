@@ -22,6 +22,8 @@ namespace Mosslight.B4
             { "狐狸盾卫", "獾剑士", "猫头鹰法师", "白兔弓手", "白绵羊牧师", "黑猫刺客", "猎犬骑士", "灰鼠巫师" };
 
         private B4Battle battle;
+        private B4Audio battleAudio;
+        private bool applicationPaused;
         private readonly List<B4Unit> sortedUnits = new List<B4Unit>();
         private Texture2D arena, mushroom, shadow;
         private Texture2D[] heroes;
@@ -34,6 +36,9 @@ namespace Mosslight.B4
         private B4Pack? heldPack;
         private Vector2 packPress, packDrag;
         private bool draggingPack;
+        private enum VariantReveal { Basket, FlagOnly, Landing }
+        private VariantReveal variantReveal;
+        private B4HeroVariant variantTrial;
 
         private static Texture2D Asset(string name) =>
             Resources.Load<Texture2D>("BattleArt/B4/" + name) ??
@@ -41,20 +46,22 @@ namespace Mosslight.B4
 
         private void Awake()
         {
-            battle = new B4Battle();
-            Application.targetFrameRate = 60;
             var arguments = Environment.GetCommandLineArgs();
+            int saveCheck = Array.IndexOf(arguments, "-b4-save-check");
+            battle = new B4Battle(saveCheck >= 0 ? 17 : (int?)null);
+            battleAudio = new B4Audio(gameObject);
+            battle.SoundEmitted += PlayBattleSound;
+            Application.targetFrameRate = 60;
+            LoadLocalRun(arguments);
+            if (Array.IndexOf(arguments, "-b4-variant-preview-only") >= 0) variantReveal = VariantReveal.FlagOnly;
+            if (Array.IndexOf(arguments, "-b4-variant-landing-only") >= 0) variantReveal = VariantReveal.Landing;
             if (Array.IndexOf(arguments, "-b4-visual-check") >= 0) Application.runInBackground = true;
             LoadCarrotTown();
             LoadPreparation();
             LoadRelicArt();
             LoadTalentArt();
             mushroom = Asset("mushroom");
-            heroes = new[] { Asset("fox"), Asset("badger"), Asset("owl"), Asset("rabbit"), Asset("sheep"),
-                Asset("cat-assassin"), Asset("hound-knight"), Asset("mouse-wizard") };
-            foreach (var texture in heroes)
-                if (texture.width != ActorCellWidth * 4 || texture.height != ActorCellHeight * 3 || texture.filterMode != FilterMode.Point)
-                    throw new InvalidOperationException("Unexpected B4 pose atlas layout: " + texture.name);
+            LoadHeroArt();
             LoadCombatEffects();
             LoadPatrolArt();
             LoadPackEffects();
@@ -68,6 +75,8 @@ namespace Mosslight.B4
                     shadow.SetPixel(x, y, new Color(.34f, .19f, .09f, dx * dx + dy * dy < 1 ? .34f : 0));
                 }
             shadow.Apply(false, true);
+            if (saveCheck >= 0 && saveCheck + 1 < arguments.Length)
+                StartCoroutine(CheckSaveRestart(arguments[saveCheck + 1]));
             if (Array.IndexOf(arguments, "-b4-smoke") >= 0) StartCoroutine(SmokeTest());
             int capture = Array.IndexOf(arguments, "-b4-capture");
             if (capture >= 0 && capture + 1 < arguments.Length) StartCoroutine(CaptureCarrotTown(arguments[capture + 1]));
@@ -97,6 +106,23 @@ namespace Mosslight.B4
                 StartCoroutine(CapturePatrol(arguments[patrolCapture + 1]));
             if (Array.IndexOf(arguments, "-b4-fx-directions") >= 0)
                 StartCoroutine(PreviewDirections());
+            int variantCapture = Array.IndexOf(arguments, "-b4-capture-variants");
+            if (variantCapture >= 0 && variantCapture + 1 < arguments.Length)
+                StartCoroutine(CaptureHeroVariants(arguments[variantCapture + 1]));
+            int variantDirections = Array.IndexOf(arguments, "-b4-fx-variant-directions");
+            if (variantDirections >= 0 && variantDirections + 1 < arguments.Length)
+                StartCoroutine(PreviewDirections(arguments[variantDirections + 1]));
+            int trial = Array.IndexOf(arguments, "-b4-variant-trial");
+            if (trial >= 0 && trial + 1 < arguments.Length)
+            {
+                variantTrial = arguments[trial + 1] switch
+                {
+                    "giant" => B4HeroVariant.Giant,
+                    "tiny" => B4HeroVariant.Tiny,
+                    _ => B4HeroVariant.None
+                };
+                if (variantTrial != B4HeroVariant.None) EnterBattle();
+            }
         }
 
         private void OnDestroy()
@@ -107,11 +133,16 @@ namespace Mosslight.B4
             if (townFont != null) Destroy(townFont);
 #endif
             if (whistleRange != null) Destroy(whistleRange);
+            if (monsterDamageDisc != null) Destroy(monsterDamageDisc);
+            if (monsterDamageStrip != null) Destroy(monsterDamageStrip);
             ReleasePackEffects();
         }
 
         private void Update()
         {
+            bool playingBattle = !captureFrozen && page == TownPage.Battle &&
+                battle.State is BattleState.Opening or BattleState.Active;
+            battleAudio.Update(playingBattle, playingBattle && battle.MusicUnderPressure, Time.unscaledDeltaTime);
             if (page == TownPage.Talents)
             {
                 ReadTalentTouches();
@@ -131,13 +162,13 @@ namespace Mosslight.B4
         private void AdvanceBattle(float realTime)
         {
             if (captureFrozen || battle.Paused) return;
-            const float step = 1f / 60;
             time += (double)Mathf.Min(.1f, realTime) * battleSpeed;
-            while (time >= step)
+            while (time >= BattleStep)
             {
-                animationTime += step;
-                battle.Step(step);
-                time -= step;
+                RememberHeroGround();
+                animationTime += BattleStep;
+                battle.Step(BattleStep);
+                time -= BattleStep;
             }
         }
 
@@ -169,6 +200,8 @@ namespace Mosslight.B4
 
         private void OnApplicationPause(bool isPaused)
         {
+            applicationPaused = isPaused;
+            UpdateAudioPause();
             if (isPaused)
             {
                 CancelPackGesture();
@@ -238,11 +271,15 @@ namespace Mosslight.B4
             DrawFrostFields();
             DrawMonsterMudAndLandings();
             DrawHeroRelicAim();
-            foreach (var unit in battle.Units) if (unit.Health > 0) DrawMonsterWarning(unit);
+            if (battle.State == BattleState.Active)
+                foreach (var unit in battle.Units) if (unit.Health > 0) DrawMonsterWarning(unit);
             if (aim.HasValue) DrawSpellAim(aim.Value);
             var tower = ToGui(B4Battle.Beacon);
             foreach (var cue in battle.Cues)
+            {
                 if (cue.Kind == CueKind.HealArea) DrawHealGround(cue);
+                DrawMonsterGroundCue(cue);
+            }
             sortedUnits.Clear();
             foreach (var unit in battle.Units)
                 if (unit.Health > 0) sortedUnits.Add(unit);
@@ -266,6 +303,7 @@ namespace Mosslight.B4
                 if (aim.HasValue && aim.Value.Hits(unit)) DrawSpellTarget(unit, aim.Value.Pack);
             }
             if (!drewBeacon) DrawBeacon(tower);
+            if (battle.State == BattleState.Active) DrawMonsterForegroundWarnings();
             DrawPackSpellEffects();
             foreach (var shot in battle.Shots) DrawShot(shot);
             foreach (var cue in battle.Cues) DrawCue(cue);
@@ -291,14 +329,22 @@ namespace Mosslight.B4
             bool celebrating = !defeated && unit.Allied && battle.State == BattleState.Victory;
             if (celebrating) pos = VictoryPosition(unit);
             float jump = celebrating ? VictoryJump(unit) : 0;
-            float shadowWidth = (unit.Allied ? 20 : EnemyBarWidth(unit.Role) * .84f) - jump * .38f;
-            float shadowHeight = unit.Role == Role.RootKing ? 15 : unit.Role == Role.BarkBeetle ? 12 : 6;
-            GUI.DrawTexture(new Rect(pos.x - shadowWidth * .5f, pos.y - shadowHeight * .5f, shadowWidth, shadowHeight), shadow);
+            var pose = unit.Allied
+                ? celebrating ? (jump > 4 ? B4Pose.Breathe : B4Pose.Idle) : unit.Pose
+                : B4Pose.Idle;
+            bool walking = unit.Allied && !defeated && !celebrating && unit.Moving && IsHeroWalkPose(pose);
+            bool grounded = unit.Allied && !defeated && !celebrating && (pose == B4Pose.Breathe || IsHeroWalkPose(pose));
+            var ground = walking ? HeroVisualGround(unit, pos) : pos;
+            float visualScale = unit.VisualScale;
+            float shadowWidth = (unit.Allied ? 20 * visualScale : EnemyBarWidth(unit.Role) * .84f) - jump * .38f;
+            float shadowHeight = unit.Role == Role.RootKing ? 15 : unit.Role == Role.BarkBeetle ? 12 : 6 * visualScale;
+            GUI.DrawTexture(new Rect(ground.x - shadowWidth * .5f, ground.y - shadowHeight * .5f, shadowWidth, shadowHeight), shadow);
             if (unit.HitFlash > 0 && !celebrating)
             {
                 // Tint the existing sprite quad. Its alpha still defines the silhouette.
                 float remaining = Mathf.Clamp01(unit.HitFlash / B4Unit.HitFlashDuration);
-                float strength = remaining * (2 - remaining);
+                bool openedShell = defeated && unit.Role == Role.BurstPod && unit.RecoveringSkill;
+                float strength = openedShell ? 0 : remaining * (2 - remaining);
                 if (unit.GuardTime > 0) strength *= unit.Role == Role.BarkBeetle ? .24f : .64f;
                 float alpha = defeated ? old.a * Mathf.Clamp01(remaining * 3) : old.a;
                 GUI.color = new Color(old.r, old.g * (1 - .74f * strength),
@@ -307,14 +353,16 @@ namespace Mosslight.B4
             float bob = unit.Moving ? Mathf.Abs(Mathf.Sin(animationTime * 14 + pos.x * .1f)) * 2 : 0;
             if (unit.Allied)
             {
-                var pose = celebrating ? (jump > 4 ? B4Pose.Breathe : B4Pose.Idle) : unit.Pose;
-                var pivot = celebrating ? pos : ToGui(unit.PoseFeet(pose));
-                float width = ActorCellWidth * ActorScale;
+                var pivot = grounded || celebrating ? ground : ToGui(unit.PoseFeet(pose));
+                float width = ActorCellWidth * ActorScale * visualScale;
                 bool patrol = B4Battle.IsPatrolHero(unit.Role);
-                var rect = new Rect(pivot.x - width * .5f,
-                    pivot.y - (celebrating ? jump : patrol ? 0 : bob * .45f) - ActorFoot, width, ActorCellHeight * ActorScale);
-                if (patrol && (defeated || unit.Moving && pose is B4Pose.Idle or B4Pose.WalkNear or B4Pose.WalkFar))
-                    DrawPatrolSequence(unit, rect, defeated);
+                float lift = celebrating ? jump : grounded || patrol || unit.Variant != B4HeroVariant.None ? 0 : bob * .45f;
+                var rect = new Rect(pivot.x - width * .5f, pivot.y - lift - ActorFoot * visualScale,
+                    width, ActorCellHeight * ActorScale * visualScale);
+                if (walking)
+                    DrawHeroWalk(unit, rect);
+                else if (patrol && defeated)
+                    DrawPatrolDefeat(unit, rect);
                 else
                     GUI.DrawTextureWithTexCoords(rect, heroes[(int)unit.Role], PoseUv(pose, unit.Facing), true);
             }
@@ -354,7 +402,11 @@ namespace Mosslight.B4
             var wrapperPosition = Vector2.Lerp(from, at, t) - Vector2.up * (Mathf.Sin(t * Mathf.PI) * 19);
             GUI.DrawTexture(new Rect(at.x - 8, at.y - 2, 16, 4), shadow);
             var wrapper = new Rect(wrapperPosition.x - 9, wrapperPosition.y - 23, 18, 24);
-            if (drop.SupplyPack is B4Pack supplyPack) DrawPackArt(wrapper, 0, supplyPack);
+            if (drop.SupplyPack is B4Pack supplyPack)
+            {
+                DrawPackArt(wrapper, 0, supplyPack);
+                DrawVariantPackSeal(wrapper, drop.Role, drop.Variant, compact: true);
+            }
             else DrawWrapper(wrapper, 0, drop.PurchaseOffer is int offer ? ShopCover(offer) : prepCareers[(int)drop.Role],
                 ScaleMode.ScaleToFit);
         }
@@ -426,10 +478,17 @@ namespace Mosslight.B4
                     }
                     return;
                 }
-                if (Event.current.keyCode == KeyCode.Space && page == TownPage.Garden) OpenPreparation();
+                if (page == TownPage.Preparation && preparation.Reward > 0)
+                {
+                    if (Event.current.keyCode == KeyCode.Escape) ShowGarden();
+                    Event.current.Use();
+                    return;
+                }
+                if (Event.current.keyCode == KeyCode.Space && page == TownPage.Cover) EnterTownFromCover();
+                else if (Event.current.keyCode == KeyCode.Space && page == TownPage.Garden) EnterPreparationFromTown();
                 else if (Event.current.keyCode == KeyCode.Space && page == TownPage.Preparation) StartPreparedBattle();
                 else if (Event.current.keyCode == KeyCode.Escape && page == TownPage.Talents) OpenPreparation();
-                else if (Event.current.keyCode == KeyCode.Escape && page != TownPage.Garden) ShowGarden();
+                else if (Event.current.keyCode == KeyCode.Escape && page != TownPage.Garden && page != TownPage.Cover) ShowGarden();
                 else return;
                 Event.current.Use();
                 return;
@@ -470,16 +529,31 @@ namespace Mosslight.B4
         {
             CancelPackGesture();
             battle.SetPaused(!battle.Paused);
+            UpdateAudioPause();
             supplyInspectUntil = 0;
             inspectedBattleRelic = null;
             showRelicDetails = false;
         }
 
-        private void CycleBattleSpeed() => battleSpeed = battleSpeed % 3 + 1;
+        private void CycleBattleSpeed()
+        {
+            battleSpeed = battleSpeed % 3 + 1;
+            SaveLocalRun();
+        }
+
+        private void UpdateAudioPause() => battleAudio?.SetPaused(applicationPaused ||
+            (page == TownPage.Battle && battle.Paused));
+
+        private void PlayBattleSound(B4Sound sound, float x)
+        {
+            if (page == TownPage.Battle && !captureFrozen) battleAudio.Play(sound, x, battleSpeed);
+        }
 
         private void ResetBattle(IReadOnlyList<Role> previewRoster = null)
         {
             CancelPackGesture();
+            battleAudio.ResetBattle();
+            previousHeroGround.Clear();
             time = 0;
             animationTime = 0;
             roundResultAge = 0;
@@ -490,10 +564,19 @@ namespace Mosslight.B4
             inspectedBattleRelic = null;
             talentToastLife = 0;
             victoryPositions.Clear();
+            if (variantTrial != B4HeroVariant.None)
+            {
+                bool giant = variantTrial == B4HeroVariant.Giant;
+                battle.Reset(new[] { Role.Badger, Role.Sheep, Role.Owl }, stage: giant ? 8 : 5);
+                battle.SetVariantTrialFixture(giant ? 7 : 1, variantTrial, giant ? B4Pack.Water : B4Pack.Pebble);
+                UpdateAudioPause();
+                return;
+            }
             bool fromShop = previewRoster == null && preparation.InBattle;
             battle.Reset(fromShop ? preparation.Opening : previewRoster, preparation.Round,
                 preparation.InBattle ? preparation.Loadout : default, preparation.Relics,
                 fromShop ? preparation.GetOpeningOffers() : null);
+            UpdateAudioPause();
         }
 
         private void ReadMouse()
@@ -596,6 +679,8 @@ namespace Mosslight.B4
             if (overArena) GUI.color = WithAlpha(previous, previous.a * .5f);
             DrawPackArt(ghost, 0, pack);
             GUI.color = previous;
+            if (battle.RevealedVariantAt(heldSlot) is { } hero)
+                DrawVariantPackSeal(ghost, hero.Role, hero.Variant, compact: true);
             DrawPackRelicSeals(ghost, heldSlot, dragging: true);
         }
 
@@ -621,8 +706,10 @@ namespace Mosslight.B4
 
         private IEnumerator SmokeTest()
         {
-            if (page != TownPage.Garden) throw new InvalidOperationException("B4 did not start in the garden.");
-            OpenPreparation();
+            if (page != TownPage.Cover || hasRun) throw new InvalidOperationException("B4 did not start on the fresh cover.");
+            EnterTownFromCover();
+            if (page != TownPage.Garden || !hasRun) throw new InvalidOperationException("B4 cover did not open the town.");
+            EnterPreparationFromTown();
             StartPreparedBattle();
             if (page != TownPage.Preparation) throw new InvalidOperationException("An empty order started a battle.");
             preparation.SetShopFixture(0, 1, 2, 3, B4Preparation.CareerOffer(Role.Fox), B4Preparation.PatrolOffer);

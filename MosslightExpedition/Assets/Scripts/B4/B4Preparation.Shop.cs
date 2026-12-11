@@ -85,6 +85,7 @@ namespace Mosslight.B4
                 int packs = OfferPackCount(offer);
                 for (int i = 0; i < packs; i++) opening.Add(DrawHero(offer, random));
             }
+            CheckpointChanged?.Invoke();
             return true;
         }
 
@@ -105,6 +106,7 @@ namespace Mosslight.B4
         {
             if (!CanOrderCareer || (uint)role >= CareerCount) return false;
             OrderedCareer = role;
+            CheckpointChanged?.Invoke();
             return true;
         }
 
@@ -117,6 +119,7 @@ namespace Mosslight.B4
             RollShelf(OrderedCareer);
             careerOrderUsed |= OrderedCareer.HasValue;
             OrderedCareer = null;
+            CheckpointChanged?.Invoke();
             return true;
         }
 
@@ -127,6 +130,7 @@ namespace Mosslight.B4
             ClearOrder();
             Array.Clear(sold, 0, sold.Length);
             basicDiscountUsed = bulkDiscountUsed = rabbitDiscountUsed = false;
+            CheckpointChanged?.Invoke();
         }
 
         private void BeginShopRound()
