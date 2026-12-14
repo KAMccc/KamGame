@@ -28,7 +28,7 @@ function stamp(im, r, x, y, s, a = 0, sy = s) {
   c.translate(x, y);
   c.rotate(a);
   c.scale(s, sy);
-  c.drawImage(im, l, t, w, h, l - ax, t - ay, w, h);
+  drawSheet(im, l, t, w, h, l - ax, t - ay, w, h);
   c.restore();
 }
 function pose(key, x, y = floor, a = 0) {

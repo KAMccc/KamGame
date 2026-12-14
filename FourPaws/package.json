@@ -1,0 +1,12 @@
+{
+  "name": "four-paws",
+  "private": true,
+  "scripts": {
+    "build": "node build.cjs",
+    "test": "node build.cjs && node --test board.test.cjs loading.test.cjs && node play.cjs"
+  },
+  "devDependencies": {
+    "playwright-core": "1.56.1",
+    "sharp": "0.35.4"
+  }
+}

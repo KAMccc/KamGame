@@ -14,14 +14,18 @@
 
 ## 构建和检查
 
-在本目录使用 Node.js 22 或更新版本。构建和棋盘测试只使用 Node 内置模块。
+在本目录使用 Node.js 22.12 或更新版本和 Chrome。Sharp 在构建时合并轻量图集，Playwright 用于浏览器测试，两者均不会发布到玩家端。
 
 ```sh
-node --test board.test.cjs
-node build.cjs
+npm ci
+npm test
 ```
 
-默认生成 `../outputs/FourPaws/local/index.html`，也可以通过 `node build.cjs <输出目录>` 指定目录。构建会内嵌脚本与全部 WebP，不需要额外下载素材。只发布生成的网页和版本信息。
+只构建时运行 `node build.cjs`。默认生成 `../outputs/FourPaws/local/`，也可以通过 `node build.cjs <输出目录>` 指定目录。标准输出是本次发布的 JSON 文件白名单，包含入口与带 SHA-256 的 WebP，请保留 `art/` 相对路径。只对带完整哈希的图片启用一年不可变缓存，入口及版本信息需重新验证。
+
+启动时加载场景和轻量图集，进度按实际读取字节计算。可以立即使用四只猫的全部动作，原尺寸图按当前出场和棋盘情况在后台按需补齐。即使原图下载失败，动作也可以继续。弱网下初次动作的清晰度可能略低。首屏失败可重试。
+
+`loading.test.cjs` 模拟启动时掉线、重试和高清图全部不可用，检查首屏传输预算及 20 招和 8 种待机。可通过 `FOUR_PAWS_BUILD` 指向待测静态包的根目录。
 
 触控冒烟测试需要本机 Chrome 及 Node 可以解析的 `playwright-core`，可设置 `CHROME_PATH` 指定浏览器路径。运行 `node play.cjs` 会临时在回环地址托管默认构建。也可以运行 `node play.cjs <构建目录或游戏网址> <测试记录输出目录>`。测试在独立浏览器上下文中触控操作，覆盖失败重试、暂停、音效、刷新续关、五关全胜与重玩。
 

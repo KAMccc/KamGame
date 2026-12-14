@@ -23,6 +23,7 @@ function init(index) {
   over = '';
   duo.rests.reset();
   save(index);
+  if (!cv.hidden) warmUp();
 }
 function finishTurn() {
   if (s.hp > 0 && s.moves > 0) {

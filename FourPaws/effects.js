@@ -36,7 +36,7 @@ function stamp(img, rect, x, y, w, ang = 0, mirror = 1) {
   c.translate(x, y);
   c.rotate(ang);
   c.scale((mirror * w) / sw, w / sw);
-  c.drawImage(img, sx, sy, sw, sh, sx - ax, sy - ay, sw, sh);
+  drawSheet(img, sx, sy, sw, sh, sx - ax, sy - ay, sw, sh);
   c.restore();
 }
 function paint(k, x, y, w, ang = 0, mirror = 1) {
@@ -581,6 +581,6 @@ function tile(id, x, y, w, h) {
   else {
     const a = A.icons,
       W = a.width / 2;
-    c.drawImage(a, W * (id - 2) + 11, 19, W - 25, a.height - 28, x, y, w, h);
+    drawSheet(a, W * (id - 2) + 11, 19, W - 25, a.height - 28, x, y, w, h);
   }
 }

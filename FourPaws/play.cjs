@@ -16,6 +16,14 @@ async function run() {
         if (req.url === '/games/four-paws/') {
           res.writeHead(200, { 'Content-Type': 'text/html; charset=utf-8' });
           fs.createReadStream(path.join(target, 'index.html')).pipe(res);
+        } else if (/^\/games\/four-paws\/art\/[a-z0-9]+-[0-9a-f]{64}\.webp$/.test(req.url)) {
+          const file = path.join(target, 'art', path.basename(req.url));
+          if (!fs.existsSync(file)) return res.writeHead(404).end();
+          res.writeHead(200, {
+            'Content-Type': 'image/webp',
+            'Cache-Control': 'public, max-age=31536000, immutable',
+          });
+          fs.createReadStream(file).pipe(res);
         } else res.writeHead(404).end();
       });
       await new Promise((resolve) => server.listen(0, '127.0.0.1', resolve));

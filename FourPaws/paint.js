@@ -166,7 +166,7 @@ function tiger(k, x, y, z = 1, flip = false, angle = 0) {
   c.translate(x, y);
   c.rotate(angle);
   c.scale((flip ? -1 : 1) * scale * z, scale * z);
-  c.drawImage(ginger, sx, sy, w, h, sx - ax, sy - ay, w, h);
+  drawSheet(ginger, sx, sy, w, h, sx - ax, sy - ay, w, h);
   c.restore();
 }
 
@@ -328,7 +328,7 @@ function magic(k, x, y, z = 1, r = 0) {
   c.translate(x, y);
   c.rotate(r);
   c.scale(z * f, z * f);
-  c.drawImage(atlas, sx, sy, w, h, sx - ax, sy - ay, w, h);
+  drawSheet(atlas, sx, sy, w, h, sx - ax, sy - ay, w, h);
   c.restore();
 }
 function alpha(a, fn) {
