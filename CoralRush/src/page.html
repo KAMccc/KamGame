@@ -1,0 +1,46 @@
+<!doctype html>
+<html lang="zh-CN"><meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,user-scalable=no,viewport-fit=cover">
+<title>大鱼吃小鱼 · Coral Rush</title>
+<style>/*STYLE*/</style>
+<body>
+<canvas id="sea"></canvas><div id="shade"></div>
+<svg style="display:none" xmlns="http://www.w3.org/2000/svg">
+<symbol id="play" viewBox="0 0 24 24"><path d="M5 4 Q5 1 8 3 L21 10 Q24 12 21 14 L8 21 Q5 23 5 20Z"/></symbol>
+<symbol id="sound" viewBox="0 0 24 24"><path d="M2 9H6L13 3V21L6 15H2Z"/><path d="M16 8Q20 12 16 16M19 5Q26 12 19 19" stroke="currentColor" stroke-width="2" fill="none" stroke-linecap="round"/></symbol>
+<symbol id="mute" viewBox="0 0 24 24"><path d="M2 9H6L13 3V21L6 15H2Z"/><path d="M16 9L22 15M16 15L22 9" stroke="currentColor" stroke-width="2" fill="none"/></symbol>
+<symbol id="expand" viewBox="0 0 24 24"><path d="M3 9V4H9M15 4H21V9M21 15V20H15M9 20H3V15" stroke="currentColor" stroke-width="2.6" fill="none" stroke-linejoin="round" stroke-linecap="round"/></symbol>
+<symbol id="pause" viewBox="0 0 24 24"><rect x="5" y="3" width="5" height="18" rx="2"/><rect x="14" y="3" width="5" height="18" rx="2"/></symbol>
+<symbol id="bolt" viewBox="0 0 24 24"><path d="M12 1H21L14 10H20L5 24L10 14H4Z"/></symbol>
+<symbol id="fish" viewBox="0 0 32 24"><path d="M1 5L9 10Q21 -3 31 12Q21 27 9 14L1 19Z"/><circle cx="24" cy="11" r="1.6" fill="#065083"/></symbol>
+</svg>
+<div id="effects"></div>
+<div id="hud" hidden>
+  <section id="stats" class="glass">
+    <div class="row"><svg><use href="#fish"/></svg><strong id="size"></strong><small id="units">cm</small><span id="life"></span></div>
+    <div class="row"><div class="track"><i id="gain"></i></div><b id="target"></b></div>
+    <div id="region"></div>
+  </section>
+  <div id="evolve"></div><div id="boss"></div>
+  <div id="meter" class="glass"><svg><use href="#bolt"/></svg><div class="track"><i id="boost"></i></div></div>
+  <div id="help"></div>
+</div>
+<nav><button class="glass" id="audio" aria-label="音效"><svg><use href="#sound"/></svg></button>
+<button class="glass" id="full" aria-label="全屏"><svg><use href="#expand"/></svg></button>
+<button class="glass" id="stop" hidden aria-label="暂停"><svg><use href="#pause"/></svg></button></nav>
+<div id="menu" hidden>
+  <header><h1 data-text="大鱼吃小鱼">大鱼吃小鱼</h1>
+  <div class="tag"><i></i>CORAL RUSH<i></i></div></header>
+  <footer><button id="start" class="primary"><svg><use href="#play"/></svg>开始游戏</button>
+  <p id="tips"></p></footer>
+</div>
+<aside id="modal" hidden><section class="glass">
+  <div class="tag"><i></i>CORAL RUSH<i></i></div>
+  <h2></h2><p id="result"></p>
+  <button class="primary" id="again"></button>
+  <button id="home">返回首页</button>
+</section></aside>
+<button id="dash" class="glass" hidden aria-label="冲刺"><svg><use href="#bolt"/></svg></button>
+<div id="joystick" hidden><i></i></div>
+<div id="loading">正在潜入珊瑚海…</div>
+<script>/*GAME*/</script></body></html>
