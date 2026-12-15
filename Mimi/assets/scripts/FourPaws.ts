@@ -1,3 +1,4 @@
+import { NativeBoard } from './NativeBoard';
 import {
   _decorator,
   assetManager,
@@ -18,7 +19,7 @@ import {
 import { artNames, Art, ArtKey } from './Art';
 import { createGame, GameApi } from './Game';
 import { Sound } from './Sound';
-import { PerfMeter, nowMs } from './Perf';
+import { AttackProfiler, PerfMeter, nowMs } from './Perf';
 import { GameLayout } from './Layout';
 import { setNativePath2D } from './Drawing';
 import * as Platform from './Platform';
@@ -50,14 +51,20 @@ export class FourPaws extends Component {
   private texture?: Texture2D;
   private board?: UITransform;
   private layer?: Node;
+  private cats?: NativeBoard;
   private art: ImageAsset[] = [];
   private audio = new Sound(Platform.createAudioContext);
   private closed = false;
   private hidden = false;
+  private pausePainted = false;
+  private readonly diagnostics = Platform.diagnosticsEnabled();
   private interrupted = false;
   private updateReady = false;
   private layout?: GameLayout;
-  private perf = new PerfMeter();
+  private perf = this.diagnostics ? new PerfMeter() : undefined;
+  private moves = this.diagnostics ? new AttackProfiler() : undefined;
+  private captureUntil = 0;
+  private captureCat = -1;
   private unbindLifecycle?: () => void;
   private fontFamily?: string;
   private fontWeight?: string;
@@ -78,7 +85,7 @@ export class FourPaws extends Component {
     this.traceEvents.push({ t: Date.now(), event, data });
     if (this.traceEvents.length > 80) this.traceEvents.shift();
     try {
-      wx.setStorageSync('mimi.trace', this.traceEvents);
+      wx.setStorageSync('mimi.trace', this.traceEvents.slice(-10));
     } catch {
       /* ignore */
     }
@@ -122,7 +129,11 @@ export class FourPaws extends Component {
       const options: any = {};
       if (onProgress) {
         options.onFileProgress = (progress: any) => {
-          const ratio = Number(progress?.progress);
+          const bytes = Number(progress?.totalBytesExpectedToWrite);
+          const ratio =
+            bytes > 0 && Number.isFinite(progress?.totalBytesWritten)
+              ? progress.totalBytesWritten / bytes
+              : Number(progress?.progress) / 100;
           if (Number.isFinite(ratio)) onProgress(Math.max(0, Math.min(1, ratio)));
         };
       }
@@ -174,6 +185,7 @@ export class FourPaws extends Component {
   }
 
   private applyLayout() {
+    this.pausePainted = false;
     this.layout = Platform.layout();
     if (this.layer && this.layout) {
       this.layer.setPosition(this.layout.boardX, this.layout.boardY, 0);
@@ -184,7 +196,7 @@ export class FourPaws extends Component {
   private maybePromptUpdate() {
     if (!this.updateReady || !this.game) return;
     // Never interrupt an attack; apply the update after the current action.
-    if (this.game.inspect?.().attack) return;
+    if (this.hidden || this.closed || !this.game.canPromptUpdate()) return;
     this.updateReady = false;
     Platform.promptApplyUpdate();
   }
@@ -195,7 +207,12 @@ export class FourPaws extends Component {
       perf: () => this.perf.snapshot(),
       resetPerf: () => this.perf.reset(),
       inspect: () => this.game?.inspect?.(),
-      state: () => ({ ...(this.game?.inspect?.() || {}), layout: this.layout, audio: this.audio.state(), perf: this.perf.snapshot() }),
+      state: () => ({
+        ...(this.game?.inspect?.() || {}),
+        layout: this.layout,
+        audio: this.audio.state(),
+        perf: this.perf.snapshot(),
+      }),
       errors: () => Platform.getLoggedErrors(),
       info: () => ({
         ...Platform.platformInfo(),
@@ -232,10 +249,18 @@ export class FourPaws extends Component {
       layout: this.layout,
       perf: this.perf.snapshot(),
       audio: this.audio.state(),
+      lastMove: this.moves.last,
+      captured: this.captureUntil > at ? this.captureCat : -1,
       state: {
         active: s.active,
         attack: s.attack
-          ? { k: s.attack.k, cat: s.attack.cat, delay: s.attack.delay, d: s.attack.d, hits: s.attack.hits?.length }
+          ? {
+              k: s.attack.k,
+              cat: s.attack.cat,
+              delay: s.attack.delay,
+              d: s.attack.d,
+              hits: s.attack.hits?.length,
+            }
           : null,
         showing: s.showing,
         paused: s.paused,
@@ -264,7 +289,7 @@ export class FourPaws extends Component {
   // not share JS globals with the game, so tests talk to the running game
   // through local storage. Release builds (envVersion=release) never poll it.
   private pollCommand() {
-    if (!this.game || !Platform.diagnosticsEnabled()) return;
+    if (!this.game || !this.diagnostics) return;
     const at = nowMs();
     if (at - this.cmdAt < 250) return;
     this.cmdAt = at;
@@ -276,7 +301,17 @@ export class FourPaws extends Component {
       let extra: any = undefined;
       try {
         switch (cmd.action) {
+          case 'holdUltimate':
+            this.captureCat = Number(cmd.cat);
+            this.captureUntil = 0;
+            break;
+          case 'releaseHold':
+            this.lastFrameAt = 0;
+            this.captureUntil = 0;
+            this.captureCat = -1;
+            break;
           case 'resetPerf':
+            this.moves.reset();
             this.perf.reset();
             this.lastFrameAt = 0;
             break;
@@ -318,7 +353,13 @@ export class FourPaws extends Component {
         result = 'error:' + String((error as any)?.message || error);
         Platform.logError('command', error);
       }
-      wx.setStorageSync('mimi.cmdResult', { id: cmd.id, action: cmd.action, result, time: Date.now(), extra });
+      wx.setStorageSync('mimi.cmdResult', {
+        id: cmd.id,
+        action: cmd.action,
+        result,
+        time: Date.now(),
+        extra,
+      });
       this.publishDiag(true);
     } catch {
       /* ignore */
@@ -327,6 +368,14 @@ export class FourPaws extends Component {
 
   protected async start() {
     this.bootAt = nowMs();
+    // Stored commands are valid only for the session that received them.
+    if (this.diagnostics && Platform.isWechat) {
+      try {
+        this.lastCmdId = wx.getStorageSync('mimi.cmd')?.id || '';
+      } catch {
+        /* optional */
+      }
+    }
     view.setDesignResolutionSize(520, 1024, ResolutionPolicy.SHOW_ALL);
     Platform.installErrorHandlers();
     Platform.setupPrivacy();
@@ -390,13 +439,24 @@ export class FourPaws extends Component {
       const cv = (this.screen = surface(520 * scale, 1024 * scale));
       // Use the tested absolute-segment path fallback on WeChat devices.
       setNativePath2D(!Platform.isWechat);
+      const layer = (this.layer = new Node('FourPaws'));
+      layer.layer = this.node.layer;
+      this.node.addChild(layer);
+      this.board = layer.addComponent(UITransform);
+      const sprite = layer.addComponent(Sprite);
+      sprite.sizeMode = Sprite.SizeMode.CUSTOM;
+      this.cats = new NativeBoard(layer, images, surface);
       this.game = createGame(cv, images, surface, this.audio.play, {
+        boardLayer: this.cats,
         dev: Platform.diagnosticsEnabled(),
         sound: Platform.loadSoundSetting(),
         fontFamily: this.fontFamily,
         fontWeight: this.fontWeight,
-        onSoundChange: (on) => Platform.saveSoundSetting(on),
-        trace: (event, data) => this.trace(event, data),
+        onSoundChange: (on) => {
+          this.audio.setMuted(!on);
+          Platform.saveSoundSetting(on);
+        },
+        trace: this.diagnostics ? (event, data) => this.trace(event, data) : undefined,
       });
       const texture = (this.texture = new Texture2D());
       texture.reset({ width: cv.width, height: cv.height });
@@ -404,12 +464,6 @@ export class FourPaws extends Component {
       const frame = (this.frame = new SpriteFrame());
       frame.texture = texture;
       frame.packable = false;
-      const layer = (this.layer = new Node('FourPaws'));
-      layer.layer = this.node.layer;
-      this.node.addChild(layer);
-      this.board = layer.addComponent(UITransform);
-      const sprite = layer.addComponent(Sprite);
-      sprite.sizeMode = Sprite.SizeMode.CUSTOM;
       sprite.spriteFrame = frame;
       this.board.setContentSize(520, 1024);
       this.applyLayout();
@@ -444,19 +498,51 @@ export class FourPaws extends Component {
 
   protected update(dt: number) {
     if (!this.game || !this.texture || !this.screen || this.hidden) return;
-    this.pollCommand();
-    const t0 = nowMs();
-    const interval = this.lastFrameAt ? Math.min(1000, t0 - this.lastFrameAt) : dt * 1000;
+    if (this.diagnostics) this.pollCommand();
+    if (this.captureUntil) {
+      if (nowMs() < this.captureUntil) return;
+      this.captureUntil = 0;
+      this.captureCat = -1;
+      this.lastFrameAt = 0;
+    }
+    const paused = this.game.isPaused();
+    if (paused && this.pausePainted) {
+      this.lastFrameAt = 0;
+      if (this.diagnostics) this.publishDiag();
+      return;
+    }
+    const before = this.diagnostics ? this.game.currentAttack() : null;
+    const t0 = this.diagnostics ? nowMs() : 0;
+    const interval = this.lastFrameAt ? t0 - this.lastFrameAt : dt * 1000;
     this.lastFrameAt = t0;
     this.game.tick(Math.min(55, dt * 1000));
-    const t1 = nowMs();
+    const t1 = this.diagnostics ? nowMs() : 0;
     this.game.render();
-    const t2 = nowMs();
+    const t2 = this.diagnostics ? nowMs() : 0;
     this.texture.uploadData(this.screen);
-    const t3 = nowMs();
-    this.perf.add(interval, t1 - t0, t2 - t1, t3 - t2, dt * 1000);
+    this.pausePainted = paused;
+    if (this.diagnostics) {
+      const t3 = nowMs();
+      const after = this.game.currentAttack();
+      if (!paused) {
+        this.perf.add(interval, t1 - t0, t2 - t1, t3 - t2, dt * 1000);
+        this.moves.sample(before, after, interval, t1 - t0, t2 - t1, t3 - t2, dt * 1000);
+      }
+      // DevTools screenshots have a variable round-trip time. Keep a real
+      // rendered frame on screen without drawing the player's pause overlay.
+      if (
+        this.captureCat >= 0 &&
+        after?.k === 4 &&
+        after.cat === this.captureCat &&
+        this.game.inspect().now - after.t - after.delay >= 1690
+      ) {
+        this.captureUntil = nowMs() + 12000;
+        this.lastFrameAt = 0;
+        this.publishDiag(true);
+      }
+    }
     this.maybePromptUpdate();
-    this.publishDiag();
+    if (this.diagnostics) this.publishDiag();
   }
 
   protected onDestroy() {
@@ -469,6 +555,7 @@ export class FourPaws extends Component {
     }
     this.game = undefined;
     this.audio.dispose();
+    this.cats?.destroy();
     this.frame?.destroy();
     this.texture?.destroy();
     this.screen = undefined;

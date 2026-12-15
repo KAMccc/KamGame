@@ -13,8 +13,9 @@ const files = Object.fromEntries(
       'data:image/png;base64,' + fs.readFileSync(path.join(art, p)).toString('base64'),
     ])
 );
+const clear = process.argv.includes('--clear');
 const bundle = buildSync({
-  entryPoints: ['tools/browser.ts'],
+  entryPoints: [clear ? 'tools/clear-preview.ts' : 'tools/browser.ts'],
   bundle: true,
   write: false,
   target: 'es2020',
@@ -22,8 +23,9 @@ const bundle = buildSync({
   format: 'iife',
 }).outputFiles[0].text;
 const html = fs
-  .readFileSync('tools/shell.html', 'utf8')
+  .readFileSync(clear ? 'tools/clear-preview.html' : 'tools/shell.html', 'utf8')
   .replace('/*BUNDLE*/', () => 'const images=' + JSON.stringify(files) + ';\n' + bundle);
 fs.mkdirSync('preview', { recursive: true });
-fs.writeFileSync('preview/FourPaws.html', html);
-console.log('Built preview/FourPaws.html with', Object.keys(files).length, 'images');
+const file = clear ? 'preview/ClearFeedback.html' : 'preview/FourPaws.html';
+fs.writeFileSync(file, html);
+console.log('Built', file, 'with', Object.keys(files).length, 'images');

@@ -73,8 +73,10 @@ check('no logs in package', !files.some((f) => f.rel.endsWith('.log')));
 // The WeChat runtime previously returned [Set] (length 1), which silently broke
 // every match/attack while the browser preview stayed green.
 const mainCode = read('assets/main/index.js');
-check('Board group uses Array.from (Babel Set-spread guard)', mainCode.includes('new Set([t])') && mainCode.includes('return Array.from(o)'));
-check('Board guard does not use [].concat(set)', !/new Set\(\[t\]\)[\s\S]{0,300}return\[\]\.concat\(o\)/.test(mainCode));
+// Match the same Set variable through insertion and return, independent of minified names.
+const component = /([\w$]+)=new Set\(\[[\w$]+\]\)[\s\S]{0,300}?\b\1\.add\([\w$]+\)\}return Array\.from\(\1\)/;
+check('Board group uses Array.from (Babel Set-spread guard)', component.test(mainCode));
+check('Board guard does not use [].concat(set)', !/([\w$]+)=new Set\(\[[\w$]+\]\)[\s\S]{0,300}?return\[\]\.concat\(\1\)/.test(mainCode));
 
 console.log('---');
 if (fail.length) {

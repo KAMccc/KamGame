@@ -234,6 +234,7 @@ function audit() {
 
 function main() {
   log('=== Mimi WeChat build', new Date().toISOString(), 'version', version, '===');
+  require('./font-coverage.cjs').verify();
   if (!flags.skipBuild) runCocosBuild();
   else if (!fs.existsSync(path.join(buildDir, 'game.js'))) fatalf('no existing build to post-process');
   copyFont();

@@ -1,0 +1,62 @@
+<!doctype html>
+<html lang="zh-CN">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>棋盘消除手感升级 · 喵了个咪</title>
+<style>
+*{box-sizing:border-box}
+body{margin:0;background:#203c38;color:#473523;font:15px/1.5 system-ui,"Microsoft YaHei",sans-serif;min-height:100dvh;display:grid;place-items:center}
+main{display:flex;gap:clamp(24px,5vw,84px);align-items:center;padding:22px}
+canvas{width:min(43vw,46dvh,510px);height:auto;box-shadow:0 16px 36px #081e1e66;border-radius:18px}
+section{width:min(432px,44vw);border-radius:26px;background:#fff4df;padding:clamp(16px,3vw,34px)}
+header{font-size:13px;letter-spacing:2px;color:#9a582d;font-weight:bold}
+h1{font-size:clamp(23px,3vw,32px);margin:4px 0 18px}
+.row,.buttons{display:flex;align-items:center;justify-content:space-between;gap:6px}
+.buttons{margin:7px 0 15px}
+button{font:inherit;font-weight:600;background:#fffaf1;color:#533e2c;border:1px solid #e7d2af;border-radius:12px;cursor:pointer;padding:9px 2px;flex:1;white-space:nowrap}
+button:hover{border-color:#af7041}
+button[aria-pressed=true]{color:white;background:#2b675c;border-color:#2b675c}
+small,.row{font-size:14px;color:#795740} output{font-weight:700;font-variant-numeric:tabular-nums;color:#964b22}
+input{accent-color:#c06330;cursor:pointer}
+#time{width:100%;margin:12px 0}
+#steps button{font-size:13px;padding:6px 2px}
+#play{background:#ab491f;color:white;border:none;width:100%;padding:13px;margin:16px 0 10px;font-size:17px}
+label{cursor:pointer} hr{border:none;border-top:1px solid #ead2af;margin:20px 0}
+#hint{display:block;min-height:42px}
+@media(max-width:740px){
+  main{flex-direction:column;padding:10px;gap:10px}
+  canvas{display:block;width:100%;margin:-68% 0 -17%}
+  .screen{width:min(84vw,40dvh);overflow:hidden;border-radius:16px}
+  section{width:min(calc(100vw - 24px),432px);padding:14px}
+  .buttons{margin:4px 0 8px}
+  button{padding:6px 0;font-size:14px}
+  hr{margin:10px 0}
+  #play{margin:10px 0 6px;padding:8px}
+  h1{margin:2px 0 10px}
+  header{display:none}
+}
+</style>
+<main>
+<div class="screen"><canvas width="1040" height="2048" aria-label="游戏画面回放"></canvas></div>
+<section>
+<header>喵了个咪 · 四猫出击</header>
+<h1>棋盘消除手感升级</h1>
+<small>出战猫咪</small><div class="buttons" id="cats"></div>
+<div class="row">消除数量 <b id="move"></b></div>
+<div class="buttons" id="sizes"></div>
+<hr>
+<div class="row"><b id="phase">准备中</b><output id="clock"></output></div>
+<input type="range" min="0" id="time" aria-label="对局时间（毫秒）">
+<div class="buttons" id="steps"></div>
+<small id="hint">正在载入本地素材…</small>
+<div class="row">
+<label><input type="checkbox" id="swap"> 换猫</label>
+<label><input type="checkbox" id="slow"> 半速</label>
+<label><input type="checkbox" id="mute"> 静音</label>
+</div>
+<button id="play" disabled>从头播放</button>
+<div class="row">拖动时间轴可静音定格。播放时可听音效。</div>
+</section>
+</main>
+<script>/*BUNDLE*/</script>
+</html>

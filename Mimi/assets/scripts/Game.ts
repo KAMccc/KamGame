@@ -1,39 +1,19 @@
 import { sunAndMoon } from './SunAndMoon';
 import { ballAndBear } from './BallAndBear';
-import { names, artNames, labels, marks, durations, colors, tierSizes } from './Catalog';
-import { ids, row, col, options, group, drop, fresh, which, damage, Board } from './Board';
+import { names, artNames, labels, durations, colors } from './Catalog';
+import { CELL_COUNT, options, group } from './Board';
+import { CLEAR, dropOffset } from './ClearFeedback';
+import { drawSelection, drawBurst } from './ClearDrawing';
+import { CELL, EDGE, LEFT, TOP, cx, cy, gridX, gridY, PREVIEW_SCALE, paintTile } from './Grid';
+import { createSession, Attack } from './Session';
 import { Art } from './Art';
 import { InkPath, clip, roundRect, ellipse } from './Drawing';
 import { Tone } from './Sound';
-interface Hit {
-  t: number;
-  d: number;
-  done: boolean;
-  hp0?: number;
-  cast?: boolean;
-}
-interface Attack {
-  old: number[];
-  g: number[];
-  cat: number;
-  before: number;
-  delay: number;
-  k: number;
-  hits: Hit[];
-  i: number;
-  from: number[];
-  t: number;
-  d: number;
-  prev: number;
-  slam: boolean;
-  began?: boolean;
-  dive?: boolean;
-  chime?: boolean;
-  fall?: boolean;
-}
 export interface GameOptions {
   /** Dev/test builds expose inspect/debug/key; release builds only return the core API. */
   dev?: boolean;
+  /** Cocos renders settled tiles. Keep transient effects in the composited canvas. */
+  boardLayer?: { sync(board: number[] | null): void };
   sound?: boolean;
   fontFamily?: string;
   fontWeight?: string;
@@ -56,9 +36,12 @@ export interface GameApi {
   render(): void;
   init(sandbox?: boolean): void;
   setSound(on: boolean): void;
+  isPaused(): boolean;
+  canPromptUpdate(): boolean;
   key?(code: string): void;
   inspect?(): any;
   resting?(): boolean;
+  currentAttack?(): Attack | null;
   debug?: GameDebug;
 }
 export function createGame(
@@ -72,9 +55,17 @@ export function createGame(
   const scale = cv.width / 520;
   const fontStack = opts.fontFamily || 'KaiTi,STKaiti,"Microsoft YaHei",sans-serif';
   const fontWeight = opts.fontWeight || 'bold';
-  const trace = opts.trace || (() => {});
+  const font = (size: number) => fontWeight + ' ' + size + 'px ' + fontStack;
+  const session = createSession({
+    sound: opts.sound,
+    playTone,
+    onSoundChange: opts.onSoundChange,
+    trace: opts.trace,
+    onIdleReset: () => duo.rests.reset(),
+  });
+  const { state, init, clickAt, setSound, start, preview } = session;
   // Some Canvas 2D implementations (older iOS WKWebView) ignore the CSS filter
-  // property. Probe once and fall back to a lighten-blend flash for hit feedback.
+  // property. Probe once and omit the flash if unavailable.
   const supportsFilter = (() => {
     try {
       c.filter = 'brightness(1.01)';
@@ -109,7 +100,7 @@ export function createGame(
     c.fill();
   }
   function txt(v, x, y, sz, fill = '#614027', outline = 0) {
-    c.font = fontWeight + ' ' + sz + 'px ' + fontStack;
+    c.font = font(sz);
     c.textBaseline = 'middle';
     c.textAlign = 'center';
     c.lineJoin = 'round';
@@ -245,7 +236,6 @@ export function createGame(
     c.restore();
   }
 
-  let active = 1;
   function entry(a: Attack, t: number) {
     const u = clamp(t / a.delay),
       q = clamp(u * 1.85),
@@ -279,75 +269,69 @@ export function createGame(
     else sprite(u < 0.79 ? 3 : 1, x, y - (u < 0.79 ? 52 * z : 0), z);
     c.restore();
   }
-  function tone(
-    when: number,
-    f: number,
-    to: number,
-    d: number,
-    volume: number,
-    wave: OscillatorType = 'sine'
-  ) {
-    if (sound) playTone(when, f, to, d, volume, wave);
-  }
-  const tileRect: [number, number, number, number][] = [
-      [18, 414, 81, 83],
-      [18, 501, 81, 82],
-    ],
-    cx = (i) => 58 + col(i) * 81,
-    cy = (i) => 456 + row(i) * 86;
+  // Refills replace b, while a drop mutates b and advances turn.
+  // The highlight still animates every frame; its connected cells do not.
+  let hintBoard: number[] | undefined;
+  let hintTurn = -1;
+  let hint: number[] = [];
   function grid(t: number) {
-    const a = attack,
-      preview = !a && !over && !showing && now - started > 3500,
-      hi = preview ? options(s)[0]?.i : null;
-    const marked = hi != null ? group(s.b, hi) : queue >= 0 ? group(s.b, queue) : [];
-    box(11, 404, 498, 533, 27, '#b7b989');
+    const { attack, over, showing, now, started, s, queue, badtime, wrong } = state;
+    const a = attack;
+    const preview = !a && !over && !showing && now - started > 3500;
+    if (preview && (hintBoard !== s.b || hintTurn !== s.turn)) {
+      hintBoard = s.b;
+      hintTurn = s.turn;
+      hint = options(s)[0]?.g || [];
+    }
+    const hi = preview ? hint[0] : null;
+    const marked = preview ? hint : queue >= 0 ? group(s.b, queue) : [];
+    box(LEFT - 5, TOP - 5, EDGE + 10, EDGE + 10, 20, '#b7b989');
+    const native =
+      opts.boardLayer && !showing && !a && !over && !state.paused && !marked.length && now - badtime >= 300;
+    opts.boardLayer?.sync(native ? s.b : null);
+    if (native) return;
     c.save();
     c.beginPath();
-    roundRect(c, 11, 404, 498, 533, 27);
+    roundRect(c, LEFT - 5, TOP - 5, EDGE + 10, EDGE + 10, 20);
     c.clip();
-    for (let i = 0; i < 36; i++) {
+    for (let i = 0; i < CELL_COUNT; i++) {
       let x = cx(i),
         y = cy(i),
         z = 1;
-      const selected = a && a.g.includes(i);
-      let cat = a && t < 175 ? a.old[i] : s.b[i];
-      if (a && t < 175 && selected)
-        z = t < 65 ? 1 + 0.1 * Math.sin((t / 65) * 3.14) : 1 - clamp((t - 65) / 110);
-      if (a && t >= 175 && a.from[i] !== i) {
-        const q = clamp((t - 175 - col(i) * 7) / 297);
-        const v = q < 0.82 ? (q / 0.82) ** 1.85 : 1;
-        y +=
-          ((a.from[i] - i) / 6) * 86 * (1 - v) +
-          (q >= 0.82 ? 6 * Math.sin(((q - 0.82) / 0.18) * Math.PI) : 0);
-      }
-      if (now - badtime < 300 && i === wrong) x += 4 * Math.sin((now - badtime) * 0.07);
+      if (a && t < CLEAR.drop && a.g.includes(i)) continue;
+      const cat = a && t < CLEAR.drop ? a.old[i] : s.b[i];
+      if (a && t >= CLEAR.drop && a.from[i] !== i) y += dropOffset(t, i, a.from[i], CELL);
+      if (now - badtime < 300 && i === wrong) x += 3 * Math.sin((now - badtime) * 0.07);
       const glow = marked.includes(i);
       if (glow) {
         const wave = Math.sin(now * 0.008);
         z = 0.97 + 0.035 * wave;
         c.shadowColor = '#fffbc0';
         c.shadowBlur = 18;
-        box(x - 40, y - 41, 80, 82, 18, '#fffaca', '#fff8ad');
+        box(x - CELL / 2, y - CELL / 2, CELL, CELL, 14, '#fffaca', '#fff8ad');
         c.shadowBlur = 0;
       }
       if (z > 0) {
         c.save();
         c.beginPath();
-        roundRect(c, x - 38 * z, y - 39 * z, 76 * z, 78 * z, 19 * z);
+        const size = (CELL - 2) * z;
+        roundRect(c, x - size / 2, y - size / 2, size, size, 13 * z);
         c.clip();
-        tile(cat, x - 39 * z, y - 40 * z, 78 * z, 80 * z);
+        tile(cat, x - size / 2, y - size / 2, size, size);
         c.restore();
       }
     }
+    if (a && t < CLEAR.drop) drawSelection(c, a, t, tile);
+    if (a) drawBurst(c, a, t, font);
     c.restore();
     if (hi != null && preview) {
-      let x = cx(hi) + 19,
-        y = cy(hi) + 18;
+      let x = cx(hi) + 12,
+        y = cy(hi) + 12;
       c.save();
       c.globalAlpha = 0.77;
-      oval(x, y, 10, 10, 'white');
+      oval(x, y, 7, 7, 'white');
       c.beginPath();
-      c.arc(x, y, 13 + 6 * ((now % 720) / 720), 0, tau);
+      c.arc(x, y, 9 + 4 * ((now % 720) / 720), 0, tau);
       c.strokeStyle = 'white';
       c.lineWidth = 3;
       c.stroke();
@@ -370,22 +354,6 @@ export function createGame(
   }
   const cos = Math.cos,
     sin = Math.sin;
-  let now = 0,
-    attack: Attack | null = null,
-    s: Board,
-    started = 0,
-    auto = false,
-    paused = false,
-    rate = 1,
-    over = '',
-    wrong = -1,
-    badtime = -5000,
-    next = 0,
-    sound = opts.sound !== false,
-    queue = -1,
-    focus = 14,
-    stage = -1,
-    showing = false;
   const frames = [
     [18, 90, 486, 377, 259, 446, 0.465],
     [539, 60, 431, 419, 761, 453, 0.468],
@@ -493,9 +461,6 @@ export function createGame(
     });
   }
 
-  let selected = 1,
-    saved: { s: Board; active: number } | null = null;
-
   const stageView = {
     c,
     A,
@@ -518,19 +483,19 @@ export function createGame(
     txt,
     line,
     get active() {
-      return active;
+      return state.active;
     },
     get now() {
-      return now;
+      return state.now;
     },
     get attack() {
-      return attack;
+      return state.attack;
     },
     get auto() {
-      return auto;
+      return state.auto;
     },
     get over() {
-      return over;
+      return state.over;
     },
   };
   const effects = sunAndMoon(stageView);
@@ -551,98 +516,13 @@ export function createGame(
     chip,
     streak,
   } = effects;
-  const tileX = (i) => (showing ? 260 + (cx(i) - 260) * 0.84 : cx(i)),
-    tileY = (i) => (showing ? 401 + (cy(i) - 404) * 0.84 : cy(i));
+  const tileX = (i) => gridX(cx(i), state.showing),
+    tileY = (i) => gridY(cy(i), state.showing);
   function tile(id, x, y, w, h) {
-    if (id < 2) c.drawImage(pic, ...tileRect[id], x, y, w, h);
-    else {
-      const a = A.icons,
-        W = a.width / 2;
-      c.drawImage(a, W * (id - 2) + 11, 19, W - 25, a.height - 28, x, y, w, h);
-    }
-  }
-  let free = true,
-    swapNum = 0;
-  function refill(state: Board, first = false) {
-    // Keep all four cats available and provide a large group on a fresh sandbox board.
-    for (let n = 0; n < 1300; n++) {
-      fresh(state);
-      const choices = options(state),
-        best = choices[0].g.length;
-      if (
-        best >= (first ? 8 : 4) &&
-        best <= (first ? 12 : 6) &&
-        new Set(choices.map((x) => state.b[x.i])).size === 4
-      )
-        return;
-    }
-  }
-  function init(sandbox = free) {
-    free = sandbox;
-    saved = null;
-    rate = 1;
-    s = {
-      b: ('223311' + '203001' + '223011' + '123331' + '222013' + '320133').split('').map(Number),
-      seed: 56,
-      hp: 0,
-      max: free ? 60 : 24,
-      moves: 6,
-      turn: 0,
-      round: 1,
-    };
-    s.hp = s.max;
-    if (!free) refill(s);
-    active = free ? 2 : 1;
-    selected = active;
-    auto = false;
-    paused = false;
-    attack = null;
-    started = now;
-    over = '';
-    badtime = -5000;
-    queue = -1;
-    stage = -1;
-    showing = false;
-    duo.rests.reset();
-  }
-  function resumePlay() {
-    const old = saved;
-    init(free);
-    if (old) {
-      s = old.s;
-      active = selected = old.active;
-      duo.rests.reset();
-    }
-  }
-  function prepare(k: number, continuous = false, n = tierSizes[k], cat = selected) {
-    if (!showing) saved = { s, active };
-    stage = k;
-    showing = true;
-    auto = continuous;
-    active = selected = cat;
-    attack = null;
-    queue = -1;
-    started = now;
-    badtime = -5000;
-    next = now + 380;
-    duo.rests.reset();
-    const g = [14, 15, 20, 21, 13, 19, 8, 9, 16, 22, 26, 27].slice(0, n);
-    s = {
-      seed: 17091,
-      hp: 36,
-      max: 36,
-      moves: 6,
-      turn: 0,
-      b: ids.map((i) => (g.includes(i) ? cat : (cat + 1 + ((i * 5 + row(i)) % 3)) % 4)),
-    };
-    focus = 14;
-  }
-  function preview(k: number) {
-    trace('preview', { k, attack: !!attack, paused, over });
-    prepare(k);
-    start(focus);
+    paintTile(c, A, id, x, y, w, h);
   }
   function controls() {
+    const { showing, free, sound, selected, stage, auto, rate } = state;
     if (!showing) {
       for (const [x, w, str, on] of [
         [13, 145, '招式预览', true],
@@ -680,212 +560,15 @@ export function createGame(
       txt(v, x, 995, 21, on ? '#ffefd7' : '#654025');
     }
   }
-  function setSound(on: boolean) {
-    sound = !!on;
-  }
-  function toggleSound() {
-    sound = !sound;
-    opts.onSoundChange?.(sound);
-  }
-  function clickAt(x: number, y: number) {
-    trace('click', { x, y, showing, attack: !!attack, paused, over, active, selected, b: s.b.join(''), seed: s.seed });
-    if (paused) {
-      paused = false;
-      return;
-    }
-    if (over) {
-      init();
-      return;
-    }
-    if (x > 444 && y < 78) {
-      paused = true;
-      return;
-    }
-    if (!showing && attack?.k === 4 && now - attack.t - attack.delay < 1745) return;
-    if (showing) {
-      if (y >= 970) {
-        if (x < 132) {
-          if (auto) auto = false;
-          else {
-            prepare(0, true);
-            start(focus);
-          }
-        } else if (x < 261) rate = rate === 1 ? 0.5 : 1;
-        else if (x < 387) resumePlay();
-        else toggleSound();
-      } else if (y >= 905) preview(Math.max(0, Math.min(4, Math.floor((x - 8) / 101))));
-      else if (y >= 852) {
-        selected = Math.max(0, Math.min(3, Math.floor((x - 8) / 127)));
-        preview(stage);
-      } else if (!attack) {
-        if (y > 400 && y < 849) {
-          resumePlay();
-        } else preview(stage);
-      }
-      return;
-    }
-    if (y >= 944) {
-      if (x >= 416) {
-        toggleSound();
-        return;
-      }
-      if (attack) return;
-      if (x < 163) {
-        selected = active;
-        preview(1);
-      } else if (x < 283) {
-        if (!free) init(false);
-        else {
-          s.seed = (Date.now() + ++swapNum * 239967) >>> 0;
-          refill(s, true);
-          started = now;
-          badtime = -5000;
-        }
-      } else init(!free);
-      return;
-    }
-    if (y < 413 || x < 18 || x >= 504 || y >= 929) return;
-    const i = Math.floor((y - 413) / 86) * 6 + Math.floor((x - 18) / 81);
-    if (!attack) start(i);
-    else if (now - attack.t >= 520 && queue === -1 && (free || (s.moves > 0 && attack.prev > attack.d))) {
-      if (group(s.b, i).length >= 2) queue = i;
-      else {
-        wrong = i;
-        badtime = now;
-      }
-    }
-  }
-
-  function start(i: number) {
-    trace('start.begin', { i, attack: !!attack, paused, over, active, selected, b: s.b.join(''), seed: s.seed });
-    if (attack || paused || over) return;
-    const g = group(s.b, i);
-    trace('start.group', { i, len: g.length });
-    if (g.length < 2) {
-      wrong = i;
-      badtime = now;
-      tone(0, 170, 90, 0.13, 0.085);
-      return;
-    }
-    const old = s.b.slice(),
-      cat = old[i],
-      before = active,
-      delay = cat === before ? 0 : 288;
-    const k = which(g.length),
-      from = drop(s, g),
-      d = damage(g.length);
-    active = cat;
-    const times = marks[cat][k];
-    const hits = times.map((t, j) => ({
-      t,
-      d: Math.floor((d * (j + 1)) / times.length) - Math.floor((d * j) / times.length),
-      done: false,
-    }));
-    attack = { old, g, cat, before, delay, k, hits, i, from, t: now, d, prev: s.hp, slam: d >= 10 };
-    trace('start.set', { i, k, delay, d, len: g.length, hits: hits.length });
-    s.turn++;
-    if (!free) s.moves--;
-    badtime = -5000;
-    for (let j = 0; j < Math.min(5, g.length); j++) tone(0.03 * j, 390 + j * 78, 630 + j * 98, 0.12, 0.052);
-  }
   function tick(dt: number) {
-    if (paused) return;
-    now += dt * rate;
-    if (attack) {
-      const a = attack,
-        t = now - a.t - a.delay,
-        k = a.k;
-      if (t >= 95 && !a.began) {
-        a.began = true;
-        tone(0, active ? 160 : 91, active ? 670 : 322, k > 1 ? 0.39 : 0.15, 0.075, 'triangle');
-        if (k === 4) {
-          tone(0.08, 74, 145, 0.72, 0.13);
-          tone(0.14, 330, 660, 0.62, 0.055);
-        }
-      }
-      if (k === 1 && active === 1 && t >= 297 && !a.dive) {
-        a.dive = true;
-        tone(0, 1160, 192, 0.195, 0.089, 'triangle');
-        tone(0.021, 708, 120, 0.19, 0.044);
-      }
-      if (k === 4 && t > 630 && !a.chime) {
-        a.chime = true;
-        (active === 3
-          ? [523, 659, 784, 988, 1175, 1568]
-          : active === 2
-            ? [196, 294, 392, 587, 784, 1175]
-            : active
-              ? [392, 523, 659, 784, 1046, 1320]
-              : [146, 196, 220, 294, 370, 440]
-        ).forEach((f, i) => tone(0.074 * i, f, f * 1.015, 0.56, 0.08, active ? 'sine' : 'triangle'));
-      }
-      if (k === 4 && t > 1240 && !a.fall) {
-        a.fall = true;
-        tone(0, active ? 1150 : 740, 77, 0.35, 0.165, 'triangle');
-      }
-      a.hits.forEach((h, j) => {
-        if (t >= h.t - 109 && !h.cast) {
-          h.cast = true;
-          tone(0, active ? 780 : 485, k === 2 && active ? 1150 : 106, 0.148, 0.086, 'triangle');
-        }
-        if (t < h.t || h.done) return;
-        h.done = true;
-        h.hp0 = s.hp;
-        s.hp = Math.max(0, s.hp - h.d);
-        tone(0, active ? 217 : 142, 39, k === 4 ? 0.6 : 0.26, k === 4 ? 0.35 : 0.25);
-        tone(0.008, active ? 947 + j * 120 : 548 + j * 35, active ? 306 : 97, 0.117, 0.12, 'triangle');
-        if (active > 1) {
-          const f = (active === 2 ? 502 : 803) * 1.13 ** j;
-          tone(0.012, f, active === 2 ? f * 0.44 : f * 1.15, 0.24, 0.12, active === 2 ? 'triangle' : 'sine');
-        } else if (k === 2 || k === 3)
-          tone(
-            0.02,
-            active ? [658, 784, 988, 1318][j] : 167,
-            active ? [658, 784, 988, 1318][j] : 68,
-            0.28,
-            0.103
-          );
-        if (k === 4 || k === 1) {
-          tone(0.063, 117, 32, 0.43, 0.21, 'triangle');
-          tone(0.09, active ? 1568 : 295, active ? 784 : 71, 0.5, 0.08);
-        }
-      });
-      if (t >= durations[active][k]) {
-        trace('attack.end', { k, t });
-        attack = null;
-        started = now;
-        duo.rests.reset();
-        if (auto) {
-          if (stage < 4) prepare(stage + 1, true);
-          else {
-            auto = false;
-            stage = 4;
-          }
-        } else if (!showing) {
-          if (free) {
-            if (!s.hp) {
-              s.round++;
-              s.hp = s.max;
-            }
-            if (!options(s).length) refill(s, true);
-          } else if (!s.hp || !s.moves) {
-            over = s.hp ? '再试一次' : '庭院守住啦';
-            queue = -1;
-          } else if (!options(s).length) fresh(s);
-        }
-      }
-    }
-    if (!attack && !over && queue >= 0) {
-      let i = queue;
-      queue = -1;
-      start(i);
-    }
-    if (!attack && auto && !over && now >= next) start(focus);
+    if (state.paused) return;
+    session.tick(dt);
     duo.rests.update();
   }
 
   const duo = ballAndBear(stageView, effects);
   function battle(t) {
+    const { attack, active, now } = state;
     if (!attack) {
       duo.rests.draw();
       return;
@@ -904,6 +587,7 @@ export function createGame(
     else [jab, smash, roll, launch, sunsetPose][k](t);
   }
   function enemy(t) {
+    const { attack, active, now, s } = state;
     const caught = active === 3 && attack?.k === 4;
     if (caught && t >= 1550 && t < 1798) return;
     const a = attack,
@@ -938,6 +622,7 @@ export function createGame(
     });
   }
   function impacts(t) {
+    const { attack, active } = state;
     if (!attack) return;
     let { hits, k } = attack;
     for (let [j, h] of hits.entries()) {
@@ -958,6 +643,7 @@ export function createGame(
     }
   }
   function render() {
+    const { attack, now, showing, active, free, s, badtime, queue, stage, rate, paused, over } = state;
     const elapsed = attack ? now - attack.t : -1,
       t = attack ? elapsed - attack.delay : -1,
       k = attack?.k ?? -1;
@@ -1022,7 +708,7 @@ export function createGame(
     c.save();
     if (showing) {
       c.translate(260, 401);
-      c.scale(0.84, 0.84);
+      c.scale(PREVIEW_SCALE, PREVIEW_SCALE);
       c.translate(-260, -404);
     }
     grid(elapsed);
@@ -1067,34 +753,18 @@ export function createGame(
     render,
     init,
     setSound,
+    isPaused: () => state.paused,
+    canPromptUpdate: () => !state.attack && !state.auto && !state.paused,
   };
   // Release builds return only the core API: no inspect/debug/key surface is
   // reachable from the shipped WeChat package.
   if (opts.dev === false) return core;
   return {
     ...core,
-    key(code: string) {
-      if (code === ' ' && !over) paused = !paused;
-      if (code === 'r') init();
-      if (code === 's') rate = rate === 1 ? 0.5 : 1;
-    },
+    key: session.key,
+    currentAttack: () => state.attack,
     inspect() {
-      return {
-        s,
-        active,
-        attack,
-        now,
-        auto,
-        paused,
-        showing,
-        rate,
-        free,
-        over,
-        sound,
-        stage,
-        rest: duo.rests.state(),
-        options: options(s),
-      };
+      return { ...state, rest: duo.rests.state(), options: options(state.s) };
     },
     resting() {
       return duo.rests.state().which >= 0;
@@ -1109,10 +779,7 @@ export function createGame(
       rests: duo.rests,
       cx,
       cy,
-      setActive(id: number) {
-        active = id;
-        duo.rests.reset();
-      },
+      setActive: session.setActive,
     },
   };
 }

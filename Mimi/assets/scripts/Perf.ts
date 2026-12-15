@@ -1,3 +1,4 @@
+import type { Attack } from './Session';
 // Small allocation-free frame-time collector used by the in-game diagnostics.
 // Samples are kept in a fixed ring buffer; no per-frame objects are created.
 export interface PerfSnapshot {
@@ -11,9 +12,9 @@ export interface PerfSnapshot {
   avgDtMs: number;
   p95FrameMs: number;
   maxFrameMs: number;
-  /** Frames slower than 20ms (below 50 FPS) since start / in the window. */
+  /** Frames slower than 20ms in the reported sample. */
   slowFrames: number;
-  /** Frames slower than 33.4ms (below 30 FPS) since start / in the window. */
+  /** Frames slower than 33.4ms in the reported sample. */
   jankFrames: number;
 }
 
@@ -31,12 +32,6 @@ export class PerfMeter {
   private readonly dts: Float32Array;
   private index = 0;
   private count = 0;
-  private totalFrames = 0;
-  private totalMs = 0;
-  private slow = 0;
-  private jank = 0;
-  private started = nowMs();
-
   constructor(size = 240) {
     this.size = size;
     this.frames = new Float32Array(size);
@@ -49,11 +44,6 @@ export class PerfMeter {
   reset() {
     this.index = 0;
     this.count = 0;
-    this.totalFrames = 0;
-    this.totalMs = 0;
-    this.slow = 0;
-    this.jank = 0;
-    this.started = nowMs();
   }
 
   add(frameMs: number, tickMs: number, renderMs: number, uploadMs: number, dtMs = frameMs) {
@@ -64,15 +54,11 @@ export class PerfMeter {
     this.dts[this.index] = dtMs;
     this.index = (this.index + 1) % this.size;
     if (this.count < this.size) this.count++;
-    this.totalFrames++;
-    this.totalMs += frameMs;
-    if (frameMs > 20) this.slow++;
-    if (frameMs > 33.4) this.jank++;
   }
 
   snapshot(): PerfSnapshot {
     const n = this.count;
-    const seconds = Math.max(0.001, (nowMs() - this.started) / 1000);
+
     let sumFrame = 0,
       sumTick = 0,
       sumRender = 0,
@@ -96,11 +82,11 @@ export class PerfMeter {
       frames.push(frame);
     }
     frames.sort((a, b) => a - b);
-    const p95 = n ? frames[Math.min(n - 1, Math.floor(n * 0.95))] : 0;
+    const p95 = n ? frames[Math.min(n - 1, Math.ceil(n * 0.95) - 1)] : 0;
     const avgFrameMs = n ? sumFrame / n : 0;
     return {
-      frames: this.totalFrames,
-      seconds: Math.round(seconds * 10) / 10,
+      frames: n,
+      seconds: round(sumFrame / 1000),
       fps: avgFrameMs > 0 ? Math.round(1000 / avgFrameMs) : 0,
       avgFrameMs: round(avgFrameMs),
       avgTickMs: round(n ? sumTick / n : 0),
@@ -117,4 +103,63 @@ export class PerfMeter {
 
 function round(value: number) {
   return Math.round(value * 100) / 100;
+}
+
+// Freeze a separate sample at the end of each move. A CLI read several
+// seconds later must never replace attack frames with idle frames.
+export class AttackProfiler {
+  // The longest move is 2.45s, or 4.9s at half speed. Reject overflow in QA.
+  private readonly capacity = 1024;
+  private readonly meter = new PerfMeter(this.capacity);
+  private active?: Attack;
+  private count = 0;
+  last?: {
+    cat: number;
+    k: number;
+    startedAt: number;
+    hits: { expected: number; actual: number; hpBefore: number; damage: number }[];
+    perf: PerfSnapshot;
+    overflow: boolean;
+  };
+
+  reset() {
+    this.active = undefined;
+    this.last = undefined;
+    this.count = 0;
+    this.meter.reset();
+  }
+
+  sample(
+    before: Attack | null,
+    after: Attack | null,
+    interval: number,
+    tick: number,
+    render: number,
+    upload: number,
+    dt: number
+  ) {
+    const move = before || after;
+    if (!move) {
+      this.active = undefined;
+      return;
+    }
+    if (this.active !== move) {
+      this.active = move;
+      this.count = 0;
+      this.meter.reset();
+    }
+    this.meter.add(interval, tick, render, upload, dt);
+    this.count++;
+    if (move !== after) {
+      this.last = {
+        cat: move.cat,
+        k: move.k,
+        startedAt: move.t,
+        hits: move.hits.map((h) => ({ expected: h.t, actual: h.settledAt, hpBefore: h.hp0, damage: h.d })),
+        perf: this.meter.snapshot(),
+        overflow: this.count > this.capacity,
+      };
+      this.active = undefined;
+    }
+  }
 }

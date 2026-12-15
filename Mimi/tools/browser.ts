@@ -20,7 +20,7 @@ async function boot() {
     })
   );
   const audio = new Sound(() => new AudioContext());
-  const game = createGame(cv, A, canvas, audio.play);
+  const game = createGame(cv, A, canvas, audio.play, { onSoundChange: (on) => audio.setMuted(!on) });
   cv.addEventListener('pointerdown', (e) => {
     if (!e.isPrimary || e.button !== 0) return;
     audio.unlock();
@@ -28,11 +28,13 @@ async function boot() {
     game.clickAt(((e.clientX - r.left) * 520) / r.width, ((e.clientY - r.top) * 1024) / r.height);
   });
   window.addEventListener('keydown', (e) => game.key?.(e.key));
+  let wasPaused = false;
   let last: number | undefined;
   function frame(t: number) {
     game.tick(last == null ? 0 : Math.min(55, t - last));
     last = t;
-    game.render();
+    if (!wasPaused || !game.isPaused()) game.render();
+    wasPaused = game.isPaused();
     requestAnimationFrame(frame);
   }
   Object.assign(window, { loaded: true, mimi: game });

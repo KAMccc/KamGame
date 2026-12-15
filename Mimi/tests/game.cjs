@@ -6,16 +6,16 @@ require('./run.cjs')(async (p, url) => {
     await p.touchscreen.tap(b.x + (x * b.width) / 520, b.y + (y * b.height) / 1024);
   };
   const step = (ms) => evaluate('tick(' + ms + ');render()');
-  const input = async (i) => tap(58 + (i % 6) * 81, 456 + Math.floor(i / 6) * 86);
+  const input = async (i) => tap(36 + (i % 9) * 56, 442 + Math.floor(i / 9) * 56);
   console.log(
     await p.evaluate(() => {
       let count = 0;
       for (let cat = 0; cat < 4; cat++)
-        for (let n = 2; n <= 36; n++) {
+        for (let n = 2; n <= 81; n++) {
           init();
           active = (cat + 1) % 4;
           s.b = ids.map((i) => (i < n ? cat : (cat + 1) % 4));
-          s.max = s.hp = 100;
+          s.max = s.hp = 200;
           start(0);
           let a = attack;
           render();
@@ -39,13 +39,20 @@ require('./run.cjs')(async (p, url) => {
           }
           tick(2800);
           render();
-          if (attack || active !== cat || s.hp !== 100 - n * (n >= 5 ? 2 : 1)) throw Error('total');
+          if (attack || active !== cat || s.hp !== 200 - n * (n >= 5 ? 2 : 1)) throw Error('total');
           count++;
         }
       init();
       return count + ' switch/tier/damage checks';
     })
   );
+  for (let i = 0; i < 81; i++) {
+    await evaluate('init();s.b.fill(2)');
+    await input(i);
+    assert.equal(await evaluate('attack?.i'), i);
+  }
+  console.log('81 touchscreen targets OK');
+  await evaluate('init();render()');
   for (const [i, cat, n] of [
     [0, 2, 10],
     [2, 3, 10],

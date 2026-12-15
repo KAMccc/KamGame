@@ -18,14 +18,27 @@ const { chromium } = require('playwright-core'),
       const result = await p.evaluate(async () => {
         const cv = document.querySelector('canvas'),
           c = cv.getContext('2d');
-        const shot = async () =>
-          Array.from(
-            new Uint8Array(
-              await crypto.subtle.digest('SHA-256', c.getImageData(0, 0, cv.width, cv.height).data.buffer)
-            )
-          )
+        // Compare the battle, HUD, and bottom actions. Exclude the grid; its new scale also changes resampling of the two shared atlas icons.
+        const shot = async (preview = false) => {
+          const pixels = c.getImageData(0, 0, cv.width, cv.height).data;
+          const stride = cv.width * 4,
+            scale = cv.height / 1024;
+          pixels.fill(
+            0,
+            stride * Math.floor((preview ? 396 : 398) * scale),
+            stride * Math.ceil((preview ? 852 : 938) * scale)
+          );
+          if (preview) {
+            for (const x of [270, 397]) {
+              for (let y = 861 * scale; y < 895 * scale; y++) {
+                pixels.fill(0, y * stride + x * scale * 4, y * stride + (x + 34) * scale * 4);
+              }
+            }
+          }
+          return Array.from(new Uint8Array(await crypto.subtle.digest('SHA-256', pixels.buffer)))
             .slice(0, 8)
             .join('-');
+        };
         const data = [await shot()];
         const game = window.mimi || {
           init,
@@ -55,9 +68,10 @@ const { chromium } = require('playwright-core'),
             game.clickAt(65, 985);
             game.clickAt(69 + cat * 127, 878);
             game.clickAt(58 + k * 101, 928);
-            game.tick([230, 500, 698, 810, 1390][k]);
+            // At 230 ms particles still originate from different board positions. Sample the first skill just after they finish.
+            game.tick([350, 500, 698, 810, 1390][k]);
             game.render();
-            data.push(await shot());
+            data.push(await shot(true));
           }
         }
         return data;
@@ -71,7 +85,7 @@ const { chromium } = require('playwright-core'),
           same.length,
           'of',
           result.length,
-          'raw image hashes; mismatches',
+          'battle, HUD and action hashes; mismatches',
           result.map((v, i) => (v !== global.orig[i] ? i : null)).filter((v) => v !== null)
         );
       }

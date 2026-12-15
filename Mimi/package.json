@@ -1,6 +1,6 @@
 {
   "name": "mimi",
-  "version": "0.2.0",
+  "version": "0.3.0",
   "private": true,
   "uuid": "1db4a564-015d-4e97-94f2-53980e447a5b",
   "creator": {
@@ -9,7 +9,9 @@
   "scripts": {
     "typecheck": "tsc --noEmit -p tsconfig.check.json",
     "preview": "node tools/preview.cjs",
-    "test": "npm run typecheck && npm run preview && node tests/game.cjs && node tests/idle.cjs && node tests/scene.cjs && node tests/layout.cjs",
+    "preview:clear": "node tools/preview.cjs --clear",
+    "test": "npm run typecheck && node --test tests/host.cjs tests/session.cjs tests/clear.cjs && npm run preview && node tests/clear-browser.cjs && node tests/game.cjs && node tests/idle.cjs && node tests/scene.cjs && node tests/layout.cjs",
+    "test:clear": "npm run preview && npm run preview:clear && node --test tests/clear.cjs && node tests/clear-browser.cjs --sheet",
     "test:archive": "node tests/compare-archive.cjs",
     "test:build": "node tests/wechat-build.cjs",
     "test:wechat": "node tools/wechat-test.cjs",

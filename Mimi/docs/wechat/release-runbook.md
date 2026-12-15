@@ -1,6 +1,6 @@
 # 微信小游戏上线准备手册（《喵了个咪 · 四猫出击》）
 
-更新：2026-12-14。本文是**执行手册**；法规依据与官方链接见 [compliance-and-release.md](compliance-and-release.md)，需用户确认/提供的资料见 [materials-request.md](materials-request.md)。
+更新：2026-12-15。本文是**执行手册**；法规依据与官方链接见 [compliance-and-release.md](compliance-and-release.md)，需用户确认/提供的资料见 [materials-request.md](materials-request.md)。
 
 > 本轮已完成：工程接入、构建、资源压缩与分包、平台适配、自动化测试、体验版上传准备。**未执行**：正式提交审核、公开发布、微信认证、备案、任何付费/账号主体变更。这些必须先得到用户明确同意。
 
@@ -11,15 +11,16 @@
 | Cocos Creator | 3.8.8 官方包安装于 `E:\CocosCreator\3.8.8`，CLI 构建成功 | `outputs/Mimi/logs/wechat-build-*.log` |
 | 微信开发者工具 | 2.02.2608070，已登录（郑珂），基础库 3.18.2，390×844 模拟器 | `outputs/Mimi/wechat-test/` |
 | AppID | `wx66cd1cd31cf399f8`（旧名「喵了个喵咪呀」，旧 Godot 工程所用；账号可管理） | `wechatide get_user_appids` |
-| 主包 | **1.83 MiB**（限制 4 MiB） | `outputs/Mimi/reports/build-latest.json` |
+| 主包 | **1.84 MiB**（限制 4 MiB） | `outputs/Mimi/reports/build-latest.json` |
 | art 分包 | **8.30 MiB**（21 张，限制：总包 ≤30 MiB） | 同上 |
-| 总包 | **10.13 MiB**（限制 30 MiB） | 同上 |
+| 总包 | **10.14 MiB**（限制 30 MiB） | 同上 |
 | 引擎 | 2D 裁剪后 `cocos-js` 1.28 MiB（原 7.21 MiB） | `settings/v2/packages/engine.json` |
 | 素材 | 原始 27.53 MiB → B 方案 21 张 PNG 约 6.0 MiB + `pic` 原图 2.35 MiB；质量 1x PSNR≥41.8 dB / SSIM≥0.994 | [asset-pipeline.md](asset-pipeline.md) |
 | 字体 | LXGW WenKai Medium 子集 133 KB，OFL 1.1，274 字符全覆盖 | `assets-wechat/fonts/`、`docs/wechat/evidence/font-specimen.png` |
 | 浏览器回归 | `npm test` 通过；`test:archive` 29/29 逐像素一致；布局 8 种机型通过 | `outputs/Mimi/logs/` |
 | 微信模拟器 | 四猫×20 招、伤害同步、待机打断、暂停/恢复、静音/持久化、安全区/胶囊、字体、WebAudio、性能采集 | [wechat-test-report.md](wechat-test-report.md) |
-| 开发体验版 | **0.2.0 已上传成功**（2026-12-15 10:30，管理员确认；`outputs/Mimi/upload/upload-0.2.0.json`） | 开发者工具回执 `execution_success` |
+| 0.3.0 开发版 | 本次仅上传开发版，上传结果以本机回执为准。未设置体验版、提审或上线 | `outputs/Mimi/upload/upload-0.3.0.json` |
+| 上次上传 | **0.2.0 已上传成功**（2026-12-15 10:30，管理员确认；`outputs/Mimi/upload/upload-0.2.0.json`） | 开发者工具回执 `execution_success` |
 | 手机预览 | 已推送 `auto_preview` 并生成二维码（`outputs/Mimi/preview/mimi-preview-qr.png`，约 25 分钟有效） | 可随时 `npm run preview:phone` / `preview:qr` 重新生成 |
 | 真机 | **未验证**（需用户打开体验版/扫码预览并反馈） | — |
 | 正式提审/发布 | **未执行**（需用户确认） | — |
@@ -85,7 +86,7 @@ npm run upload:experience   # 上传开发体验版（版本号取 package.json�
 9. 字体显示：全部 274 字符无缺字/方块；「·」「−」「½」「…」正常；与设计风格一致。
 10. 版本更新提示（`wx.getUpdateManager`）与冷启动加载进度。
 11. 网络异常/弱网下分包下载失败提示与重试（当前 art 分包 8.3 MiB；首次进入需下载）。
-12. 隐私/合规：无隐私 API 调用、无广告/分享/登录/支付；本地仅保存 `mimi.sound` 与错误日志（不含个人信息）。
+12. 隐私/合规：无隐私 API 调用、无广告/分享/登录/支付；正式版只持久化游戏设置 `mimi.sound`，错误记录留在内存；开发和体验环境另写本地诊断。
 
 真机结果请补进 [performance-report.md](performance-report.md) 与 [wechat-test-report.md](wechat-test-report.md)。
 
@@ -103,7 +104,7 @@ npm run upload:experience   # 上传开发体验版（版本号取 package.json�
 | 小游戏备案 | IAA 无内购**必须**；平台 1–2 + 主管部门 10–20 工作日；需《著作权自我声明》《代备案授权书》《单机承诺函》等 | 提供主体/负责人/省份/签字/人脸/短信等 |
 | 小程序备案（ICP） | 强制；约 10–30 工作日；建议尽早并行 | 同上；发布前完成 |
 | 版号/软著 | IAA 无内购不需版号；纯中文名暂不强制软著；IAP 必须版号 + 软著（仅企业/个体户） | 确认变现模式；若有软著/版号/商标请提供 |
-| 隐私政策/用户隐私保护指引 | 当前单机、未处理用户信息；本地只存音效开关与错误日志；无网络/登录/广告/分享/云存档 | 确认单机承诺；按后台填写隐私指引；若后续接广告/云存档/排行/登录需重新评估 |
+| 隐私政策/用户隐私保护指引 | 当前单机、未处理用户信息；正式版只持久化音效开关；无网络/登录/广告/分享/云存档 | 确认单机承诺；按后台填写隐私指引；若后续接广告/云存档/排行/登录需重新评估 |
 | 游戏名称/图标/简介/截图 | 图标、9 张左右真机截图、简介/内容介绍/自审报告草案见 [release-assets-and-copy-drafts.md](release-assets-and-copy-drafts.md) | 确认名称与文案；提供/确认图标（当前无正式图标）；真机拍摄备案截图（同设备同版本，含胶囊菜单露名称、玩法首图含健康忠告+适龄+名称） |
 | 苹果开发者账号邮箱 | 提审必填（可填邮箱） | 提供 |
 | 客服/投诉邮箱、省份 | 备案/提审需要 | 提供 |
@@ -134,7 +135,7 @@ npm run upload:experience   # 上传开发体验版（版本号取 package.json�
 
 - 版本号：`npm run version:patch|minor|major`（同步 `package.json`/lock）；`npm run upload:experience -- --version x.y.z` 可覆盖。建议首版 `1.0.0` 或延续旧线 `0.2.0`（待用户确认）。
 - 构建产物/日志/报告保留在 `outputs/Mimi/`；`build/wechatgame` 可重建。
-- 更新：微信客户端自动更新 + `wx.getUpdateManager()`；`onUpdateReady` 时不打断攻击，空闲时弹窗让玩家选择立即更新/稍后；不强制重启。审核通过后可在后台回退最近 5 个版本；回滚后重新上传对应构建即可。
+- 更新：微信客户端自动更新 + `wx.getUpdateManager()`；`onUpdateReady` 时避开后台、暂停、攻击和连播，空闲时弹窗让玩家选择立即更新/稍后；不强制重启。审核通过后可在后台回退最近 5 个版本；回滚后重新上传对应构建即可。
 - 资源缓存：当前 `md5Cache:false`；如后续启用需同步调整 `optimize-art.cjs` 的 native 路径映射与缓存策略。
 
 ## 10. 复现与故障排查

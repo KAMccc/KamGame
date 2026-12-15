@@ -16,6 +16,8 @@ import argparse
 import hashlib
 import json
 import shutil
+import subprocess
+from datetime import date
 import sys
 from pathlib import Path
 
@@ -25,12 +27,10 @@ from fontTools.ttLib import TTFont
 HERE = Path(__file__).resolve().parent
 FONT_DIR = HERE.parent
 REPO = FONT_DIR.parent.parent  # E:/KamGame/Mimi
-CHARS_JSON = REPO / "docs" / "wechat" / "evidence" / "mimi-characters.json"
 
 OLD_FONTS = Path(r"E:\Godot\Project\mimi\Assets\Fonts")
 
-# Extra characters safe to keep for small future copy edits. The required set is
-# the 226 characters actually present in assets/scripts/*.ts (2026-12-14).
+# Keep the original baseline plus any new Canvas literals.
 EXTRA_PUNCT = "，。、；：？！“”‘’（）《》【】—…·￥"
 ASCII = "".join(chr(c) for c in range(0x20, 0x7F))
 
@@ -43,10 +43,13 @@ def sha256(path: Path) -> str:
     return h.hexdigest()
 
 
-def required_chars() -> list[str]:
-    data = json.loads(CHARS_JSON.read_text(encoding="utf-8"))
-    chars = set(data["unionForSubset"]["chars"]) | set(ASCII) | set(EXTRA_PUNCT)
-    return sorted(chars)
+def required_chars() -> tuple[list[str], dict]:
+    raw = subprocess.check_output(["node", str(REPO / "tools/font-coverage.cjs"), "--json"], cwd=REPO)
+    data = json.loads(raw.decode("utf-8"))
+    baseline = json.loads((REPO / "docs/wechat/evidence/mimi-characters.json").read_text(encoding="utf-8"))
+    chars = set(data["unionForSubset"]["chars"]) | set(baseline["unionForSubset"]["chars"])
+    data["unionForSubset"]["chars"] = "".join(sorted(chars))
+    return sorted(chars | set(ASCII) | set(EXTRA_PUNCT)), data
 
 
 def rename_font(font: TTFont, family: str) -> None:
@@ -121,8 +124,8 @@ def main() -> None:
     args = ap.parse_args()
     out_dir = Path(args.out)
     out_dir.mkdir(parents=True, exist_ok=True)
-    chars = required_chars()
-    report = {"generatedAt": "2026-12-14", "charset": {"count": len(chars), "chars": "".join(chars)}, "fonts": []}
+    chars, character_data = required_chars()
+    report = {"generatedAt": date.today().isoformat(), "charset": {"count": len(chars), "chars": "".join(chars)}, "fonts": []}
 
     jobs = []
     if not args.skip_lxgw:
@@ -132,7 +135,7 @@ def main() -> None:
                 source=Path(args.lxgw_source),
                 output=out_dir / "mimi-kai-medium-subset.ttf",
                 family="MimiKaiSubset",
-                license=REPO / "docs/wechat/evidence/fonts-src/LXGWWenKai-OFL.txt",
+                license=FONT_DIR / "OFL-LXGWWenKai.txt",
                 license_out=out_dir / "OFL-LXGWWenKai.txt",
                 note="LXGW WenKai Medium v1.530 subset; covers all 226 required chars; Medium (500) weight; recommended for the KaiTi look.",
                 allow_missing=False,
@@ -177,7 +180,8 @@ def main() -> None:
                 )
             raise SystemExit(f"missing source font: {job['source']}{hint}")
         info = subset_font(job["source"], job["output"], job["family"], chars, job["allow_missing"])
-        shutil.copyfile(job["license"], job["license_out"])
+        if job["license"].resolve() != job["license_out"].resolve():
+            shutil.copyfile(job["license"], job["license_out"])
         info["license_in"] = str(job["license"])
         info["license_out"] = job["license_out"].name
         info["license_sha256"] = sha256(job["license_out"])
@@ -186,10 +190,10 @@ def main() -> None:
         print(json.dumps(info, ensure_ascii=False, indent=2))
 
     # Character list for audit/regeneration.
-    shutil.copyfile(CHARS_JSON, out_dir / "mimi-characters.json")
+    (out_dir / "mimi-characters.json").write_text(json.dumps(character_data, ensure_ascii=False, indent=2), encoding="utf-8")
     (out_dir / "charset.txt").write_text(
-        "Mimi WeChat font subset charset (2026-12-14)\n"
-        f"required-from-scripts={len(json.loads(CHARS_JSON.read_text(encoding='utf-8'))['unionForSubset']['chars'])}\n"
+        f"Mimi WeChat font subset charset ({date.today().isoformat()})\n"
+        f"required-from-scripts={len(character_data['unionForSubset']['chars'])}\n"
         f"with-ASCII+punctuation={len(chars)}\n\n"
         + "".join(chars)
         + "\n",

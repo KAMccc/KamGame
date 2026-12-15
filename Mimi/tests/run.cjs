@@ -48,7 +48,7 @@ module.exports = async (fn) => {
         window[name] = (...args) => window.mimi[name](...args);
       for (const name of ['cx', 'cy', 'start']) window[name] = (...args) => window.mimi.debug[name](...args);
       window.options = () => window.mimi.inspect().options;
-      window.ids = Array.from({ length: 36 }, (_, i) => i);
+      window.ids = Array.from({ length: 81 }, (_, i) => i);
       Object.defineProperty(window, 'duo', { get: () => window.mimi.debug });
     });
     await p.goto(url + '#studio');

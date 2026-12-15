@@ -8,6 +8,26 @@ export type Tone = (
 ) => void;
 export class Sound {
   private context?: AudioContext;
+  private output?: GainNode;
+  private muted = false;
+  // Disconnect the old bus permanently. Re-enabling uses a fresh bus so
+  // previously scheduled oscillators cannot become audible again.
+  setMuted(muted: boolean) {
+    this.muted = muted;
+    if (!muted || !this.output) return;
+    const old = this.output;
+    this.output = undefined;
+    try {
+      old.gain.setValueAtTime(0, this.context.currentTime);
+    } catch {
+      /* optional */
+    }
+    try {
+      old.disconnect();
+    } catch {
+      /* gain is already zero */
+    }
+  }
   private disabled = false;
   constructor(private readonly create: () => AudioContext | undefined) {}
   unlock() {
@@ -26,7 +46,7 @@ export class Sound {
   }
   play: Tone = (when, from, to, duration, volume, wave) => {
     const ac = this.context;
-    if (!ac || this.disabled) return;
+    if (!ac || this.disabled || this.muted) return;
     try {
       const t = ac.currentTime + when,
         o = ac.createOscillator(),
@@ -38,7 +58,11 @@ export class Sound {
       g.gain.exponentialRampToValueAtTime(volume, t + 0.008);
       g.gain.exponentialRampToValueAtTime(0.0001, t + duration);
       o.connect(g);
-      g.connect(ac.destination);
+      if (!this.output) {
+        this.output = ac.createGain();
+        this.output.connect(ac.destination);
+      }
+      g.connect(this.output);
       o.start(t);
       o.stop(t + duration);
     } catch {
@@ -66,6 +90,7 @@ export class Sound {
     };
   }
   dispose() {
+    this.setMuted(true);
     try {
       this.context?.close?.()?.catch?.(() => {});
     } catch {

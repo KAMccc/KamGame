@@ -7,14 +7,18 @@ export interface Board {
   moves: number;
   round?: number;
 }
-export const ids = Array.from({ length: 36 }, (_, i) => i),
-  col = (i: number) => i % 6,
-  row = (i: number) => Math.floor(i / 6);
+export const SIDE = 9;
+export const CELL_COUNT = SIDE * SIDE;
+export const ids = Array.from({ length: CELL_COUNT }, (_, i) => i),
+  col = (i: number) => i % SIDE,
+  row = (i: number) => Math.floor(i / SIDE);
 const near = (i: number, j: number) =>
-  j >= 0 && j < 36 && Math.abs(row(i) - row(j)) + Math.abs(col(i) - col(j)) === 1;
+  j >= 0 && j < CELL_COUNT && Math.abs(row(i) - row(j)) + Math.abs(col(i) - col(j)) === 1;
 export function group(b: number[], i: number) {
+  if (!Number.isInteger(i) || i < 0 || i >= CELL_COUNT) return [];
   const s = new Set([i]);
-  for (const a of s) for (const j of [a - 6, a + 6, a - 1, a + 1]) if (near(a, j) && b[a] === b[j]) s.add(j);
+  for (const a of s)
+    for (const j of [a - SIDE, a + SIDE, a - 1, a + 1]) if (near(a, j) && b[a] === b[j]) s.add(j);
   // NOTE: keep Array.from here. Cocos' Babel build transforms `[...set]` into
   // `[].concat(set)`, which yields [Set] (length 1) on WeChat and breaks every
   // match/attack. Array.from works identically in browsers and the mini game.
@@ -22,9 +26,12 @@ export function group(b: number[], i: number) {
 }
 export function options(s: Board) {
   const a: { i: number; g: number[] }[] = [];
+  const visited = new Uint8Array(CELL_COUNT);
   for (const i of ids) {
+    if (visited[i]) continue;
     const g = group(s.b, i);
-    if (g.length >= 2 && i === Math.min(...g)) a.push({ i, g });
+    for (const cell of g) visited[cell] = 1;
+    if (g.length >= 2) a.push({ i, g });
   }
   return a.sort((x, y) => y.g.length - x.g.length);
 }
@@ -42,17 +49,17 @@ export const damage = (n: number) => n * (n >= 5 ? 2 : 1);
 export function drop(s: Board, g: number[]) {
   const from = [],
     out = new Set(g);
-  for (let x = 0; x < 6; x++) {
-    let dest = 30 + x;
-    for (let i = dest; i >= 0; i -= 6)
+  for (let x = 0; x < SIDE; x++) {
+    let dest = CELL_COUNT - SIDE + x;
+    for (let i = dest; i >= 0; i -= SIDE)
       if (!out.has(i)) {
         s.b[dest] = s.b[i];
         from[dest] = i;
-        dest -= 6;
+        dest -= SIDE;
       }
-    for (let i = dest; i >= 0; i -= 6) {
+    for (let i = dest; i >= 0; i -= SIDE) {
       s.b[i] = randomCat(s);
-      from[i] = i - dest - 6 + x;
+      from[i] = i - dest - SIDE + x;
     }
   }
   return from;

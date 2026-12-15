@@ -1,6 +1,11 @@
 {
  "project": "Mimi",
  "scheme": "B",
+ "recipe": {
+  "pngquant": "--quality=65-90 --speed 1 --strip",
+  "pic_jpeg_q": 95,
+  "pic_jpeg_444": true
+ },
  "generated_at": "2026-12-14 21:40:03",
  "source_dir": "E:\\KamGame\\Mimi\\assets\\art",
  "output_dir": "E:\\KamGame\\Mimi\\assets-wechat\\art",

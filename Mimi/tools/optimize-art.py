@@ -184,10 +184,10 @@ def main():
     pngquant = find_tool("pngquant", args.tools)
     oxipng = find_tool("oxipng", args.tools)
     prebuilt = args.prebuilt
-    if prebuilt is None:
-        cand = os.path.join(ROOT, "experiments", "asset-compression", "out")
-        if os.path.isdir(cand):
-            prebuilt = cand
+    # Never infer an experimental cache from the local workspace. Reuse
+    # experimental encodes only by explicit opt-in; --force always re-encodes.
+    if args.force:
+        prebuilt = None
     schemes = ["B", "C", "A"] if args.scheme == "all" else [args.scheme]
     src_meta = {k: {"sha256": sha256(os.path.join(src_dir, k + ".png")), "bytes": os.path.getsize(os.path.join(src_dir, k + ".png"))} for k in keys}
     summary = {}
@@ -195,6 +195,19 @@ def main():
         out_dir = os.path.join(out_root, {"B": "art", "C": "art-c", "A": "art-a"}[scheme])
         os.makedirs(out_dir, exist_ok=True)
         files = {}
+        mpath = os.path.join(out_root, "manifest.json" if scheme == "B" else "manifest-%s.json" % scheme.lower())
+        previous = {}
+        if os.path.isfile(mpath):
+            with open(mpath, encoding="utf-8") as f:
+                previous = json.load(f)
+
+        def needs_encode(key, dst):
+            record = previous.get("files", {}).get(key, {})
+            return (args.force or not os.path.isfile(dst)
+                    or previous.get("recipe") != RECIPE[scheme]
+                    or record.get("source_sha256") != src_meta[key]["sha256"]
+                    or record.get("sha256") != sha256(dst))
+
         if scheme == "B":
             if not pngquant and not prebuilt:
                 sys.exit("pngquant not found. Put pngquant.exe in tools/bin or pass --tools; see docs/wechat/asset-pipeline.md")
@@ -202,12 +215,12 @@ def main():
                 src = os.path.join(src_dir, key + ".png")
                 if key == "pic":
                     dst = os.path.join(out_dir, "pic.jpg")
-                    if args.force or not os.path.exists(dst):
+                    if needs_encode(key, dst):
                         encode_pic_jpeg(src, dst, 95, True)
                     files[key] = {"file": "pic.jpg", "format": "jpeg", "mask": None, "bytes": os.path.getsize(dst)}
                     continue
                 dst = os.path.join(out_dir, key + ".png")
-                if args.force or not os.path.exists(dst):
+                if needs_encode(key, dst):
                     pre = os.path.join(prebuilt, "pngquant-65-90", key + ".png") if prebuilt else None
                     if pre and os.path.exists(pre):
                         shutil.copyfile(pre, dst)
@@ -223,12 +236,12 @@ def main():
                 src = os.path.join(src_dir, key + ".png")
                 if key == "pic":
                     dst = os.path.join(out_dir, "pic.jpg")
-                    if args.force or not os.path.exists(dst):
+                    if needs_encode(key, dst):
                         encode_pic_jpeg(src, dst, 95, True)
                     files[key] = {"file": "pic.jpg", "format": "jpeg", "mask": None, "bytes": os.path.getsize(dst)}
                     continue
                 dst = os.path.join(out_dir, key + ".png")
-                if args.force or not os.path.exists(dst):
+                if needs_encode(key, dst):
                     pre = os.path.join(prebuilt, "png-oxipng-max", key + ".png") if prebuilt else None
                     if pre and os.path.exists(pre):
                         shutil.copyfile(pre, dst)
@@ -246,6 +259,7 @@ def main():
         manifest = {
             "project": "Mimi",
             "scheme": scheme,
+            "recipe": RECIPE[scheme],
             "generated_at": time.strftime("%Y-%m-%d %H:%M:%S"),
             "source_dir": src_dir,
             "output_dir": out_dir,
@@ -256,7 +270,6 @@ def main():
             "keys": keys,
             "files": files,
         }
-        mpath = os.path.join(out_root, "manifest.json" if scheme == "B" else "manifest-%s.json" % scheme.lower())
         with open(mpath, "w", encoding="utf-8", newline="\n") as f:
             json.dump(manifest, f, ensure_ascii=False, indent=1)
             f.write("\n")

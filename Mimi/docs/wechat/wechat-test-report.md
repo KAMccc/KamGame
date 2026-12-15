@@ -1,5 +1,37 @@
 # 微信开发者工具模拟器自动化回归报告
 
+## 开发版 0.3.0 · 2026-12-15
+
+12:00 重新执行版本构建，21 项静态审计通过。新包全部 70 个文件与上轮已测构建逐个比对，路径和 SHA-256 全部相同。沿用下方同一包的模拟器结果，另行重跑 npm test 及 29 帧归档对比，均通过。
+
+## 棋盘消除手感升级 V1 · 2026-12-15
+
+- 11:45 开始的本地构建已核对包含 ClearFeedback、ClearDrawing。Creator 返回 36，日志有完成标记。主包 1.84 MiB、art 分包 8.30 MiB、总包 10.14 MiB，构建审计 21 项通过。没有上传或真机测试。
+- `npm test` 通过 17 个 Node 用例、70 个消除画面、320 组档位与伤害、81 格触摸、500 次连续操作、四猫 20 招、待机和 8 种布局。归档对比 29/29 帧通过，仅覆盖战斗、血条和操作区。棋盘见[专项对照图](../ui/clear-feedback-v1.png)。
+- `npm run test:clear` 通过。Chrome 触摸模拟在换猫两消样例中直接记录 WebAudio 的启动调用。对局时间 0、45、100、175 毫秒分别触发轻点、升调、爆散和亮音，175 毫秒同一帧首次绘制数量。暂停、半速、跨帧、列偏移、静音和中止预览有单独断言。另核对了[本地调试页](../ui/clear-feedback.md)的 20 个组合、6 个节点、拖动、静音、整段播放和 8 种窗口宽度。调试页不打入玩家包。
+- 11:46 微信模拟器首轮 109/112 项通过。20 招 38 次结算均通过，扣血比预定命中点晚 0–17 毫秒。普通点消、待机打断、暂停恢复、静音持久化和 WebAudio 均通过。布偶猫、暂停和最终棋盘三张截图重复，首轮截图弃用。首次单独补拍在初始化时超时。原始报告按时间保存在本机 `outputs/Mimi/wechat-test/`，完整回归文件名为 `report-2026-12-15T03-46-02-742Z.json`。
+
+- 后续两轮连续补拍仍出现缓存帧。11:56 在同一构建上沿用 `--screens-only` 的断言，临时在每只猫出招前及暂停检查前最小化再还原 Mimi 模拟器，并在恢复后多拍最终棋盘。未改仓库中的模拟器脚本。独立复核 12/12 项通过，7 张图哈希互异，已人工复核[开局](evidence/clear-v1/01-home.jpg)、[橘猫](evidence/clear-v1/02-ultimate-live-1.jpg)、[暹罗猫](evidence/clear-v1/03-ultimate-live-2.jpg)、[奶牛猫](evidence/clear-v1/04-ultimate-live-3.jpg)、[布偶猫](evidence/clear-v1/05-ultimate-live-4.jpg)、[暂停](evidence/clear-v1/06-paused.jpg)和[恢复](evidence/clear-v1/07-final-board.jpg)。本机补拍报告为 `report-2026-12-15T03-56-30-073Z.json`。模拟器截图用于复核大招与层级，前 320 毫秒的消除细节以浏览器专项取样为准。[逐招记录](evidence/clear-v1/attack-samples.json)保留首轮时序和帧耗时。
+
+## 第二阶段 · 9×9 棋盘 · 2026-12-15
+
+- [可玩版开局](../ui/board.png) 和 本地三种候选界面 分开维护。模拟器构建使用旧 HUD 和新棋盘。主包 1.83 MiB，合计 10.14 MiB，本地构建审计通过。未上传、未发布、未真机测试。
+- 模拟器首轮 112 项中 109 项通过，含 81 格状态、普通触摸、20 招、待机打断、暂停与声音。3 项因截图 API 返回缓存帧失败，整批截图弃用。窗口恢复至前台后单独运行 `npm run test:wechat -- --screens-only`，12 项通过。人工核对了[开局](evidence/grid9/01-home.jpg)、[橘猫](evidence/grid9/02-ultimate-live-1.jpg)、[暹罗猫](evidence/grid9/03-ultimate-live-2.jpg)、[奶牛猫](evidence/grid9/04-ultimate-live-3.jpg)、[布偶猫](evidence/grid9/05-ultimate-live-4.jpg)和[暂停](evidence/grid9/06-paused.jpg)。
+- 本机浏览器复验覆盖 81 个触摸中心、320 组攻击、500 次连续点击、四猫 20 招、8 种布局。归档对比 29/29 帧通过，范围为战斗、血条及操作区。排除已更改的棋盘和预览里两张重采样有差异的头像。第一招取 350 ms，避开从不同格子飞出的粒子。
+- 模拟器使用 11:38 生成的本地 9×9 构建。并行加入的 ClearDrawing 和 ClearFeedback 消除反馈在之后的浏览器回归中覆盖，未包含在这一轮模拟器构建里。
+
+## 第一阶段本地回归 · 2026-12-15
+
+- npm test 新增 11 个 Node 用例。浏览器 140 组档位与伤害、500 次点击、8 种布局和 29/29 帧归档对比通过。21 张图校验通过，保留方案 B 的淡透明量化警告。
+- 新构建主包 1.83 MiB、总包 10.13 MiB，静态审计 21 项通过。Creator 返回 36，完成标记及微信运行已验证。编辑器在恢复本机窗口配置时报告 JSON 解析错误，未改用户配置。此次未上传。
+- 微信模拟器完整回归 108 项通过。四猫 20 招共 38 次实际结算，时间比预定命中点晚 0–16 ms，逐击血量、最终伤害均通过。允许一帧逻辑推进上限 55 ms，未逐像素检测伤害数字出现帧。见 [逐招记录](evidence/phase1/attack-samples.json) 和 [性能说明](performance-report.md)。
+- 首轮状态检查通过，但截图接口返回缓存旧图，首轮图片已弃用。恢复模拟器窗口后在同一构建运行 `npm run test:wechat -- --screens-only`，12 项通过。检查 SHA-256 并人工复核了[棋盘](evidence/phase1/01-home.jpg)、[橘猫](evidence/phase1/02-ultimate-live-1.jpg)、[暹罗猫](evidence/phase1/03-ultimate-live-2.jpg)、[奶牛猫](evidence/phase1/04-ultimate-live-3.jpg)、[布偶猫](evidence/phase1/05-ultimate-live-4.jpg)及[暂停](evidence/phase1/06-paused.jpg)。模拟器缩略图不能用来判断真机清晰度。脚本按轮次保存并拒绝完全相同的图片。开发环境截图在大招约 1690 ms 定格，独立于性能测试。
+- 正式版分支、隐私失败回退和静音残音通过模拟接口验证。真实更新、手机听感、内存、发热和持续帧率仍待验证。
+
+## 迁移时历史记录 · 2026-12-14
+
+以下 84 项含 20 个无条件成功的性能记录。末尾 240 帧无法反映完整攻击，最新口径以本文首节为准。
+
 更新：2026-12-14。脚本：[tools/wechat-test.cjs](../../tools/wechat-test.cjs)；命令：`npm run test:wechat`（约 6–8 分钟）。
 最终报告：`outputs/Mimi/wechat-test/report-latest.json`；截图：`outputs/Mimi/wechat-test/screens/`；归档副本：[evidence/wechat-sim/](evidence/wechat-sim/)。
 

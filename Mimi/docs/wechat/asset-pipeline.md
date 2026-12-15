@@ -6,6 +6,8 @@
 
 ## 0. 结论（TL;DR）
 
+**2026-12-15 维护更新**　修改源图后运行 `python tools/optimize-art.py --scheme B`。按源图、编码参数和压缩图哈希判断缓存，构建前核对源图与压缩图清单。默认不复用 experiments，只有显式指定 --prebuilt 才会使用实验结果，--force 总是重新编码。
+
 **推荐方案 B：20 张 RGBA 图用 pngquant 256 色 PNG 替换构建产物 native（`subpackages/art/native/<uuid>.png`），`pic` 本次保留原图。零源码改动、零格式改动、零 config/meta 改动。**
 
 | 项目 | 数值 |

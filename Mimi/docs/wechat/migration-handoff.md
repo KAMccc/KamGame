@@ -2,9 +2,11 @@
 
 更新：2026-12-15。适用工程：`E:\KamGame\Mimi`（《喵了个咪 · 四猫出击》）；仓库：`KAMccc/KamGame` 的 `main`。迁移主体提交：`394c3f8`（`Add Cocos WeChat build for Mimi Four Paws`）。
 
-> 给后续会话的一句话：**工程已经从 Godot/独立 Canvas 试玩版迁到 Cocos Creator 3.8.8 并跑通微信小游戏构建、适配、模拟器回归和开发体验版上传；但游戏逻辑/动画/UI 仍由原 Canvas 2D 核心绘制，通过 Cocos 组件 + 动态纹理上屏，不是 Cocos 原生节点/动画/粒子重写。** 后续开发必须保留已验证的玩法、美术和动画；改视觉或玩法前先征得用户同意。
+> **新会话从 [README 的本地开发交接](../../README.md#本地开发交接) 开始。** 当前由 Session.ts 负责对局，Game.ts 负责 Canvas 2D 绘制，Cocos 组件通过动态纹理上屏。后续默认只做本地开发与验证。第二阶段 已将棋盘改成 9×9，并由 NativeBoard.ts 显示静止棋子。正式 UI 仍待选定。下文记录迁移当时的 6×6 状态，现行验证以 README 和本地测试报告为准。
 
-## 1. 结论与交付状态
+> **第一阶段变更（已纳入 0.3.0）**　下表及 §2 是迁移时的历史记录。当前回归见 [微信测试](wechat-test-report.md) 和 [逐招性能](performance-report.md)。对局逻辑已拆到 Session.ts，暂停不再持续上传，更新只在前台空闲且玩家确认后应用。
+
+## 1. 迁移时交付状态
 
 | 项 | 状态 |
 | --- | --- |
@@ -20,7 +22,7 @@
 | 正式提审/公开发布 | ❌ 未执行；需用户确认，且上线前材料/备案/认证等尚未完成 |
 | Git | ✅ `394c3f8` 已推送 `origin/main` 并核对远程一致；仅提交 `Mimi/`，其他游戏未动 |
 
-当前版本号：`0.2.0`（`package.json`；旧 Godot 工程曾上传 0.1.0/0.1.1/0.1.2）。AppID：`wx66cd1cd31cf399f8`（旧名「喵了个喵咪呀」；本机开发者工具登录账号「郑珂」）。
+迁移时版本号：`0.2.0`（`package.json`；旧 Godot 工程曾上传 0.1.0/0.1.1/0.1.2）。AppID：`wx66cd1cd31cf399f8`（旧名「喵了个喵咪呀」；本机开发者工具登录账号「郑珂」）。
 
 ## 2. 迁移了什么（完成内容）
 
@@ -43,7 +45,7 @@
 - **生命周期**：`onHide`/`onShow`/`onWindowResize`/音频中断；隐藏时跳过 tick/render/upload；恢复时重算布局；暂停状态不被自动解除；更新提示避开攻击中。
 - **系统能力**：`setKeepScreenOn`、`onMemoryWarning` + `triggerGC`、`getUpdateManager`、隐私钩子注册、`onError`/`onUnhandledRejection` 本地记录与 console。
 - **兼容回退**：微信端强制关闭原生 `Path2D`（走经验证的绝对段路径）；`c.filter` 不支持时只取消受击闪白，不使用 `lighter`；圆角/椭圆有回退；未用 `wx.createOffscreenCanvas`。
-- **诊断**：仅 `envVersion` 为 `develop`/`trial` 时启用；`createGame({dev:false})` 在 release 下只返回 `clickAt/tick/render/init/setSound`，FourPaws 不暴露 `__MIMI__`、不写 `mimi.diag`、不轮询测试命令。
+- **诊断**：仅 `envVersion` 为 `develop`/`trial` 时启用；`createGame({dev:false})` 在 release 下只返回 `clickAt/tick/render/init/setSound/isPaused/canPromptUpdate`，FourPaws 不暴露 `__MIMI__`、不写 `mimi.diag`、不轮询测试命令。
 - **交互**：Canvas 节点触摸 → board UITransform 反算设计坐标；安全区缩放/偏移正确；首触自动解锁音频。
 
 ### 2.3 素材、字体与体积
@@ -56,10 +58,10 @@
 ### 2.4 测试与自动化
 
 - 浏览器：`npm test`（类型 + 预览构建 + 140 项 switch/tier/damage + 首触 + 20 预览/暂停/慢放/连播/恢复/洗牌/闯关 + 46 波 500 次点击 + 待机 48/32 打断 + 精简 Canvas API 96/20 + 场景链接 + 布局 8 种）。
-- 归档对比：`npm run test:archive`（29/29 raw hash 一致，依赖本地 `archive/`，不提交）。
+- 归档对比：`npm run test:archive`（原版全屏 29/29，9×9 版本比对战斗、血条和操作区，依赖本地 `archive/`，不提交）。
 - 微信构建审计：`npm run test:build`（21 项：体积、21 图、分包、`game.json`、AppID、字体/OFL、无 map/凭据/日志、`Board` Babel 守卫）。
 - 微信模拟器：`npm run test:wechat`（真实触摸 20 招、伤害、待机打断、暂停、静音、音频、布局、字体、错误、性能、7 张截图；84/84，约 6–8 分钟）。
-- 性能：见 `docs/wechat/performance-report.md`。**仅桌面浏览器 + 微信开发者工具模拟器数据**：模拟器 20 招 57–58 FPS、平均帧 17.2–17.4ms、render 0.46–0.77ms、upload 0.18–0.33ms、最大帧 19–22ms、>33.4ms 长帧 0；`bootMs≈1.0s`（组件 start→可交互，不是完整冷启动）。真实手机未测。
+- 性能：见 `docs/wechat/performance-report.md`。**仅桌面浏览器 + 微信开发者工具模拟器数据**：旧脚本只测末尾滚动窗口，无法推断每招峰值；`bootMs≈1.0s`（组件 start→可交互，不是完整冷启动）。真实手机未测。
 
 ### 2.5 文档、脚本与可维护性
 
@@ -75,7 +77,7 @@ Main.scene
        ├─ 创建离屏 Canvas 520×1024（浏览器 1040×2048）
        ├─ createGame(...)  ← Game.ts 纯 Canvas 2D 核心
        │     状态：Board/Catalog/SunAndMoon/BallAndBear/Tail/Drawing/Sound
-       ├─ 每帧：game.tick(dt) → game.render() → texture.uploadData(canvas)
+       ├─ 非暂停帧：game.tick(dt) → game.render() → texture.uploadData(canvas)
        ├─ 触摸：TOUCH_START → board UITransform 坐标换算 → game.clickAt(x,y)
        ├─ Layout.ts / Platform.ts / Perf.ts / Art.ts
        └─ 仅 develop/trial：__MIMI__、mimi.diag、mimi.cmd 桥
@@ -84,7 +86,8 @@ Main.scene
 | 文件 | 职责 | 修改注意 |
 | --- | --- | --- |
 | `assets/scripts/FourPaws.ts` | 唯一 Cocos/wx 宿主：加载 art 分包、字体、动态纹理、布局、触摸、生命周期、音频、诊断/命令桥、更新/内存/错误 | 改平台能力先看 `Platform.ts`；release 不暴露诊断；不要引入每帧存储读写（当前仅 dev 且按间隔） |
-| `assets/scripts/Game.ts` | 对局状态、出场/预览/待机/暂停/慢放/连播/洗牌/闯关、命中结算、Canvas 2D 绘制 | 改玩法/视觉需用户批准；保持浏览器与微信共用；`inspect()` 只在 dev 暴露 |
+| `assets/scripts/Session.ts` | 对局、预览、输入、队列、命中与音效调度 | 无渲染回归见 tests/session.cjs |
+| `assets/scripts/Game.ts` | 画面、待机与对局接口 | 改玩法/视觉需用户批准；保持浏览器与微信共用；`inspect()` 只在 dev 暴露 |
 | `assets/scripts/Board.ts` | 6×6 连通块、下落、随机种子、档位、伤害 | **`group()` 必须 `Array.from(s)`**；不要用 `[...set]`（Cocos Babel 坑）；改后跑微信测试 |
 | `assets/scripts/Catalog.ts` | 四猫 20 招名称、命中时刻、总时长、档位、颜色 | 改命中/时长会牵动特效、同步与测试断言 |
 | `assets/scripts/SunAndMoon.ts` | 四猫动作/特效/全屏终极（橘猫/暹罗/奶牛/布偶） | 视觉不要简化；改后看 4 张终极截图 |
@@ -112,7 +115,7 @@ Main.scene
 1. **不是 Cocos 原生渲染/组件化重写**：四猫、特效、背景、棋盘、文字、按钮、终极全屏效果仍是 `Game.ts` 的 Canvas 2D 绘制，通过一个 Sprite 动态纹理上屏。没有 Cocos 节点树 UI、SpriteFrame 动画、AnimationController、粒子系统、材质/Shader 重写。后续不要假设可直接用 Cocos UI/Prefab 编辑游戏画面；若确需原生化，应作为新任务评估（保持视觉/动画，先拿真机数据，用户同意）。
 2. **浏览器预览不是 Cocos 构建**：`tools/preview.cjs` + esbuild 生成 `preview/FourPaws.html`，与微信共用 `Game.ts` 核心。归档对比 29/29 逐像素一致是视觉回归护栏；不要在浏览器端单独换字体、改 Path2D、改颜色/滤镜而不更新预期与用户确认。
 3. **玩法/美术/动画/攻击节奏/界面已由用户确认**：不能重做、简化、删减或自行“优化”表现；任何视觉/交互改变先问用户。已有“自由试玩/招式预览/慢放/连播/换棋盘/限步闯关/静音”是玩家功能，不是待删调试入口。
-4. **上线动作有授权边界**：上传开发体验版已获授权；**正式提审、公开发布、微信认证、备案、主体/类目修改、付费/内购、广告/云存档/分享/登录/排行** 均未做，须用户明确确认并本人操作/提供资料。
+4. **上线动作有授权边界**。此前的体验版授权仅对应当次上传。后续手机预览、二维码、体验版上传、提审、公开发布或远程推送均按用户新指令执行。微信认证、备案、主体/类目修改、付费/内购、广告/云存档/分享/登录/排行等仍待用户确认。
 5. **未完成/未验证事项**：真机性能/帧率/内存/发热/听感；iOS 静音键/音频中断/来电、切后台恢复；Android/真机 `screenTop` 与多比例；弱网分包下载；更新提示真实触发；长时间多局稳定性；`onMemoryWarning` 真机行为。真实手机数据未取得，报告未编造。
 6. **发布材料缺口**：最终名称（旧名 vs「喵了个咪 · 四猫出击」）、AppID 是否复用、主体/类目/适龄/单机/变现、微信认证、小游戏备案 + ICP、隐私指引/自审报告/单机承诺/著作权声明/代备案授权、正式图标、9 张备案截图、简介/内容介绍、客服与苹果邮箱、省份等均待用户确认/提供（见 `materials-request.md`）。
 7. **游戏内标题/健康忠告/适龄/启动页**：当前首屏直接是棋盘（Cocos 插屏已关闭），没有游戏标题、健康忠告、适龄提示；备案首图与审核通常需要。属视觉新增，未擅自做；待用户确认方案（最小标题/发布专用启动页）。
@@ -186,7 +189,7 @@ npm run test:wechat             # 微信模拟器 84 项（需 DevTools 登录�
 npm run art:verify              # 素材质量/体积复核（写入 experiments/verify）
 ```
 
-预期：浏览器/布局全过；构建审计 1.83/10.13 MiB、21 图、字体/许可、Babel 守卫通过；模拟器 84/84、20 招、FPS 57–58（宿主桌面）。若只做文档/排查，可跳过微信自动化。
+预期：浏览器/布局全过；0.3.0 构建审计 1.84/10.14 MiB、21 图、字体/许可、Babel 守卫通过；模拟器按每招实际结算与独立帧窗口验收，详见 wechat-test-report.md。若只做文档/排查，可跳过微信自动化。
 
 ## 8. 关键路径速查
 

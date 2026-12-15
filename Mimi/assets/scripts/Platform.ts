@@ -10,7 +10,7 @@ export type EnvVersion = 'develop' | 'trial' | 'release' | 'web' | 'unknown';
 
 export const isWechat = typeof wx !== 'undefined';
 
-export function getEnvVersion(): EnvVersion {
+function readEnvironment(): EnvVersion {
   if (!isWechat) return 'web';
   try {
     const info = wx.getAccountInfoSync?.();
@@ -20,6 +20,12 @@ export function getEnvVersion(): EnvVersion {
     /* ignore */
   }
   return 'unknown';
+}
+
+// The host environment is fixed for the lifetime of the game process.
+const environment = readEnvironment();
+export function getEnvVersion(): EnvVersion {
+  return environment;
 }
 
 /** Diagnostics stay available in development/trial builds; release builds do not expose them. */
@@ -161,7 +167,10 @@ function describe(error: any): { message: string; stack?: string } {
   if (error == null) return { message: 'Unknown error' };
   if (typeof error === 'string') return { message: error };
   const message = String(error.message || error.errMsg || error);
-  return { message: message.slice(0, 600), stack: error.stack ? String(error.stack).slice(0, 1200) : undefined };
+  return {
+    message: message.slice(0, 600),
+    stack: error.stack ? String(error.stack).slice(0, 1200) : undefined,
+  };
 }
 
 export function logError(source: string, error: any) {
@@ -170,7 +179,11 @@ export function logError(source: string, error: any) {
   errors.push(entry);
   if (errors.length > 20) errors.shift();
   try {
-    if (isWechat) wx.setStorageSync(SETTING_ERRORS, errors.map((e) => ({ time: e.time, source: e.source, message: e.message })));
+    if (isWechat && diagnosticsEnabled())
+      wx.setStorageSync(
+        SETTING_ERRORS,
+        errors.map((e) => ({ time: e.time, source: e.source, message: e.message }))
+      );
   } catch {
     /* ignore */
   }
@@ -190,8 +203,12 @@ export function installErrorHandlers() {
     }
   }
   if (typeof window !== 'undefined' && window.addEventListener) {
-    window.addEventListener('error', (event: any) => logError('window.error', event?.error || event?.message));
-    window.addEventListener('unhandledrejection', (event: any) => logError('unhandledrejection', event?.reason));
+    window.addEventListener('error', (event: any) =>
+      logError('window.error', event?.error || event?.message)
+    );
+    window.addEventListener('unhandledrejection', (event: any) =>
+      logError('unhandledrejection', event?.reason)
+    );
   }
 }
 
@@ -314,16 +331,9 @@ export function promptApplyUpdate() {
           if (res?.confirm) apply();
         },
       });
-    } else {
-      apply();
     }
   } catch (error) {
     logError('update-prompt', error);
-    try {
-      updateManager?.applyUpdate?.();
-    } catch {
-      /* ignore */
-    }
   }
 }
 
@@ -344,12 +354,13 @@ export function setupPrivacy() {
             confirmText: '同意',
             cancelText: '暂不',
             success: (res: any) => resolve({ event: res?.confirm ? 'agree' : 'disagree' }),
+            fail: () => resolve({ event: 'disagree' }),
           });
         } else {
-          resolve({ event: 'agree' });
+          resolve({ event: 'disagree' });
         }
       } catch {
-        resolve({ event: 'agree' });
+        resolve({ event: 'disagree' });
       }
     });
   } catch (error) {
@@ -362,7 +373,7 @@ export function platformInfo() {
     wechat: isWechat,
     envVersion: getEnvVersion(),
     diagnostics: diagnosticsEnabled(),
-    sdk: isWechat ? (wx.getAppBaseInfo?.().SDKVersion || wx.getSystemInfoSync?.().SDKVersion || '') : 'web',
+    sdk: isWechat ? wx.getAppBaseInfo?.().SDKVersion || wx.getSystemInfoSync?.().SDKVersion || '' : 'web',
     device: isWechat ? wx.getDeviceInfo?.() || {} : { platform: 'web' },
     metrics: getMetrics(),
   };

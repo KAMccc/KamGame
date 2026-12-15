@@ -78,6 +78,8 @@
 
 ## 重新生成 / 维护
 
+先运行 `node tools/font-coverage.cjs`。构建会比对主字体 SHA-256 和当前 TypeScript 字符串，排除使用系统弹窗的 Platform.ts。生成器保留原字符基线并扫描新增非 ASCII 字符。主字体许可直接使用本目录的 OFL 文件。
+
 脚本：`assets-wechat/fonts/tools/subset-fonts.py`。需要 Python 3.10+ 和 `fonttools==4.67.0`（本次用 bundled Python + `pip install --target ... fonttools==4.67.0`，未改系统 Python）。
 
 ```powershell
@@ -87,7 +89,7 @@ $py='C:\Users\Administrator\.dsh\dsh-runtimes\dsh-primary-runtime\dependencies\p
 & $py -m pip install --quiet --target E:\KamGame\Mimi\docs\wechat\evidence\pydeps fonttools==4.67.0
 $env:PYTHONPATH='E:\KamGame\Mimi\docs\wechat\evidence\pydeps'
 # 3) 运行（--lxgw-source 指向下载的 TTF；旧工程 TangYuan/ZCOOL 路径写在脚本里，可用 --skip-* 跳过）
-& $py E:\KamGame\Mimi\assets-wechat\fonts\tools\subset-fonts.py --lxgw-source <LXGWWenKai-Medium.ttf>
+& $py E:\KamGame\Mimi\assets-wechat\fonts\tools\subset-fonts.py --lxgw-source <LXGWWenKai-Medium.ttf> --skip-tangyuan --skip-zcool
 ```
 
 - 脚本输出 `subset-report.json`（源/产物 SHA-256、字节数、缺失字符）、`charset.txt`、`mimi-characters.json`。

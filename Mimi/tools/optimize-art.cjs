@@ -104,7 +104,7 @@ function ensureGenerated() {
   const py = findPython();
   if (!py) die('assets-wechat is incomplete and Python+Pillow was not found to regenerate it. Run `python tools/optimize-art.py --scheme ' + scheme + '` manually.');
   const pyArgs = [path.join(__dirname, 'optimize-art.py'), '--scheme', scheme, '--out', outRoot, '--src', srcDir];
-  if (missing.length) pyArgs.push('--force');
+  if (args['force-generate']) pyArgs.push('--force');
   console.log('generating optimized art with', py, args['force-generate'] ? '--force' : '');
   const r = spawnSync(py, pyArgs, { stdio: 'inherit' });
   if (r.status !== 0) die('optimize-art.py failed');
@@ -113,6 +113,17 @@ ensureGenerated();
 
 const manifestPath = path.join(outRoot, scheme === 'A' ? 'manifest-a.json' : 'manifest.json');
 const manifest = fs.existsSync(manifestPath) ? readJson(manifestPath) : null;
+// Validate before replacing even one built image. The compressed files are
+// versioned, so stale builds fail with a remedy instead of rewriting sources.
+for (const key of keys) {
+  if (key === 'pic' && !args['with-pic-jpg']) continue;
+  const file = manifest?.files?.[key];
+  const target = path.join(artDir, key === 'pic' ? 'pic.jpg' : key + '.png');
+  if (!file || file.source_sha256 !== sha256(path.join(srcDir, key + '.png')) ||
+      file.sha256 !== sha256(target)) {
+    die('Stale art for ' + key + '. Regenerate with python tools/optimize-art.py --scheme ' + scheme);
+  }
+}
 
 // --- resolve build / bundle dir ---
 function isBundleDir(d) {

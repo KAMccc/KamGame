@@ -19,10 +19,9 @@ const root = path.resolve(__dirname, '..');
 const project = path.join(root, 'build', 'wechatgame');
 const client = process.env.WECHATIDE_CLIENT || 'DeepSeek';
 const outputs = path.join(root, '..', 'outputs', 'Mimi', 'wechat-test');
-const screens = path.join(outputs, 'screens');
-fs.rmSync(screens, { recursive: true, force: true });
-fs.mkdirSync(screens, { recursive: true });
 const stamp = new Date().toISOString().replace(/[:.]/g, '-');
+const screens = path.join(outputs, 'screens-' + stamp);
+fs.mkdirSync(screens, { recursive: true });
 const reportFile = path.join(outputs, 'report-' + stamp + '.json');
 const sleep = (ms) => new Promise((resolve) => setTimeout(resolve, ms));
 
@@ -176,10 +175,18 @@ function tapCanvas(x, y) {
 }
 
 let shotSeq = 0;
+const imageHashes = new Map();
+const capturesOnly = process.argv.includes('--screens-only');
 async function shot(name) {
   const file = path.join(screens, String(++shotSeq).padStart(2, '0') + '-' + name + '.jpg');
   const res = wechatTool('simulator_screenshot', ['--project', project, '--path', file]);
-  return { file, width: res.result.imageWidth, height: res.result.imageHeight };
+  const hash = require('node:crypto').createHash('sha256').update(fs.readFileSync(file)).digest('hex');
+  const duplicate = imageHashes.get(hash);
+  if (duplicate) {
+    check('fresh screenshot ' + name, false, {duplicate, file, reason: 'DevTools returned a cached frame; foreground simulator and rerun --screens-only'});
+  }
+  imageHashes.set(hash,name);
+  return { file, width: res.result.imageWidth, height: res.result.imageHeight, sha256:hash };
 }
 
 const results = { startedAt: new Date().toISOString(), project, checks: [], shots: [], perf: [], attacks: [] };
@@ -196,21 +203,24 @@ function check(name, ok, detail) {
   if (status.result.loginExpired) throw new Error('WeChat DevTools login expired; run wechatide login first');
   check('WeChat DevTools logged in', status.result.loginExpired === false, status.result.loginUser?.nickName);
 
-  // Fresh project window so the latest build is loaded.
-  try {
-    tool('close_project_window', ['--project', project], 20000);
-    await sleep(5000);
-  } catch {
-    /* ignore */
+  let openedAt;
+  if (!capturesOnly) {
+    // Fresh project window so the latest build is loaded.
+    try {
+      tool('close_project_window', ['--project', project], 20000);
+      await sleep(5000);
+    } catch {
+      /* ignore */
+    }
+    openedAt = Date.now();
+    wechatTool('open_project_window', ['--project', project, '--window-mode', 'liteMode']);
+    // DevTools compiles the project and loads engine + art subpackage on a cold
+    // window; give it time before the automation bridge starts polling.
+    await sleep(22000);
   }
-  const openedAt = Date.now();
-  wechatTool('open_project_window', ['--project', project, '--window-mode', 'liteMode']);
-  // DevTools compiles the project and loads engine + art subpackage on a cold
-  // window; give it time before the automation bridge starts polling.
-  await sleep(22000);
   const first = await waitDiag(
     'game loaded',
-    (d) => d.state && d.layout && d.state.now > 1500 && typeof d.font === 'string' && d.time > openedAt - 500,
+    (d) => d.state && d.layout && d.state.now > 1500 && typeof d.font === 'string' && d.time > (capturesOnly ? Date.now() - 6000 : openedAt - 500),
     90000
   );
   await storageRemove(['mimi.cmd', 'mimi.cmdResult', 'mimi.trace', 'mimi.errors']);
@@ -245,6 +255,46 @@ function check(name, ok, detail) {
     throw new Error('touch did not take effect: ' + label);
   };
 
+  async function captureUltimates() {
+    // ---- Dedicated mid-attack captures for the four full-screen ultimates ----
+    for (let cat = 0; cat < 4; cat++) {
+      if (!(await diag()).state.showing) {
+        await tapRetry(55, 980, 'preview mode for captures', (d) => d.state.showing === true);
+      }
+      await tapRetry(68 + 127 * cat, 878, 'select capture cat', (d) => d.state.active === cat);
+      await command('holdUltimate', {cat});
+      try {
+        tapDesign(462, 928);
+        const live = await waitDiag('frozen ultimate frame', d => d.captured === cat &&
+          d.state.attack?.k === 4 && d.state.attack.cat === cat && d.state.showing, 8500);
+        results.shots.push(await shot('ultimate-live-' + (cat + 1)));
+        check('captured 10+ ' + NAMES[cat][4], live.captured === cat && (await diag()).captured === cat, {cat});
+      } finally {
+        await command('releaseHold');
+      }
+    }
+  }
+  async function checkPause() {
+    // ---- Pause / resume ----
+    await command('snapshot');
+    const paused = await tapRetry(478, 42, 'pause', (d) => d.state.paused === true, 4000);
+    check('pause button pauses', paused.state.paused === true, {});
+    results.shots.push(await shot('paused'));
+    const resumed = await tapRetry(260, 500, 'resume', (d) => d.state.paused === false, 4000);
+    check('tap resumes from pause', resumed.state.paused === false, {});
+  }
+  if (capturesOnly) {
+    await command('init',{free:true});
+    results.shots.push(await shot('home'));
+    await captureUltimates();
+    await tapRetry(324,995,'back to board',d=>d.state.showing===false);
+    await checkPause();
+    results.finishedAt = new Date().toISOString();
+    fs.writeFileSync(reportFile, JSON.stringify(results,null,2)+'\n');
+    console.log('capture report:', reportFile);
+    if (results.failures) process.exitCode = 1;
+    return;
+  }
   results.shots.push(await shot('home'));
 
   // ---- Preview mode: 4 cats x 5 tiers through real touches ----
@@ -273,53 +323,41 @@ function check(name, ok, detail) {
         attack.k === stage && attack.cat === cat && attack.hits === HITS[cat][stage],
         { k: attack.k, cat: attack.cat, hits: attack.hits }
       );
-      if (stage === 4) {
-        // Mid-attack screenshots need a dedicated fast pass below; the diag
-        // round-trip can outlast a 2.2-2.5s ultimate.
-      }
-      const ended = await waitDiag('attack ends ' + cat + '-' + stage, (d) => d.state.attack === null, 7000);
+      const ended = await waitDiag('attack ends ' + cat + '-' + stage,
+        (d) => d.state.attack === null && d.lastMove?.cat === cat && d.lastMove.k === stage, 7000);
       const expectedDamage = TIER_SIZES[stage] * (TIER_SIZES[stage] >= 5 ? 2 : 1);
       check(
         `damage ${cat + 1}-${stage + 1}: ${expectedDamage}`,
         ended.state.hp === 36 - expectedDamage,
         { hp: ended.state.hp, expected: 36 - expectedDamage }
       );
-      const fresh = await command('snapshot').then(() => diag());
-      const perf = fresh.perf;
-      results.attacks.push({ cat, stage, name: NAMES[cat][stage], perf });
+      const { perf, hits, overflow } = ended.lastMove;
+      let hp = 36;
+      const sync = hits.length === HITS[cat][stage] && hits.every(h => {
+        const valid = h.hpBefore === hp && h.actual >= h.expected && h.actual - h.expected <= 55.001;
+        hp -= h.damage;
+        return valid;
+      });
+      check('hit timing ' + cat + '-' + stage, sync && hp === ended.state.hp, hits);
+      results.attacks.push({ cat, stage, name: NAMES[cat][stage], perf, hits, overflow });
       results.perf.push({ cat, stage, name: NAMES[cat][stage], ...perf });
       check(
         `perf ${cat + 1}-${stage + 1} (${NAMES[cat][stage]})`,
-        true,
+        !overflow && perf.frames > 0 && perf.fps >= 30 && perf.p95FrameMs <= 33.4,
         { fps: perf.fps, avgFrameMs: perf.avgFrameMs, avgTickMs: perf.avgTickMs, avgRenderMs: perf.avgRenderMs, avgUploadMs: perf.avgUploadMs, maxFrameMs: perf.maxFrameMs, jankFrames: perf.jankFrames }
       );
     }
   }
 
-  // ---- Dedicated mid-attack captures for the four full-screen ultimates ----
-  for (let cat = 0; cat < 4; cat++) {
-    // Guard against an unexpected return to the board (the test's previous
-    // stage may already be 4, so selecting a cat normally re-runs 10+).
-    const mode = await diag();
-    if (!mode.state.showing) {
-      await tapRetry(55, 980, 'preview mode for captures', (d) => d.state.showing === true);
-      results.notes = (results.notes || []).concat('re-entered preview before ultimate capture ' + (cat + 1));
-    }
-    tapDesign(68 + 127 * cat, 878); // selecting a cat re-runs the current stage (4)
-    await sleep(2900);
-    tapDesign(339, 742);
-    await sleep(260);
-    results.shots.push(await shot('ultimate-live-' + (cat + 1)));
-    await sleep(2500);
-  }
+  await captureUltimates();
 
   // ---- Back to board: normal attack + idle interruption ----
   let boardDiag = await tapRetry(324, 995, 'back to board', (d) => d.state.showing === false && Array.isArray(d.state.board));
   check('回到棋盘 restores board', boardDiag.state.showing === false, {});
   const groupOf = (b, i) => {
-    const near = (x, y) => y >= 0 && y < 36 && Math.abs(Math.floor(x / 6) - Math.floor(y / 6)) + Math.abs((x % 6) - (y % 6)) === 1;
+    const near = (x, y) => y >= 0 && y < 81 && Math.abs(Math.floor(x / 9) - Math.floor(y / 9)) + Math.abs((x % 9) - (y % 9)) === 1;
     const set = new Set([i]);
-    for (const a of set) for (const j of [a - 6, a + 6, a - 1, a + 1]) if (near(a, j) && b[a] === b[j]) set.add(j);
+    for (const a of set) for (const j of [a - 9, a + 9, a - 1, a + 1]) if (near(a, j) && b[a] === b[j]) set.add(j);
     return Array.from(set);
   };
   let board = boardDiag.state.board;
@@ -332,12 +370,13 @@ function check(name, ok, detail) {
     8000
   );
   board = freeReady.state.board;
+  check('9x9 playable board',board.length===81,{cells:board.length});
   let startIndex = -1;
-  for (let i = 0; i < 36; i++) if (groupOf(board, i).length >= 2) { startIndex = i; break; }
+  for (let i = 0; i < 81; i++) if (groupOf(board, i).length >= 2) { startIndex = i; break; }
   check('board has a valid group', startIndex >= 0, { index: startIndex });
   const normal = await tapRetry(
-    58 + (startIndex % 6) * 81,
-    456 + Math.floor(startIndex / 6) * 86,
+    36 + (startIndex % 9) * 56,
+    442 + Math.floor(startIndex / 9) * 56,
     'normal board attack',
     (d) => d.state.attack && d.state.attack.cat === board[startIndex],
     5000
@@ -371,12 +410,12 @@ function check(name, ok, detail) {
       if (attempts === 1) check('random idle rest occurs on WeChat', resting.rest.which >= 0, resting.rest);
       const liveBoard = resting.board;
       let liveIndex = -1;
-      for (let i = 0; i < 36; i++) if (groupOf(liveBoard, i).length >= 2) { liveIndex = i; break; }
+      for (let i = 0; i < 81; i++) if (groupOf(liveBoard, i).length >= 2) { liveIndex = i; break; }
       if (liveIndex < 0) {
         await sleep(1500);
         continue;
       }
-      tapDesign(58 + (liveIndex % 6) * 81, 456 + Math.floor(liveIndex / 6) * 86);
+      tapDesign(36 + (liveIndex % 9) * 56, 442 + Math.floor(liveIndex / 9) * 56);
       await sleep(420);
       const after = await diag();
       if (after.state.attack) {
@@ -397,13 +436,7 @@ function check(name, ok, detail) {
     check('idle rest interruption', false, { error: String(error.message || error) });
   }
 
-  // ---- Pause / resume ----
-  await command('snapshot');
-  const paused = await tapRetry(478, 42, 'pause', (d) => d.state.paused === true, 4000);
-  check('pause button pauses', paused.state.paused === true, {});
-  results.shots.push(await shot('paused'));
-  const resumed = await tapRetry(260, 500, 'resume', (d) => d.state.paused === false, 4000);
-  check('tap resumes from pause', resumed.state.paused === false, {});
+  await checkPause();
 
   // ---- Sound toggle + persistence ----
   await command('snapshot');
@@ -422,7 +455,7 @@ function check(name, ok, detail) {
   check('no captured runtime errors', Array.isArray(d.errors) && d.errors.length === 0, d.errors);
   const consoleRes = tool('get_simulator_console', ['--project', project, '--command', 'grep -in error']);
   const consoleText = consoleRes.json?.result || '';
-  check('simulator console has no error lines', !/error/i.test(String(consoleText)), String(consoleText).slice(0, 120));
+  check('simulator console has no error lines', consoleRes.json?.ok === true && !/error/i.test(String(consoleText)), String(consoleText).slice(0, 120));
   results.shots.push(await shot('final-board'));
 
   // ---- Summary ----
@@ -437,7 +470,6 @@ function check(name, ok, detail) {
     lowestFpsAttack: lowestFps ? { name: lowestFps.name, fps: lowestFps.fps } : null,
     finish: new Date().toISOString(),
   };
-  results.shots = results.shots;
   results.finishedAt = new Date().toISOString();
   fs.writeFileSync(reportFile, JSON.stringify(results, null, 2) + '\n');
   fs.writeFileSync(path.join(outputs, 'report-latest.json'), JSON.stringify(results, null, 2) + '\n');
