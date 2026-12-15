@@ -2,6 +2,12 @@
 
 适用于仓库根目录及其游戏工程。[README.md](README.md) 列出游戏入口和测试命令。
 
+## 游戏开发资源查询
+
+- 需要找游戏素材、精灵图与动画工具、图片压缩方案、关卡编辑器、音效或游戏框架时，可先查 [MagicTools 本地索引](references/magictools/README.md)。按目录浏览，或在仓库根目录运行 `rg -in "spritesheet|compression|animation|audio" references/magictools/README.md`，按需替换关键词。
+- 本地副本缺失时可直接查 [MagicTools 官方仓库](https://github.com/ellisonleao/magictools)。需要更新已有副本时，在根目录运行 `git -C references/magictools pull --ff-only`。
+- MagicTools 只提供资源线索。采用具体工具或素材前，查阅其官方说明，核对项目兼容性、商用授权和署名要求。
+
 ## 发布与 GitHub 同步
 
 用户要求发布游戏时，同一次交付应完成游戏发布和 GitHub 源码同步。用户指定仅本地、仅打包或暂缓推送时，按该范围执行。

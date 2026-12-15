@@ -1,0 +1,87 @@
+<!doctype html>
+<html lang="zh-CN">
+  <head>
+    <meta charset="utf-8" />
+    <meta
+      name="viewport"
+      content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover"
+    />
+    <title>大黄蜂 · 残庭之战</title>
+    <link rel="stylesheet" href="style.css" />
+  </head>
+  <body>
+    <canvas id="world" aria-label="大黄蜂与丝之母的三维决斗场"></canvas>
+    <div id="veil"></div>
+    <main>
+      <section id="player" aria-label="大黄蜂状态">
+        <svg id="crest" viewBox="0 0 100 100" fill="none" stroke="currentColor">
+          <path fill="#100e22" d="M50 3L88 50 50 97 12 50Z" />
+          <path d="M49 14L98 52 50 85 2 52Z" />
+          <path fill="#a00e2c" d="M50 53 Q29 55 21 83 Q32 75 42 85 Q52 79 59 87 Q67 77 81 83 Q73 58 50 53" />
+          <path
+            fill="#fff7e9"
+            stroke="#180b18"
+            stroke-width="2"
+            d="M50 68 C31 65 18 30 37 4 Q33 34 50 36 Q67 34 63 4 C82 30 69 65 50 68Z"
+          />
+          <g fill="#0b0911" stroke="none">
+            <ellipse cx="41" cy="54" rx="4.2" ry="9" transform="rotate(-26 41 54)" />
+            <ellipse cx="59" cy="54" rx="4.2" ry="9" transform="rotate(26 59 54)" />
+          </g>
+        </svg>
+        <div id="stats">
+          <div id="life"></div>
+          <div id="silk"></div>
+          <span id="healHint">命中蓄丝　满 6 格可回复</span>
+        </div>
+      </section>
+      <section id="boss">
+        <div id="bossname"><i></i><span>丝之母</span><i></i></div>
+        <div class="bar"><div id="blood"></div></div>
+      </section>
+      <nav>
+        <button id="lock" aria-label="锁定视角" aria-pressed="true" title="锁定或自由观察（Tab / 鼠标中键）">
+          <svg viewBox="0 0 24 24">
+            <circle cx="12" cy="12" r="7.4" />
+            <path d="M12 1v5m0 12v5M1 12h5m12 0h5" />
+            <circle class="dot" cx="12" cy="12" r="1.55" fill="currentColor" />
+          </svg>
+        </button>
+        <button id="sound" aria-label="切换声音" title="切换声音">
+          <svg viewBox="0 0 24 24">
+            <path d="M3 9 H7 L12 5 V19 L7 15 H3Z M16 9 Q19 12 16 15 M19 6 Q25 12 19 18" />
+            <path id="mute" d="M3 3L21 21" />
+          </svg>
+        </button>
+        <button id="pause" aria-label="暂停" title="暂停 Esc">
+          <svg viewBox="0 0 24 24"><path d="M8 5V19 M16 5V19" stroke-width="3" /></svg>
+        </button>
+      </nav>
+      <div id="alert"></div>
+      <footer>
+        <span><kbd>W A S D</kbd>移动</span><span><kbd>Tab</kbd>视角锁定</span
+        ><span><kbd>空格</kbd>跳跃</span> <span><kbd>J</kbd>连斩</span><span><kbd>空中 J</kbd>下击</span>
+        <span id="dash"><kbd>Shift</kbd>闪避</span><span id="heal"><kbd>Q</kbd>织愈</span>
+      </footer>
+      <div id="touch">
+        <div id="pad"><div></div></div>
+        <button data-key="heal">织愈</button><button data-key="dash">闪避</button>
+        <button data-key="jump">跳</button><button data-key="attack">斩</button>
+      </div>
+      <div id="modal" hidden>
+        <small>大 黄 蜂　◇　残 庭 之 战</small>
+        <h1></h1>
+        <p></p>
+        <button id="next">继续战斗</button><button id="retry">重新挑战</button>
+      </div>
+    </main>
+    <div id="loading">正在唤醒月庭…</div>
+    <script src="vendor/three.js"></script>
+    <script src="core.js"></script>
+    <script src="chase.js"></script>
+    <script src="hornet.js"></script>
+    <script src="fabric.js"></script>
+    <script src="world.js"></script>
+    <script src="game.js"></script>
+  </body>
+</html>

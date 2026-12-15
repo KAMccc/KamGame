@@ -1,5 +1,14 @@
 # KamGame
 
+## 大黄蜂 · 残庭之战
+
+第三人称 3D 同人首领战原型。用支持 WebGL 2 的 Chrome 或 Edge 打开[游戏入口](Moonveil/index.html)即可离线试玩。默认锁定丝之母。按 WASD 移动，拖动画面自由观察，Tab 重新锁定。按住 J 连斩，空格跳跃，空中按 J 下击，Shift 闪避，Q 消耗 6 格丝回血。详见[玩法与打包说明](Moonveil/README.md)。
+
+```sh
+node --test Moonveil/core.test.cjs Moonveil/chase.test.cjs
+node Moonveil/pack.cjs
+```
+
 ## 紫苏来收纳
 
 一款面向手机浏览器的场景收纳游戏。点击物品完成分类订单，暂时用不到的物品会进入暂存格。支持撤回最近一次暂存、拖动和缩放场景，以及同一浏览器内自动续玩。

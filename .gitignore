@@ -4,6 +4,7 @@
 /Mosslight-*/
 
 # 开发工具缓存和本机环境配置
+/references/magictools/
 __pycache__/
 *.py[cod]
 node_modules/
