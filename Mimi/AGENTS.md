@@ -1,6 +1,6 @@
 # Mimi 工程协作约定（《喵了个咪 · 四猫出击》）
 
-适用于本目录及 KamGame 仓库中的 Mimi 工程。先读 [README.md](README.md) 和 [docs/wechat/](docs/wechat/README.md)。本工程同时服务浏览器试玩与微信小游戏；玩法、美术、动画、攻击节奏和视觉表现已由用户确认，**未经用户同意不要重做或简化**。
+适用于本目录及 KamGame 仓库中的 Mimi 工程。先读 [README.md](README.md)、[docs/wechat/migration-handoff.md](docs/wechat/migration-handoff.md)（迁移完成内容/架构/边界/交接）和 [docs/wechat/](docs/wechat/README.md)。本工程同时服务浏览器试玩与微信小游戏；玩法、美术、动画、攻击节奏和视觉表现已由用户确认，**未经用户同意不要重做或简化**。
 
 ## 范围与隔离
 

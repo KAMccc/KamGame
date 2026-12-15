@@ -4,6 +4,7 @@
 
 | 文档 | 内容 | 状态 |
 | --- | --- | --- |
+| [migration-handoff.md](migration-handoff.md) | **交接文档**：Cocos 迁移已完成内容、架构/代码地图、明确边界（非原生重写等）、后续开发规则、真机与上线待办 | 后续会话先读 |
 | [release-runbook.md](release-runbook.md) | 上线准备总流程：构建/测试/体验版/真机验收/提审发布清单/调试功能处理/标题与启动页缺口 | 当前执行依据 |
 | [performance-report.md](performance-report.md) | 浏览器/开发者工具模拟器/真机三层性能数据与评估；Canvas 2D+动态纹理结论与降级方案 | 模拟器与浏览器已实测；真机待用户扫码 |
 | [wechat-test-report.md](wechat-test-report.md) | 微信模拟器自动化回归结果、覆盖矩阵、问题与修复、证据路径 | 已运行 |
