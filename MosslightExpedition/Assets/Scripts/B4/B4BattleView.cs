@@ -57,6 +57,7 @@ namespace Mosslight.B4
             if (Array.IndexOf(arguments, "-b4-variant-landing-only") >= 0) variantReveal = VariantReveal.Landing;
             if (Array.IndexOf(arguments, "-b4-visual-check") >= 0) Application.runInBackground = true;
             LoadCarrotTown();
+            ambientWater = Asset("CarrotTown/arena-water");
             LoadPreparation();
             LoadRelicArt();
             LoadTalentArt();
@@ -265,6 +266,7 @@ namespace Mosslight.B4
         private void DrawArena(B4SpellAim? aim)
         {
             GUI.DrawTexture(new Rect(0, 0, Width, DockTop), arena);
+            DrawAmbientWater();
             DrawRubble();
             DrawWaterImprint();
             DrawPackSpellGround();

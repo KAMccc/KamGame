@@ -8,7 +8,7 @@ namespace Mosslight.B4
 {
     public sealed partial class B4BattleView
     {
-        private enum TownPage { Cover, Garden, RunMenu, Companions, Preparation, Talents, Battle }
+        private enum TownPage { Cover, Garden, RunMenu, Companions, GrowingPlot, Events, Preparation, Talents, Battle }
 
         private const int DockTop = 508;
         private static readonly Vector2 FanCenter = new Vector2(137, 568);
@@ -22,15 +22,19 @@ namespace Mosslight.B4
             new (float, float)[] { (-78, -17), (-40, -10), (79, 17), (42, 9), (0, 0) },
         };
         private static readonly Rect CoverEntry = new Rect(66, 483, 228, 84);
-        private static readonly Rect GardenEntry = new Rect(69, 454, 222, 82);
-        private static readonly Rect CompanionsButton = new Rect(122, 551, 116, 44);
-        private static readonly Rect StagePlaque = new Rect(20, 97, 193, 35);
+        private static readonly Rect GardenEntry = new Rect(59, 475, 242, 82);
+        private static readonly Rect StagePlaque = new Rect(60, 434, 240, 42);
+        private static readonly Rect TownWallet = new Rect(235, 26, 111, 35);
+        private static readonly Rect EventClockUv = new Rect(0, 0, 1f / 3, .5f);
+        private static readonly Color32 TownWood = new Color32(122, 79, 44, 255);
+        private static readonly Color32 TownIvory = new Color32(255, 241, 205, 255);
+        private static readonly Color32 TownSelected = new Color32(233, 237, 177, 255);
         private static readonly string[] HeroDuties =
             { "举盾防御", "下劈重击", "大魔球术", "扇形风箭", "范围治疗", "穿影一闪", "举盾戳击", "霜晶法阵" };
         private static readonly string[] SkillNames = { "投石子", "燎原火阵", "横流", "地震", "逐风", "火球", "巨浪", "三重台风" };
         private readonly int[] fanSlots = new int[B4Battle.MaximumPackCapacity];
         private Texture2D townCover, townSquare, townAction, dock, battleDock, townHud, carrot, carrotIcon, beaconHealthArt, portraitFrame;
-        private GUIStyle townTitle, townActionText;
+        private GUIStyle townTitle, townActionText, townPageTitle, townBody;
         private Texture2D[] skillPacks;
         private Font townFont;
         private TownPage page = TownPage.Cover;
@@ -75,49 +79,134 @@ namespace Mosslight.B4
             }
 
             GUI.DrawTexture(new Rect(0, 0, Width, Height), townSquare);
-            if (page == TownPage.Garden) { DrawGardenHome(); return; }
             if (page == TownPage.RunMenu) { DrawRunMenu(); return; }
 
-            Fill(new Rect(0, 0, Width, Height), new Color(.12f, .15f, .06f, .51f));
-            PanelFrame(new Rect(27, 134, 306, 386));
-            Label(new Rect(40, 155, 280, 34), "菜园伙伴", largeText, Gold);
+            // The four town pages share their header and stay one tap from each other.
+            if (page != TownPage.Garden)
+                Fill(new Rect(0, 0, Width, Height), new Color(.14f, .18f, .08f, .52f));
+            DrawTownHeader();
+            switch (page)
+            {
+                case TownPage.Garden: DrawGardenHome(); break;
+                case TownPage.Companions: DrawTownCompanions(); break;
+                case TownPage.GrowingPlot: DrawTownFeature(growingPlot: true); break;
+                case TownPage.Events: DrawTownFeature(growingPlot: false); break;
+            }
+            if (page is TownPage.Garden or TownPage.Companions or TownPage.GrowingPlot or TownPage.Events)
+                DrawTownNavigation();
+        }
+
+        private void DrawTownCompanions()
+        {
+            Paper(new Rect(22, 98, 316, 438), TownIvory, 13);
+            Label(new Rect(33, 112, 294, 43), "菜园伙伴", townPageTitle, PrepText);
             for (int i = 0; i < HeroNames.Length; i++)
             {
-                float y = 190 + i * 34;
-                DrawHeroPortrait(new Rect(60, y, 48, 34), (Role)i);
-                Label(new Rect(112, y + 3, 122, 36), HeroNames[i], buttonText, Cream);
-                Label(new Rect(223, y + 3, 83, 36), HeroDuties[i], smallText, Gold);
+                float y = 156 + i * 44;
+                if (i % 2 == 0) Round(new Rect(34, y, 292, 41), TalentMuted, 7);
+                DrawHeroPortrait(new Rect(49, y + 2, 49, 37), (Role)i);
+                Label(new Rect(108, y, 110, 41), HeroNames[i], hudText, PrepText);
+                Label(new Rect(225, y, 86, 41), HeroDuties[i], townBody, PrepMuted);
             }
-            if (Button(new Rect(115, 469, 130, 36), "返回主页", buttonText)) ShowGarden();
         }
 
         private string CoverCaption => hasRun ? "继续游戏" : "开始游戏";
         private string StageCaption => preparation.CampaignCleared ? "十关已通关" :
             $"第 {preparation.Round} 关 · {preparation.StageName}";
 
+        private void DrawTownHeader()
+        {
+            townTitle ??= new GUIStyle(largeText) { fontSize = 21 };
+            townPageTitle ??= new GUIStyle(largeText) { fontSize = 24 };
+            townBody ??= new GUIStyle(largeText) { fontSize = 13, fontStyle = FontStyle.Normal };
+            DrawTalentArt(new Rect(12, 8, 148, 70), TalentArt.Title);
+            Label(new Rect(20, 31, 132, 38), "萝卜镇", townTitle, PrepText);
+            GUI.DrawTexture(TownWallet, prepPurchase);
+            GUI.DrawTexture(new Rect(244, 34, 20, 18), beanIcon, ScaleMode.ScaleToFit);
+            Label(new Rect(266, 26, 74, 34), $"豆币 {preparation.Coins}",
+                preparation.Coins < 1000 ? hudText : smallText, PrepText);
+        }
+
         private void DrawGardenHome()
         {
-            townTitle ??= new GUIStyle(largeText) { fontSize = 26 };
-            DrawTalentArt(new Rect(88, 9, 184, 82), TalentArt.Title);
-            Label(new Rect(100, 38, 160, 42), "萝卜镇", townTitle, PrepText);
-
             GUI.DrawTexture(StagePlaque, prepPurchase);
-            Label(new Rect(25, 96, 165, 34), StageCaption, hudText, PrepText);
-            Label(new Rect(184, 96, 21, 34), "›", largeText, PrepMuted);
+            Label(new Rect(78, 434, 202, 41), StageCaption, hudText, PrepText);
+            Label(new Rect(272, 434, 21, 41), "›", largeText, PrepMuted);
             if (ArtworkButton(StagePlaque, "本局进度")) page = TownPage.RunMenu;
 
-            var wallet = new Rect(224, 97, 116, 35);
-            GUI.DrawTexture(wallet, prepPurchase);
-            GUI.DrawTexture(new Rect(232, 104, 23, 18), beanIcon, ScaleMode.ScaleToFit);
-            Label(new Rect(258, 96, 73, 34), $"豆币 {preparation.Coins}",
-                preparation.Coins < 1000 ? hudText : smallText, PrepText);
-
-            if (DrawTownAction(GardenEntry, "开园迎敌")) EnterPreparationFromTown();
-            GUI.DrawTexture(CompanionsButton, prepPurchase);
-            GUI.DrawTextureWithTexCoords(new Rect(127, 554, 44, 34), heroes[(int)Role.Fox], PoseUv(B4Pose.Idle, 1), true);
-            Label(new Rect(171, 550, 55, 42), "伙伴", largeText, PrepText);
-            if (ArtworkButton(CompanionsButton, "伙伴")) page = TownPage.Companions;
+            bool pendingSettlement = preparation.Reward > 0 && preparation.Won &&
+                (!preparation.RewardClaimed || preparation.RelicOffers.Count > 0);
+            string action = preparation.CampaignCleared ? "查看通关结算" : pendingSettlement ? "继续结算" : "开园迎敌";
+            if (DrawTownAction(GardenEntry, action)) EnterPreparationFromTown();
         }
+
+        private void DrawTownNavigation()
+        {
+            Fill(new Rect(0, 563, Width, 77), TownWood);
+            Fill(new Rect(0, 566, Width, 74), TownIvory);
+            Fill(new Rect(0, 569, Width, 1), TalentRule);
+            DrawTownTab(0, TownPage.Garden, "小镇");
+            DrawTownTab(1, TownPage.Companions, "伙伴");
+            DrawTownTab(2, TownPage.GrowingPlot, "菜园");
+            DrawTownTab(3, TownPage.Events, "活动");
+        }
+
+        private void DrawTownTab(int index, TownPage target, string title)
+        {
+            float x = index * 90;
+            bool selected = page == target;
+            if (selected)
+            {
+                Round(new Rect(x + 7, 574, 76, 59), TownSelected, 9);
+                Round(new Rect(x + 35, 629, 20, 3), TalentGreen, 1.5f);
+            }
+
+            switch (target)
+            {
+                case TownPage.Garden:
+                    GUI.DrawTexture(new Rect(x + 28, 576, 34, 33), carrotIcon, ScaleMode.ScaleToFit);
+                    break;
+                case TownPage.Companions:
+                    GUI.DrawTextureWithTexCoords(new Rect(x + 30, 576, 30, 33), heroes[(int)Role.Fox],
+                        new Rect(36f / 528, 1 - 90f / 282, 64f / 528, 72f / 282), true);
+                    break;
+                case TownPage.GrowingPlot:
+                    DrawTalentArt(new Rect(x + 26, 577, 38, 30), TalentArt.Basket);
+                    break;
+                case TownPage.Events:
+                    DrawTownEventClock(new Rect(x + 28, 575, 34, 34));
+                    break;
+            }
+
+            Label(new Rect(x, 607, 90, 20), title, hudText, selected ? TalentGreen : PrepText);
+            if (ArtworkButton(new Rect(x, 570, 90, 70), title) && !selected) page = target;
+        }
+
+        private void DrawTownFeature(bool growingPlot)
+        {
+            Paper(new Rect(28, 159, 304, 327), TownIvory, 14);
+            Label(new Rect(43, 179, 274, 38), growingPlot ? "我的菜园" : "小镇活动", townPageTitle, PrepText);
+            Fill(new Rect(54, 222, 252, 1), TalentRule);
+            if (growingPlot)
+            {
+                Round(new Rect(81, 247, 198, 115), TownSelected, 10);
+                Round(new Rect(108, 263, 144, 85), TownWood, 12);
+                for (int row = 0; row < 3; row++)
+                    Round(new Rect(116, 272 + row * 23, 128, 13), TalentBorder, 5);
+                DrawTalentArt(new Rect(220, 293, 54, 43), TalentArt.Basket);
+            }
+            else
+            {
+                DrawTalentArt(new Rect(53, 245, 254, 119), TalentArt.WickerPaper);
+                DrawTownEventClock(new Rect(143, 265, 74, 74));
+            }
+
+            Label(new Rect(45, 382, 270, 28), growingPlot ? "育苗筹备中" : "守卫挑战筹备中", largeText, PrepText);
+            Label(new Rect(45, 421, 270, 27), growingPlot ? "这里将用来种植和培育作物。" : "活动开放后可在这里查看。",
+                townBody, PrepMuted);
+        }
+
+        private void DrawTownEventClock(Rect rect) => GUI.DrawTextureWithTexCoords(rect, talentProps, EventClockUv, true);
 
         private bool DrawTownAction(Rect rect, string caption)
         {
