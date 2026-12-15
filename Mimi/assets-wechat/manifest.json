@@ -6,12 +6,12 @@
   "pic_jpeg_q": 95,
   "pic_jpeg_444": true
  },
- "generated_at": "2026-12-15 19:53:39",
+ "generated_at": "2026-12-15 21:16:53",
  "source_dir": "E:\\KamGame\\Mimi\\assets\\art",
  "output_dir": "E:\\KamGame\\Mimi\\assets-wechat\\art",
- "source_total_bytes": 30143081,
- "total_bytes": 7301955,
- "total_mib": 6.964,
+ "source_total_bytes": 32311615,
+ "total_bytes": 7947196,
+ "total_mib": 7.579,
  "pic_note": "pic.jpg is generated for optional --with-pic-jpg; the applier keeps pic.png by default.",
  "keys": [
   "atlas",
@@ -23,11 +23,16 @@
   "finals",
   "garden",
   "ginger",
+  "homebg",
+  "homehud",
+  "homenav",
+  "homeplay",
   "hop",
   "hug",
   "icons",
   "idle",
   "ink",
+  "levelPieces",
   "parade",
   "pic",
   "poses2",
@@ -119,6 +124,42 @@
    "source_sha256": "cdc8595e2b870f1e782bff38bd4d2085a7d629960d35221749072c80e856f1f7",
    "source_bytes": 2187608
   },
+  "homebg": {
+   "file": "homebg.png",
+   "format": "png-palette",
+   "mask": null,
+   "bytes": 519470,
+   "sha256": "f7f85d9b5919847d97b8e6047439640c5f5f61bc364bbbf9bcecb3561ef61d21",
+   "source_sha256": "6482b7311cfd28b530165406cf36fd619e83b36c2a6f2e4492d971c8a99998ad",
+   "source_bytes": 1622215
+  },
+  "homehud": {
+   "file": "homehud.png",
+   "format": "png-palette",
+   "mask": null,
+   "bytes": 20295,
+   "sha256": "3e60ae38a4115bf1f84dbf23913260df5b076d7df695c86c168be21fec699fac",
+   "source_sha256": "9748518fad56d2892e8bf7f57da276183c5c9c7a02d563b6ead4bb0b2165c032",
+   "source_bytes": 72750
+  },
+  "homenav": {
+   "file": "homenav.png",
+   "format": "png-palette",
+   "mask": null,
+   "bytes": 35695,
+   "sha256": "7876d1677d0916d20779b0fc826b5d65960554420a875dbc1e486c9364672e49",
+   "source_sha256": "3bcc864e23bd40e4ea5317841f6d7e8179dc5cf54d351eb6aff4cfbd96e72221",
+   "source_bytes": 125936
+  },
+  "homeplay": {
+   "file": "homeplay.png",
+   "format": "png-palette",
+   "mask": null,
+   "bytes": 7251,
+   "sha256": "22be120c0e270507201d81180fd96d75f35c65984b37cd66974bfbdc09da8f1f",
+   "source_sha256": "27b88d7f167148de25a646728f6d1cb79e2add654da060f9c0a80b1dff106c6f",
+   "source_bytes": 31508
+  },
   "hop": {
    "file": "hop.png",
    "format": "png-palette",
@@ -163,6 +204,15 @@
    "sha256": "08031d75e53b82109860639942dd3e4d8eec79b07b6d4673e71153fb899a9375",
    "source_sha256": "149a071f95175344e97c5dd632b7fc9ff7f6351b6d63363ffc20a3e9ce008a1c",
    "source_bytes": 2273688
+  },
+  "levelPieces": {
+   "file": "levelPieces.png",
+   "format": "png-palette",
+   "mask": null,
+   "bytes": 62530,
+   "sha256": "a9deacaadb0ec0415173c5408f597364dc86937a8746f9db9d47452df40b6afb",
+   "source_sha256": "04768284b77eacfc3c3e43de6daa66a9f302cf076213dcbc46127d075dec479d",
+   "source_bytes": 316125
   },
   "parade": {
    "file": "parade.png",

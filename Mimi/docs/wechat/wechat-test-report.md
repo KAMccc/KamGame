@@ -1,5 +1,27 @@
 # 微信开发者工具模拟器自动化回归报告
 
+## 0.5.0 主线 20 关发布 · 2026-12-15（速度优先）
+
+- 范围：小院首页主按钮改为 20 关主线；接入关卡进度/解锁/当前关存档、首页动态关号、20 关选择（仅解锁可进）、通关后下一关、暂停与结算回小院；波次和自由切关保留为开发预览。新增特殊棋子图集后 **27 张素材**，字体子集 **404/404、111,840 B**。
+- 本轮实际验证：`npm run typecheck` 通过；主线浏览器冒烟通过（首页→第 1 关→通关→进度 2→4 秒自动下一关→暂停回小院→关卡选择→第 2 关）；`npm run release:wechat` 构建+审计通过。按用户“速度优先、不要做过多验证”的要求，本轮**未重跑** `npm test`、`npm run test:levels`、`npm run test:archive` 或完整微信模拟器回归；0.4.3 的 118 项完整模拟器记录与首页 27 项记录保留在下文，不能视为 0.5.0 的结果。
+- 0.5.0 微信构建：27 张图；主包 1.89 MiB / art 9.26 MiB / 总包 11.15 MiB；字体 111,840 B。
+- 0.5.0 上传：管理员确认 `execution_success`，回执 `outputs/Mimi/upload/upload-0.5.0.json`（主包 1,956,403 B / art 9,713,021 B / 总包 11,669,424 B）。未设置体验版、未提审。
+- 以下 0.4.3 版本记录保留为历史，旧统计不改。
+
+## 小院首页 · 2026-12-15（0.4.3 版本 · 历史）
+
+- 实现：浏览器与微信先进入小院，采用 D 按钮质感与 E 图标；主按钮进入现有波次玩法。资源、礼盒、关卡、猫咪、衣橱、商店为样例外显或轻提示，设置接真实音效。暂停卡下部有「回小院」，胜利弹窗的「返回」经 App 回小院；首页期间隐藏 Cocos 原生棋盘和面板。详见 [小院首页](../ui/home/README.md) 与 [App.ts](../../assets/scripts/App.ts)。
+- 浏览器回归：`npm test` 通过（新增 `tests/home.cjs`：真实触摸走完首屏提示、两只猫点按、进入战斗、暂停回小院、胜利弹窗返回、320×568 缩放；`tests/layout.cjs` 覆盖 8 种屏型）。`npm run test:archive` 29/29。
+- 微信构建：`npm run build:wechat && npm run test:build` 通过，构建审计 22 项；26 张素材，主包 1.85 MiB / art 9.2 MiB / 总包 11.06 MiB；字体 329/329（88,772 B）。本次未改版本号、未上传。
+- 微信模拟器：`npm run test:wechat -- --garden-only` **27 项全过、0 失败**（报告 `outputs/Mimi/wechat-test/report-2026-12-15T12-48-50-600Z.json`；证据 [home-sim-2026-12-15](evidence/home-sim-2026-12-15/report.json)）。覆盖微信真实触摸进入首页、首页入口轻提示、猫点按、进入战斗、四个道具、满花胜利、新结算弹窗内容和下一波、暂停/继续、暂停卡回小院后重新开局、安全区/字体/音频/无运行时错误。胜利弹窗「返回」回小院由浏览器 `victory.cjs` 与 `home.cjs` 验证，模拟器本轮未单独点该按钮。并行测试冲突已通过 `tools/wechat-test.cjs` 的独占锁避免。
+
+## 胜利结算弹窗 · 2026-12-15（0.4.3 版本 · 历史）
+
+- 实现：普通庭院和二十关浏览器验证页共用 [Victory.ts](../../assets/scripts/Victory.ts) 居中弹窗；`Session.ts` 记录 `winnerCat`；`Game.ts` 在结算期间拦截棋盘、暂停、道具和关卡导航，隐藏原生棋盘/面板后由 Canvas 绘制遮罩与弹窗。动画约 1 秒，0.9 秒后接受点击；返回统一走 `onHome`，普通入口由 [App.ts](../../assets/scripts/App.ts) 回小院。二十关独立页没有小院，只发出返回事件；「全部通关」与正式关卡存档未接。详见 [victory.md](../ui/victory.md)。
+- 浏览器回归：`npm test` 通过（新增 `tests/victory.cjs`：早于 0.9 秒的点击无效、空白/背景操作不关闭、返回只触发一次并锁定、下一波正常、`mode === 'home'`）；`npm run test:levels` 33 项规则 + 20 条真实触摸路线通过；`npm run test:archive` 29/29。
+- 微信构建：`npm run build:wechat && npm run test:build` 通过，构建审计 22 项；26 张素材，主包 1.85 MiB / art 9.2 MiB / 总包 11.06 MiB；字体 `fonts/mimi.ttf` 为 329/329（88,772 B）。本轮未改版本号、未上传。
+- 微信模拟器：并发期间的异常报告只作过程记录，不作为功能结论。独占重试 `npm run test:wechat -- --garden-only` 27 项全过（同一份[小院首页记录](evidence/home-sim-2026-12-15/report.json)），已检查结算弹窗文案、目标和下一波；本轮未在模拟器单独点击胜利「返回」，该入口由浏览器 `victory.cjs` / `home.cjs` 覆盖。模拟器截图见 [04-garden-win.jpg](evidence/home-sim-2026-12-15/04-garden-win.jpg)。
+
 ## 动画收招与待机缩放 P0 · 2026-12-15 19:30–19:42（已随 0.4.3 上传）
 
 - 用户反馈：猫在释放技能、待机休憩时会缩放/位移后闪回；复核指出待机外层额外缩放（猫 1.10、敌人 1.17，攻击 1.00）、四猫收招姿态不一致、布偶 k=4 全屏/庭院两套坐标系。P0 已在 [animation-continuity.md](../ui/animation-continuity.md) 记录根因与改法。

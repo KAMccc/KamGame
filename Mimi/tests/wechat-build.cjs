@@ -40,9 +40,9 @@ check('main package <= 4 MiB', mainBytes <= 4 * MiB, { mainMiB: +(mainBytes / Mi
 check('total package <= 30 MiB', total <= 30 * MiB, { totalMiB: +(total / MiB).toFixed(2) });
 check('main package leaves headroom (<= 3 MiB)', mainBytes <= 3 * MiB, { mainMiB: +(mainBytes / MiB).toFixed(2) });
 check('total package leaves headroom (<= 29 MiB)', total <= 29 * MiB, { totalMiB: +(total / MiB).toFixed(2) });
-check('art subpackage has 22 images', artNative.length === 22, { images: artNative.length, artMiB: +(artBytes / MiB).toFixed(2) });
+check('art subpackage has 27 images', artNative.length === 27, { images: artNative.length, artMiB: +(artBytes / MiB).toFixed(2) });
 check('art subpackage is compressed (<= 12 MiB)', artBytes <= 12 * MiB, { artMiB: +(artBytes / MiB).toFixed(2) });
-check('22 original source images kept', fs.readdirSync(path.join(root, 'assets/art')).filter((f) => f.endsWith('.png')).length === 22);
+check('27 original source images kept', fs.readdirSync(path.join(root, 'assets/art')).filter((f) => f.endsWith('.png')).length === 27);
 
 const game = JSON.parse(read('game.json'));
 check('game.json portrait', game.deviceOrientation === 'portrait', game.deviceOrientation);

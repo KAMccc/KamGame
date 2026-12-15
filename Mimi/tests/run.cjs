@@ -1,7 +1,7 @@
 const { chromium } = require('playwright-core');
 const fs = require('node:fs');
 const path = require('node:path');
-module.exports = async (fn, preview = 'FourPaws.html') => {
+module.exports = async (fn, preview = 'FourPaws.html', hash = 'studio') => {
   const exe = [
     process.env.CHROME_PATH,
     'C:/Program Files/Google/Chrome/Application/chrome.exe',
@@ -22,7 +22,7 @@ module.exports = async (fn, preview = 'FourPaws.html') => {
       console.error(e);
     });
     p.setDefaultTimeout(12000);
-    const url = require('node:url').pathToFileURL(path.resolve('preview', preview)).href;
+    const url = require('node:url').pathToFileURL(path.resolve('preview', preview)).href + '#' + hash;
     await p.addInitScript(() => {
       for (const name of [
         's',
@@ -51,8 +51,10 @@ module.exports = async (fn, preview = 'FourPaws.html') => {
       window.ids = Array.from({ length: 81 }, (_, i) => i);
       Object.defineProperty(window, 'duo', { get: () => window.mimi.debug });
     });
-    await p.goto(url + '#studio');
+    await p.goto(url);
     await p.waitForFunction(() => window.loaded);
+    // The shipped game opens on the courtyard home; battle regressions opt in.
+    await p.evaluate(() => window.mimi.startRun?.());
     await fn(p, url);
     if (errors.length) throw errors[0];
   } finally {

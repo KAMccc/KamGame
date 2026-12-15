@@ -1,9 +1,10 @@
 import { gardenLayout } from '../assets/scripts/GardenLayout';
-import { createGame } from '../assets/scripts/Game';
+import { homeLayout } from '../assets/scripts/HomeLayout';
+import { createApp } from '../assets/scripts/App';
 import { Art, ArtKey, artNames } from '../assets/scripts/Art';
 import { Sound } from '../assets/scripts/Sound';
 import { createLevelView } from './level-view';
-declare const LEVEL_PREVIEW: boolean;
+declare const LEGACY_LEVELS: boolean;
 declare const images: Record<ArtKey | 'levelPieces', string>;
 // Embedded by tools/preview.cjs from assets-wechat/fonts/mimi-rounded-subset.ttf.
 // Archive rendering keeps the old system-font look for pixel comparison.
@@ -32,11 +33,16 @@ async function boot() {
   );
   const audio = new Sound(() => new AudioContext());
   const archive = location.hash.includes('archive');
-  function metrics() {
+  const wave = location.hash.includes('wave');
+  const legacyLevels = !!LEGACY_LEVELS && !archive;
+  // The mainline is the continuous level campaign plus the courtyard home.
+  // Wave mode and the old free-switch level page stay reachable as dev previews.
+  const mainline = !archive && !wave && !legacyLevels;
+  function screenMetrics() {
     const { width, height } = cv.getBoundingClientRect();
     const style = getComputedStyle(document.body);
     const inset = (side: string) => parseFloat(style.getPropertyValue('--' + side)) || 0;
-    return gardenLayout({
+    return {
       width,
       height,
       safeArea: {
@@ -45,8 +51,9 @@ async function boot() {
         right: width - inset('right'),
         bottom: height - inset('bottom'),
       },
-    });
+    };
   }
+  const metrics = () => gardenLayout(screenMetrics());
   if (!archive && document.fonts) {
     try {
       await document.fonts.load('normal 16px "MimiRoundedSubset"');
@@ -55,17 +62,28 @@ async function boot() {
       // Missing/blocked web font falls back to the system stack in Game.ts.
     }
   }
-  const levels = LEVEL_PREVIEW && !archive ? createLevelView(A, await loadImage('levelPieces'), font) : undefined;
-  const game = createGame(cv, A, canvas, audio.play, {
+  const reduced = window.matchMedia('(prefers-reduced-motion: reduce)');
+  const levels =
+    mainline || legacyLevels
+      ? createLevelView(A, A.levelPieces, font, {
+          campaign: mainline,
+          reducedMotion: () => reduced.matches,
+        })
+      : undefined;
+  const game = createApp(cv, A, canvas, audio.play, {
     levels,
+    home: !archive && !legacyLevels,
     garden: archive ? undefined : metrics(),
+    homeLayout: !archive && !legacyLevels ? homeLayout(screenMetrics()) : undefined,
+    onHome: () => window.dispatchEvent(new Event('mimi-home')),
+    reducedMotion: () => reduced.matches,
     onSoundChange: (on) => audio.setMuted(!on),
     fontFamily: archive ? undefined : FONT_FAMILY,
     fontWeight: archive ? undefined : FONT_WEIGHT,
   });
   if (!archive)
     window.addEventListener('resize', () => {
-      game.resize(metrics());
+      game.resize(metrics(), !legacyLevels ? homeLayout(screenMetrics()) : undefined);
       game.render();
     });
   function point(e: PointerEvent): [number, number] {

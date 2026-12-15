@@ -12,16 +12,31 @@ import { createSession, Attack } from './Session';
 import { Art } from './Art';
 import { InkPath, clip, roundRect, ellipse } from './Drawing';
 import { Tone } from './Sound';
+import { levels as allLevels } from './Levels';
+import type { LevelProgress } from './LevelProgress';
 import type { LevelRun } from './Levels';
+import {
+  drawVictory,
+  victoryContent,
+  victoryFrame,
+  victoryHit,
+  VICTORY_READY_MS,
+} from './Victory';
 export interface LevelView {
   run: LevelRun;
+  campaign?: boolean;
+  progress?: LevelProgress;
+  solve?(state: ReturnType<typeof createSession>['state']): void;
+  autoNext?(state: ReturnType<typeof createSession>['state']): number | undefined;
+  nextLevel?(): number;
   board(c: CanvasRenderingContext2D, now: number, idle: boolean): void;
   faces?: HTMLCanvasElement;
+  pieces?: HTMLImageElement;
   cell(c: CanvasRenderingContext2D, id: number, i: number, x: number, y: number, size: number, elapsed: number): void;
   effects(c: CanvasRenderingContext2D, elapsed: number): void;
   hud(c: CanvasRenderingContext2D, g: GardenLayout, state: ReturnType<typeof createSession>['state']): void;
   reward(c: CanvasRenderingContext2D, g: GardenLayout, bonus: number, age: number): void;
-  navigate(g: GardenLayout, u: number, v: number, won: boolean, lost: boolean): number | undefined;
+  navigate(g: GardenLayout, u: number, v: number, won: boolean, lost: boolean): number | 'home' | undefined;
 }
 export interface GameOptions {
   levels?: LevelView;
@@ -34,6 +49,9 @@ export interface GameOptions {
   sound?: boolean;
   fontFamily?: string;
   fontWeight?: string;
+  /** Host-owned navigation back to the courtyard/menu. */
+  onHome?: () => void;
+  reducedMotion?: () => boolean;
   onSoundChange?: (on: boolean) => void;
   /** Dev-only event trace (used by the WeChat diagnostics bridge). */
   trace?: (event: string, data?: any) => void;
@@ -327,6 +345,9 @@ export function createGame(
   function grid(t: number) {
     const { attack, over, showing, now, started, s, queue, badtime, wrong } = state;
     const a = attack;
+    // The attack showcase reuses a normal 81-cat board; keep level-only
+    // special pieces, goal indicators and effects out of preview frames.
+    const lv = showing ? undefined : opts.levels;
     const preview = !opts.levels && !a && !over && !showing && !state.won && state.tool < 0 && now - started > 3500;
     if (preview && (hintBoard !== s.b || hintTurn !== s.turn)) {
       hintBoard = s.b;
@@ -336,7 +357,7 @@ export function createGame(
     const hi = preview ? hint[0] : null;
     const marked =
       state.tool > 0
-        ? toolCells(state.tool, state.target)
+        ? toolCells(state.tool, state.target).filter((j) => !lv || s.b[j] >= 0)
         : preview
           ? hint
           : queue >= 0
@@ -350,6 +371,7 @@ export function createGame(
       now - state.shuffledAt >= 310 &&
       !a &&
       !over &&
+      !state.won &&
       !state.paused &&
       !marked.length &&
       now - badtime >= 300;
@@ -359,7 +381,7 @@ export function createGame(
     c.beginPath();
     roundRect(c, LEFT - 5, TOP - 5, EDGE + 10, EDGE + 10, 20);
     c.clip();
-    opts.levels?.board(c, now, !a && !over && !state.won);
+    lv?.board(c, now, !a && !over && !state.won);
     for (let i = 0; i < CELL_COUNT; i++) {
       let x = cx(i),
         y = cy(i),
@@ -367,7 +389,7 @@ export function createGame(
       if (a && t < CLEAR.drop && a.g.includes(i)) continue;
       const cat = a && t < CLEAR.drop ? a.old[i] : s.b[i];
       if (a && t >= CLEAR.drop && a.from[i] !== i) y += dropOffset(t, i, a.from[i], CELL);
-      if (a && t >= CLEAR.drop && opts.levels?.run.spawned.has(i)) z = ease((t - CLEAR.drop) / 230);
+      if (a && t >= CLEAR.drop && lv?.run.spawned.has(i)) z = ease((t - CLEAR.drop) / 230);
       if (now - badtime < 300 && i === wrong) x += 3 * Math.sin((now - badtime) * 0.07);
       if (now - state.shuffledAt < 310) z = 1 - 0.35 * Math.sin((Math.PI * (now - state.shuffledAt)) / 310);
       const glow = marked.includes(i);
@@ -383,16 +405,16 @@ export function createGame(
         c.save();
         c.beginPath();
         const size = (CELL - 2) * z;
-        roundRect(c, x - size / 2, y - size / 2, size, size, (opts.levels?.faces && cat < 0 ? 6 : 13) * z);
+        roundRect(c, x - size / 2, y - size / 2, size, size, (lv?.faces && cat < 0 ? 6 : 13) * z);
         c.clip();
         if (state.target >= 0 && !glow) c.globalAlpha = 0.48;
         if (cat >= 0) tile(cat, x - size / 2, y - size / 2, size, size);
-        opts.levels?.cell(c, cat, i, x, y, size, t);
+        lv?.cell(c, cat, i, x, y, size, t);
         c.restore();
       }
     }
-    if (a && t < CLEAR.drop) drawSelection(c, a, t, tile, opts.levels?.run.action === 'rabbit');
-    if (a) opts.levels?.effects(c, t);
+    if (a && t < CLEAR.drop) drawSelection(c, a, t, tile, lv?.run.action === 'rabbit');
+    if (a) lv?.effects(c, t);
     if (a) drawBurst(c, a, t, font);
     c.restore();
     if (hi != null && preview) {
@@ -570,7 +592,7 @@ export function createGame(
       return state.over;
     },
     get gardenMain() {
-      return main() && !opts.levels;
+      return main();
     },
   };
   const effects = sunAndMoon(stageView);
@@ -641,6 +663,15 @@ export function createGame(
   function tick(dt: number) {
     if (state.paused) return;
     session.tick(dt);
+    if (opts.levels?.campaign && state.won) {
+      opts.levels.solve?.(state);
+      const next = opts.levels.autoNext?.(state);
+      if (next !== undefined) {
+        opts.levels.run.index = next;
+        init();
+        return;
+      }
+    }
     syncIdleScale(state.now);
     if (!state.won) duo.rests.update();
   }
@@ -775,7 +806,7 @@ export function createGame(
     // k=2/3 are the 3rd/4th skill backdrops. Siamese k=1 (4-5 heavy) is the
     // only 2nd-tier attack with its own blue backdrop; the other cats have none.
     const bleed =
-      live && !opts.levels && (k === 2 || k === 3 || (k === 1 && active === 1)) && g
+      live && (k === 2 || k === 3 || (k === 1 && active === 1)) && g
         ? ([
             (0 - g.battleLeft) / g.battleScale,
             (0 - g.battleTop) / g.battleScale,
@@ -815,7 +846,9 @@ export function createGame(
       const j = [1.4, 6, 2.9, 4, 9][k] * (1 - age / 170);
       c.translate(j * sin(age * 0.109), j * cos(age * 0.13));
     }
-    const gardenMain = live && !opts.levels;
+    // The level campaign is the mainline now, so it gets the same idle/attack
+    // scale tween and full-bleed skill backdrops as the wave preview.
+    const gardenMain = live;
     if (gardenMain) {
       const idle = idleScaleAt(now);
       const enemyScale = 1 + 0.17 * idle;
@@ -881,7 +914,7 @@ export function createGame(
     grid(elapsed);
     c.restore();
     if (live) {
-      garden.controls(g, !opts.levels && !paused && k !== 4, !!opts.levels);
+      garden.controls(g, !opts.levels && !paused && k !== 4 && !state.won, !!opts.levels);
       opts.levels?.hud(c, g, state);
     } else controls();
     if (attack && t < 0) {
@@ -895,7 +928,7 @@ export function createGame(
     }
     if (live) c.setTransform(scale, 0, 0, scale, 0, 0);
     const exitFrame =
-      live && !opts.levels && g
+      live && g
         ? {
             x: g.x + g.battleLeft * g.sx,
             y: g.battleTop * g.sy,
@@ -937,11 +970,45 @@ export function createGame(
       txt(paused ? '暂停休息' : over, 260, 465, 40);
       txt(paused ? '轻点继续' : '轻点再玩一次', 260, 537, 25);
     }
+    if (live && g && state.won) {
+      c.save();
+      base();
+      drawVictory(c, g, A, victoryContent(state, opts.levels?.run), {
+        age: state.now - state.wonAt,
+        font,
+        pieces: opts.levels?.pieces,
+        reduced: !!opts.reducedMotion?.(),
+      });
+      c.restore();
+    }
   }
 
   // Player input is normalized to the host texture, then inverted through the
   // same per-region transforms used for the scene and the native grid.
   let aiming = false;
+  let victoryLockedAt = -1;
+  function victoryAction(action: 'home' | 'next') {
+    if (state.now - state.wonAt < VICTORY_READY_MS) return;
+    if (victoryLockedAt === state.wonAt) return;
+    victoryLockedAt = state.wonAt;
+    opts.trace?.('victory.' + action, {
+      cat: state.winnerCat,
+      level: opts.levels?.run.index,
+    });
+    if (action === 'home') {
+      opts.levels?.solve?.(state);
+      opts.onHome?.();
+      return;
+    }
+    if (opts.levels) {
+      const run = opts.levels.run;
+      if (opts.levels.campaign) {
+        opts.levels.solve?.(state);
+        run.index = opts.levels.nextLevel?.() ?? run.index;
+      } else if (run.index < allLevels.length - 1) run.index++;
+      init();
+    } else session.nextWave();
+  }
   function tap(x: number, y: number) {
     const g = layout;
     if (!g || state.paused) return clickAt(x, y);
@@ -953,20 +1020,25 @@ export function createGame(
       return;
     }
     const { x: u, y: v } = gardenPoint(g, x, y);
+    if (state.won) {
+      if (state.now - state.wonAt >= VICTORY_READY_MS) {
+        const action = victoryHit(g, u, v);
+        if (action) victoryAction(action);
+      }
+      return;
+    }
     if (opts.levels) {
-      const index = opts.levels.navigate(g, u, v, state.won, !!state.over);
-      if (index !== undefined && !state.attack) {
-        opts.levels.run.index = index;
+      const action = opts.levels.navigate(g, u, v, false, !!state.over);
+      if (action === 'home') {
+        opts.onHome?.();
+        return;
+      }
+      if (typeof action === 'number' && !state.attack) {
+        opts.levels.run.index = action;
         init();
         return;
       }
-      if (state.won || state.over) return;
-    }
-    if (state.won) {
-      const z = g.battleScale / 0.82;
-      if (u >= 284 - 73 * z && u <= 284 + 57 * z && v >= g.ground - 53 * z && v <= g.ground - 5 * z)
-        session.nextWave();
-      return;
+      if (state.over) return;
     }
     if (v >= g.hud - 3 && v < g.hud + 47) {
       if (u >= 9 && u <= 60) clickAt(480, 42);
@@ -990,7 +1062,7 @@ export function createGame(
   }
   function press(x: number, y: number) {
     cancelAim();
-    if (main() && !state.paused && state.tool > 0 && gardenCell(layout, x, y) >= 0) {
+    if (main() && !state.paused && !state.won && state.tool > 0 && gardenCell(layout, x, y) >= 0) {
       aiming = true;
       session.aim(gardenCell(layout, x, y));
     } else tap(x, y);
@@ -1001,7 +1073,7 @@ export function createGame(
   function release(x: number, y: number) {
     if (!aiming) return;
     cancelAim();
-    if (gardenCell(layout, x, y) >= 0 && !state.paused && state.tool > 0) tap(x, y);
+    if (gardenCell(layout, x, y) >= 0 && !state.paused && !state.won && state.tool > 0) tap(x, y);
   }
   paper();
   init();
@@ -1021,7 +1093,7 @@ export function createGame(
     init,
     setSound,
     isPaused: () => state.paused,
-    canPromptUpdate: () => !state.attack && !state.auto && !state.paused,
+    canPromptUpdate: () => !state.attack && !state.auto && !state.paused && !state.won,
   };
   // Release builds return only the core API: no inspect/debug/key surface is
   // reachable from the shipped WeChat package.
@@ -1031,13 +1103,26 @@ export function createGame(
     key: session.key,
     currentAttack: () => state.attack,
     inspect() {
+      const age = state.now - state.wonAt;
+      const victory =
+        layout && state.won
+          ? {
+              age,
+              ready: age >= VICTORY_READY_MS,
+              locked: victoryLockedAt === state.wonAt,
+              content: victoryContent(state, opts.levels?.run),
+              buttons: victoryFrame(layout).buttons,
+            }
+          : null;
       return {
         ...state,
         layout,
         rest: duo.rests.state(),
         options: options(state.s),
         level: opts.levels?.run,
+        levelProgress: opts.levels?.progress,
         faces: opts.levels?.faces ?? ownFaces,
+        victory,
       };
     },
     resting() {

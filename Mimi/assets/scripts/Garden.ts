@@ -156,27 +156,6 @@ export function gardenView(
       c.restore();
     }
     label(c, score + ' / ' + total, 330, top + 34, 14);
-    if (state.won && !challenge) {
-      const z = g.battleScale / 0.82;
-      c.save();
-      c.translate(284, g.ground);
-      c.scale(z, z);
-      stamp(c, 165, 469, 224, 180, -120, -180);
-      c.restore();
-      for (let j = 0; j < 19; j++) {
-        const age = state.now - state.wonAt;
-        const x = (43 * j + Math.sin(age / 550 + j) * 11 + 10) % 390;
-        const y = g.hud + 45 + ((j * 71 + age * 0.032) % (g.ground - g.hud - 32));
-        c.save();
-        c.translate(x, y);
-        c.rotate(j + age * 0.001);
-        c.fillStyle = j % 2 ? '#ff9b8f' : '#ffc9ad';
-        c.beginPath();
-        roundRect(c, -3, -5, 6, 10, 3);
-        c.fill();
-        c.restore();
-      }
-    }
   }
   return { backdrop, controls };
 }

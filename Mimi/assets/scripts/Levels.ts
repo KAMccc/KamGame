@@ -260,6 +260,38 @@ export class LevelRun {
   shuffled = false;
   used = -1;
   action: Piece | undefined;
+  // Dev previews can open the attack showcase from a level and return to the
+  // same board. Keep the level-side state with the saved board snapshot.
+  snapshot() {
+    return {
+      index: this.index,
+      ice: Array.from(this.ice),
+      cracked: this.cracked.slice(),
+      opened: this.opened.slice(),
+      caught: this.caught.slice(),
+      spawned: Array.from(this.spawned),
+      fishCount: this.fishCount,
+      boxCount: this.boxCount,
+      bonus: this.bonus,
+      shuffled: this.shuffled,
+      used: this.used,
+      action: this.action,
+    };
+  }
+  restore(snapshot: ReturnType<LevelRun['snapshot']>) {
+    this.index = snapshot.index;
+    this.ice = new Set(snapshot.ice);
+    this.cracked = snapshot.cracked.slice();
+    this.opened = snapshot.opened.slice();
+    this.caught = snapshot.caught.slice();
+    this.spawned = new Set(snapshot.spawned);
+    this.fishCount = snapshot.fishCount;
+    this.boxCount = snapshot.boxCount;
+    this.bonus = snapshot.bonus;
+    this.shuffled = snapshot.shuffled;
+    this.used = snapshot.used;
+    this.action = snapshot.action;
+  }
   reset(s: Board) {
     const l = this.level;
     s.seed = l.seed;

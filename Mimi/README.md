@@ -2,19 +2,23 @@
 
 本目录是「喵了个咪 · 四猫出击」的 **Cocos Creator 3.8.8 + TypeScript** 工程，目标平台为**微信小游戏**，同时保留浏览器离线试玩与快速开发预览。
 
-> 新会话先读下方「本地开发交接」和 [AGENTS.md](AGENTS.md)。[迁移记录](docs/wechat/migration-handoff.md)保留最初的工程接入过程与微信平台注意事项。
+> 新会话先读下方「本地开发交接」和 [AGENTS.md](AGENTS.md)；协作 harness、任务卡与验证矩阵从 [docs/harness/README.md](docs/harness/README.md) 进入。[迁移记录](docs/wechat/migration-handoff.md)保留最初的工程接入过程与微信平台注意事项。
 
-点击至少两枚相邻的同种猫咪，所选猫咪出场，按 2–3、4–5、6–7、8–9、10+ 五档施放招式。每波命中积满 60 点，十朵桃花开齐获胜。底栏提供重新打乱、猫爪锤（清除目标周围九宫格）、消一行、消一列。招式预览、慢放和限步闯关保留在开发入口。四只猫（橘猫、暹罗猫、奶牛猫、布偶猫）共 20 套攻击动画与全屏终极攻击。
+点击至少两枚相邻的同种猫咪，所选猫咪出场，按 2–3、4–5、6–7、8–9、10+ 五档施放招式。每波命中积满 60 点，十朵桃花开齐获胜。底栏提供重新打乱、猫爪锤（清除目标周围九宫格）、消一行、消一列。0.5.0 起小院主按钮进入 20 关主线：每关一个目标、有限步数和逐关解锁；每波 60 点的波次玩法与四种道具保留在波次预览。四只猫（橘猫、暹罗猫、奶牛猫、布偶猫）共 20 套攻击动画与全屏终极攻击。
 
 ## 本地开发交接
+
+**胜利结算弹窗 · 2026-12-15（已随 0.5.0 上传）** 主线和波次预览使用共享的居中结算弹窗：按最后一击的猫显示完整立绘、胜利、关卡目标、剩余步数、十朵桃花，以及返回和下一波/下一关。约 1 秒内弹入，0.9 秒后接受点击，点击空白不关闭，结算期间棋盘与道具输入锁定。主线「返回」经 App 回到猫咪小院；二十关独立验证页只发出宿主返回请求；「全部通关」标题未单独制作，关卡进度与解锁已接入主线。实现与回归见 [胜利结算弹窗](docs/ui/victory.md)、[Victory.ts](assets/scripts/Victory.ts) 和 [tests/victory.cjs](tests/victory.cjs)；`npm test`、`npm run test:levels`、`npm run test:archive`（29/29）、0.5.0 微信构建与静态审计通过。
+
+**小院首页与 20 关主线 · 2026-12-15（已随 0.5.0 上传）** 浏览器和微信都先进入小院：采用 [D 猫爪小院](docs/ui/home-garden/home-d.png) 的按钮质感、[E 枫糖手账](docs/ui/home-garden/home-e.png) 的手绘图标和双猫。主按钮从当前存档关开始 20 关主线；通关解锁下一关并更新当前关，结算「下一关」按钮和 4 秒自动进入都能前进；暂停卡「回小院」和结算「返回」回到小院。底栏「关卡」打开 20 关选择，仅已解锁关卡可进；当前解锁/通关/当前关保存在本地 `mimi.levels`。波次模式和自由切关验证页保留为开发预览。体力、猫爪币、水晶鱼、礼盒、猫咪、衣橱和商店仍是样例或轻提示，设置接真实音效。实现和测试见 [小院首页](docs/ui/home/README.md)、[LevelProgress.ts](assets/scripts/LevelProgress.ts)、[LevelView.ts](assets/scripts/LevelView.ts)、[App.ts](assets/scripts/App.ts)、[Home.ts](assets/scripts/Home.ts)、[tests/home.cjs](tests/home.cjs) 与 [tests/progression.cjs](tests/progression.cjs)。本轮按用户“速度优先、少验证”只跑了 `npm run typecheck`、主线浏览器冒烟和 `npm run release:wechat`（构建+审计）；完整模拟器回归未重跑。**0.5.0 开发版已上传成功**（管理员确认，回执 `outputs/Mimi/upload/upload-0.5.0.json`）。
 
 **全游戏字体切换为猫啃糖圆体 · 2026-12-15（已随 0.4.3 开发版上传）** 微信/浏览器字体从 LXGW 文楷改为 [assets-wechat/fonts/mimi-rounded-subset.ttf](assets-wechat/fonts/mimi-rounded-subset.ttf)（MaoKen TangYuan 子集，family `MimiRoundedSubset`，动态文字 normal 字重，74,020 B，280/280；源字体缺的 `·` `½` `−` 从 LXGW 子集合并，构建随包复制 `LICENSE-MaoKenTangYuan.txt` 与 `OFL-LXGWWenKai.txt`）。主界面分数/道具次数（原 Arial）、浏览器预览、二十关页和 `assets/art/garden.png` 内烘焙的工具名/「胜利」/「下一波」同步改为该字体（图集文字 `font-weight:700` 合成加粗）。`tools/font-coverage.cjs` 从 `docs/ui/concepts/garden.html` 与 `garden-meters.js` 提取烘焙文案，把此前漏扫的 6 个字（乱/锤/消/列/胜/利）纳入子集，修复图集标签混入回退字体导致的字号/字形不一致；`tests/session.cjs` 增加覆盖回归；`#studio-archive` 归档模式保留系统字体，`npm run test:archive` 29/29 仍通过。验证：`npm test`（20 项 Node 用例）、`npm run test:archive`、`npm run test:levels`、`npm run build:wechat && npm run test:build`（主包 1.81 MiB / art 8.64 MiB / 总包 10.46 MiB，审计 22 项）、`npm run art:verify` 均通过；较早构建的 `npm run test:wechat -- --garden-only` 19 项全过（`mimi.diag.font` 为 `MimiRoundedSubset`），0.4.3 构建（含本字体）完整 `npm run test:wechat` **118 项 0 失败**（报告 `outputs/Mimi/wechat-test/report-2026-12-15T11-58-32-633Z.json`）。**0.4.3 开发版已于 20:05 上传成功**（管理员确认，`outputs/Mimi/upload/upload-0.4.3.json`；上传描述含「猫啃糖圆体」，并行会话的暹罗 4–5 背景/动画等改动一并保留；主包 1,896,084 B / art 9,067,206 B / 总包 10,963,290 B）。Cocos 加载页 Label 仍为引擎默认字体；真机未验收。
 
 **暹罗猫小院动作 · 第一轮 C**　[本地互动页](docs/ui/siamese-v1/cycle/index.html)串联站姿、趴下入睡、点醒、起身与伸懒腰。见[短片](docs/ui/siamese-v1/cycle/day.mp4)和[复测说明](docs/ui/siamese-v1/cycle/README.md)。独立浏览器样件，未接入正式游戏或微信包。
 
-**二十关棋盘辨识度**　[试玩](preview/GardenLevels.html)中点击顶部关卡牌或按 V，在同一棋局切换新旧显示。页面已扩为 20 关并保留自由切关；首关点「上一关」可直达第二十关，同时查看纸箱、冰块、小鱼干、兔子和猫头鹰。见[第五关五种棋子对照](preview/levels/pieces.png)、[首关残局](preview/levels/comparison.png)和[图集说明](docs/ui/level-pieces/README.md)。仅二十关本地浏览器页开启，未进微信包；其中普通猫头像「缩小约 16% / 降低明暗反差 / 增加颜色留白」已同步实装到普通庭院与微信主棋盘（见 [cat-faces.md](docs/ui/cat-faces.md)），二十关页仍保留 V 对照原版。
+**二十关棋盘辨识度**　[试玩](preview/GardenLevels.html)中点击顶部关卡牌或按 V，在同一棋局切换新旧显示。页面已扩为 20 关并保留自由切关；首关点「上一关」可直达第二十关，同时查看纸箱、冰块、小鱼干、兔子和猫头鹰。见[第五关五种棋子对照](preview/levels/pieces.png)、[首关残局](preview/levels/comparison.png)和[图集说明](docs/ui/level-pieces/README.md)。特殊棋子图集已随 0.5.0 进入微信包并用于主线；其中普通猫头像「缩小约 16% / 降低明暗反差 / 增加颜色留白」已同步实装到普通庭院与微信主棋盘（见 [cat-faces.md](docs/ui/cat-faces.md)），独立二十关页仍保留 V 对照原版。
 
-**[庭院二十关验证版](docs/design/garden-levels.md) · 2026-12-15**　运行 `npm run preview:levels` 后打开[独立试玩页](preview/GardenLevels.html)，用 `npm run test:levels` 回归。1–5 关保留原验证版的种子、盘面和目标，6–20 关新增；20 关步数已按首版主线放宽，验证路线统一余 10 步，全部不点猫头鹰；第 16 关种子调为 7 以保留不点猫头鹰的路线。猫头鹰改为点一次后随机清一种猫，拆箱关只给兔子。第 3 关收齐鱼干过关，第 5 关收齐加 30 点，也能直接打满 140 点。固定开局，底部自由切关，未加解锁和存档。仅本地浏览器启用；普通庭院和微信入口不启用二十关，但普通猫可读头像已同步实装（见 [cat-faces.md](docs/ui/cat-faces.md)）。[灰毛团与纸箱精制作提示词](docs/design/monster-brief.md)供并行会话使用。
+**[庭院二十关验证版](docs/design/garden-levels.md) · 2026-12-15**　运行 `npm run preview:levels` 后打开[独立试玩页](preview/GardenLevels.html)，用 `npm run test:levels` 回归。1–5 关保留原验证版的种子、盘面和目标，6–20 关新增；20 关步数已按首版主线放宽，验证路线统一余 10 步，全部不点猫头鹰；第 16 关种子调为 7 以保留不点猫头鹰的路线。猫头鹰改为点一次后随机清一种猫，拆箱关只给兔子。第 3 关收齐鱼干过关，第 5 关收齐加 30 点，也能直接打满 140 点。独立页固定开局、底部自由切关；0.5.0 主线使用同一套关卡、解锁进度与当前关存档，由小院直接进入。普通猫可读头像与特殊棋子图集均已进入微信包（见 [cat-faces.md](docs/ui/cat-faces.md)）。[灰毛团与纸箱精制作提示词](docs/design/monster-brief.md)供并行会话使用。
 
 **[棋盘消除手感升级 V1](docs/ui/clear-feedback.md) · 2026-12-15** 已接入点消、招式预览和换猫。五档挤压弹起、四猫粒子、单组数量与声音共用对局时间。运行 `npm run preview:clear` 打开[本地调试页](preview/ClearFeedback.html)，可定格、半速和换猫对比。运行 `npm run test:clear` 生成[四猫关键帧](preview/clear-feedback.png)。调试页不进入微信包。
 
@@ -24,7 +28,7 @@
 
 **动画收招与待机缩放 P0 · 2026-12-15（已随 0.4.3 上传）** 待机猫 1.10、敌人 1.17 与攻击 1.00 的额外缩放改为 120ms 模拟时间补间；四猫统一 `homePoses`，各招收招在结束前至少 100ms 回到各自基准姿态；布偶猫 k=4 在 2300–2450ms 通过布局推导的变换从全屏坐标平滑回到庭院落脚点。过渡仅作用于庭院主界面，旧预览、归档和二十关保持原逻辑；`npm test`、`test:levels`、`test:archive` 29/29、完整 `test:wechat` 0 失败。P1（`back()` 内部收招、布偶巨熊内部姿态切换、同猫/换猫/休憩过渡、完整的 `tests/animation-continuity.cjs`）尚未实施；详见 [animation-continuity.md](docs/ui/animation-continuity.md)。
 
-**第一阶段已完成，后续默认只在本机继续开发。** 2026-12-15 交接时，第一阶段代码仍在本地工作区，包含未提交和未跟踪的文件。当天 10:30 上传的 0.2.0 体验版及当时的 Git 提交 `8bcd5e2` 均不含这些改动。当前工作区为 0.4.3（最新上传开发版为 0.4.3），已包含第一阶段、庭院版、可读头像/锤/二十关、字体与动画连续性 P0；下方保留第一阶段交接记录。开始前在本目录运行 `git status --short -- .`，保留现有文件，特别是新增的 [Session.ts](assets/scripts/Session.ts) 及其 .meta。以当前工作区为准。
+**第一阶段已完成，后续默认只在本机继续开发。** 2026-12-15 交接时，第一阶段代码仍在本地工作区，包含未提交和未跟踪的文件。当天 10:30 上传的 0.2.0 体验版及当时的 Git 提交 `8bcd5e2` 均不含这些改动。当前工作区为 0.5.0（最新上传开发版为 0.5.0），已包含第一阶段、庭院版、可读头像/锤/二十关主线、小院首页、结算、字体与动画连续性 P0；下方保留第一阶段交接记录。开始前在本目录运行 `git status --short -- .`，保留现有文件，特别是新增的 [Session.ts](assets/scripts/Session.ts) 及其 .meta。以当前工作区为准。
 
 ### 第一阶段改了什么
 
@@ -56,7 +60,7 @@
 | 浏览器离线试玩 | `npm run preview` 后打开 [preview/FourPaws.html](preview/FourPaws.html)（本地生成） |
 | 主玩法截图 | `npm run preview:garden` 后打开 [实装画面](preview/garden/mid.png) |
 | 一键浏览器测试 | `npm test` |
-| 二十关验证版 / 回归 | `npm run preview:levels` / `npm run test:levels`（仅浏览器，微信未启用） |
+| 二十关验证版 / 回归 | `npm run preview:levels` / `npm run test:levels`（主线已使用；独立页仍可自由切关） |
 | 消除反馈调试 / 回归 | `npm run preview:clear` / `npm run test:clear`（调试页不进微信包） |
 | 微信小游戏构建 | `npm run build:wechat` → `build/wechatgame` |
 | 打开微信开发者工具模拟器 | `npm run open:wechat` |
@@ -69,6 +73,8 @@
 首次检出后在本目录运行 `npm ci`（Node 24，依赖锁定在 `package-lock.json`）。浏览器测试需要本机 Chrome 或 Edge，也可用 `CHROME_PATH` 指定 Chromium。
 
 ## 微信开发版记录
+
+**微信开发版 0.5.0 · 2026-12-15** 在 0.4.3 基础上加入小院首页、胜利结算弹窗与 **20 关主线**（逐关解锁、当前关存档、首页动态关号、关卡选择、通关后自动下一关、暂停/结算回小院；波次与自由切关保留为开发预览）。素材增至 **27 张**（新增 `levelPieces`），字体子集扩到 **404/404、111,840 B**；主线浏览器冒烟通过（首页→第 1 关→通关→进度 2→自动下一关→暂停回小院→关卡选择→第 2 关），`npm run typecheck` 与 `npm run release:wechat` 通过。主包 1.89 MiB / art 分包 9.26 MiB / 总包 11.15 MiB；本轮按用户要求未重跑完整 `npm test`、`test:levels` 与模拟器回归。**0.5.0 已于 21:18 上传微信开发版**（管理员确认，`execution_success`；回执 `outputs/Mimi/upload/upload-0.5.0.json`；主包 1,956,403 B / art 9,713,021 B / 总包 11,669,424 B）；未设置体验版、未提审、未公开发布。
 
 **微信开发版 0.4.3 · 2026-12-15** 在 0.4.2 基础上加入 **猫啃糖圆体**（74,020 B，280/280 覆盖，两份 OFL 许可）、**二十关验证版更新**（步数/种子/猫头鹰规则，仅浏览器）、**暹罗猫 4–5 重攻击背景全幅覆盖**与 **动画收招/待机缩放 P0**（[animation-continuity.md](docs/ui/animation-continuity.md)）。主包 1.81 MiB / art 分包 8.64 MiB / 总包 10.46 MiB，构建审计 22 项通过；`npm test`（20 项 Node 用例）、`npm run test:levels`（33 项 + 20 条路线）、`npm run test:archive` 29/29、`npm run art:verify` 均通过；上传前完整模拟器回归 **0 失败**（四猫 20 招、道具/满花、暂停/静音、待机打断、字体、WebAudio、无运行时错误；报告 `outputs/Mimi/wechat-test/report-2026-12-15T11-58-32-633Z.json`）。**0.4.3 已于 20:05 上传微信开发版**（管理员确认，`execution_success`；回执 `outputs/Mimi/upload/upload-0.4.3.json`；主包 1,896,084 B / art 9,067,206 B / 总包 10,963,290 B）；未设置体验版、未提审、未公开发布。
 
@@ -100,12 +106,15 @@
 | [NativeBoard.ts](assets/scripts/NativeBoard.ts) | Cocos 静止棋盘复用 81 个节点与同一张 512×128 可读头像图集 |
 | [GardenLayout.ts](assets/scripts/GardenLayout.ts) · [Garden.ts](assets/scripts/Garden.ts) | 主玩法分区、坐标换算、图集绘制、桃花与胜利反馈 |
 | [Game.ts](assets/scripts/Game.ts) | 连接对局与待机、界面和 Canvas 2D 绘制 |
+| [Victory.ts](assets/scripts/Victory.ts) | 普通庭院与二十关验证页共用的胜利结算弹窗、时间轴和按钮命中区 |
+| [HomeLayout.ts](assets/scripts/HomeLayout.ts) · [Home.ts](assets/scripts/Home.ts) | 小院安全区、双猫待机/点按、入口提示和缓存首页图层绘制 |
+| [App.ts](assets/scripts/App.ts) | 小院与战斗的切换、暂停回小院出口，以及胜利弹窗的宿主返回接线 |
 | [Board.ts](assets/scripts/Board.ts) · [Catalog.ts](assets/scripts/Catalog.ts) | 9×9 连通块/掉落/随机种子/档位伤害；四猫 20 招名称、命中时刻与总时长 |
 | [SunAndMoon.ts](assets/scripts/SunAndMoon.ts) · [BallAndBear.ts](assets/scripts/BallAndBear.ts) | 四猫动作与特效、全屏终极、随机待机 |
 | [Tail.ts](assets/scripts/Tail.ts) · [Drawing.ts](assets/scripts/Drawing.ts) | 尾巴分段/裁切/摆动；路径遮罩与兼容绘制（微信端强制回退 Path2D） |
 | [Platform.ts](assets/scripts/Platform.ts) · [Layout.ts](assets/scripts/Layout.ts) · [Perf.ts](assets/scripts/Perf.ts) | 微信适配（存储/日志/更新/隐私/生命周期/音频）、安全区与胶囊布局、帧耗时采样 |
-| [Sound.ts](assets/scripts/Sound.ts) · [Art.ts](assets/scripts/Art.ts) | WebAudio 合成音效；22 张素材 key |
-| [assets/art/](assets/art/) | 22 张原始运行 PNG（保持原尺寸与坐标；未把压缩版写回源素材） |
+| [Sound.ts](assets/scripts/Sound.ts) · [Art.ts](assets/scripts/Art.ts) | WebAudio 合成音效；27 张素材 key |
+| [assets/art/](assets/art/) | 27 张原始运行 PNG（保持原尺寸与坐标；未把压缩版写回源素材） |
 | [art.meta](assets/art.meta) | 文件夹配置为 Asset Bundle `art`，微信目标使用小游戏分包配置 `auto_art_subpackage` |
 | [settings/v2/packages/engine.json](settings/v2/packages/engine.json) | 2D 引擎裁剪（base/gfx-webgl/2d/ui/affine-transform/custom-pipeline） |
 | [settings/v2/packages/builder.json](settings/v2/packages/builder.json) | Bundle 配置模板 `auto_art_subpackage`（wechatgame → subpackage） |

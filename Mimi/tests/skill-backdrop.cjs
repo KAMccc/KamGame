@@ -80,4 +80,4 @@ require('./run.cjs')(async (p) => {
     }
   }
   console.log('Skill backdrops cover full width and top for all cats k=2/3 and Siamese k=1 OK');
-});
+}, 'FourPaws.html', 'wave-studio');

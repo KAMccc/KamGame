@@ -6,11 +6,11 @@
 
 | 文件 | 来源 | 内部 family | 大小 | 覆盖本游戏字符 | 状态与评价 |
 | --- | --- | --- | ---: | --- | --- |
-| **`mimi-rounded-subset.ttf`** | MaoKen TangYuan beta0.12（猫啃糖圆体，OFL 1.1） | `MimiRoundedSubset` | **74,020 B（约 72 KiB）** | **280/280（输出无缺字）** | **当前游戏字体**：微信、浏览器预览与二十关页动态文字使用 normal 字重；庭院图集烘焙文字使用 700 合成加粗。280 = 原 274 字符 + 烘焙图集新增的 `乱`/`锤`/`消`/`列`/`胜`/`利` 6 字。源字体缺 `·`(U+00B7)、`½`(U+00BD)、`−`(U+2212)，由 LXGW 子集的同码位字形合并补齐 |
-| `mimi-kai-medium-subset.ttf` | LXGW WenKai Medium v1.530（霞鹜文楷，OFL 1.1） | `MimiKaiSubset` | 133,112 B（约 130 KiB） | 274/274 | 备选/回退；同时是上表 3 个补字的字形来源，保持原样 |
-| `mimi-playful-subset.ttf` | 旧工程 ZCOOL KuaiLe（站酷快乐体，OFL 1.1） | `MimiPlayfulSubset` | 39,292 B（约 38 KiB） | 273/274，只缺 `½`(U+00BD) | 活泼风格备选，当前未启用 |
+| **`mimi-rounded-subset.ttf`** | MaoKen TangYuan beta0.12（猫啃糖圆体，OFL 1.1） | `MimiRoundedSubset` | **111,840 B（约 109 KiB）** | **404/404（输出无缺字）** | **当前游戏字体**：微信、浏览器预览与二十关页动态文字使用 normal 字重；庭院图集烘焙文字使用 700 合成加粗。2026-12-15 追加小院首页、胜利结算与 20 关主线/关卡选择/进度文案后为 404 字（含烘焙图集的 `乱`/`锤`/`消`/`列`/`胜`/`利`，以及 ASCII/常用标点）。源字体缺 `·`(U+00B7)、`½`(U+00BD)、`−`(U+2212)，由 LXGW 子集的同码位字形合并补齐 |
+| `mimi-kai-medium-subset.ttf` | LXGW WenKai Medium v1.530（霞鹜文楷，OFL 1.1） | `MimiKaiSubset` | 133,112 B（约 130 KiB） | 274/274（旧字符集） | 备选/回退；同时是主字体 3 个补字的字形来源。未含 2026-12-15 新增的 49 字，需要时用全量命令重建 |
+| `mimi-playful-subset.ttf` | 旧工程 ZCOOL KuaiLe（站酷快乐体，OFL 1.1） | `MimiPlayfulSubset` | 39,292 B（约 38 KiB） | 273/274（旧字符集，只缺 `½`） | 活泼风格备选，当前未启用；同样未含后续新增字 |
 
-> 三套字体都做了 name table 改名（不冒用 OFL 保留字体名），并保留版权/OFL 记录；当前主字体另外在 Unicode name 记录中追加合并字形来源 LXGW 的版权声明。文件名、SHA-256、源字体版本、`merged_glyphs` 与缺字统计见 `subset-report.json`。字体子集**只是把现有 232 个游戏/图集字符 + ASCII + 常用标点裁进来**，不等于完整字库；新增文案后要重跑（见“维护”）。
+> 三套字体都做了 name table 改名（不冒用 OFL 保留字体名），并保留版权/OFL 记录；当前主字体另外在 Unicode name 记录中追加合并字形来源 LXGW 的版权声明。文件名、SHA-256、源字体版本、`merged_glyphs` 与缺字统计见 `subset-report.json`。字体子集**只是把当前必需字符 + ASCII + 常用标点裁进来**，不等于完整字库；新增文案后要重跑（见“维护”）。
 
 字形样张（Chrome 渲染，历史 226 字符扫描基线）：[font-specimen.png](../../docs/wechat/evidence/font-specimen.png)。当前样张第一行为 TangYuan 主字体（normal），其后为 LXGW normal/bold、ZCOOL 与系统回退。
 
@@ -34,22 +34,22 @@
 **字重与回退**
 
 - TangYuan 源字重为 400；微信与浏览器动态文字使用 `normal`，标题仍用现有 `strokeText` 描边；只有庭院图集烘焙文字用 700 合成加粗。`bold` 在浏览器会合成、在微信是否合成取决于实现，改动态文字字重需在模拟器/真机复查。
-- 字体栈始终保留 `KaiTi, STKaiti, "Microsoft YaHei", sans-serif` 作为加载失败时的回退；当前输出 280/280 覆盖，正常不会触发缺字回退。2026-12-15 曾因烘焙图集的 6 个字未进子集而回退到系统字体，造成图集标签混排；现在 `tools/font-coverage.cjs` 会从 `docs/ui/concepts/garden.html` 与 `garden-meters.js` 提取烘焙文字并纳入子集。
+- 字体栈始终保留 `KaiTi, STKaiti, "Microsoft YaHei", sans-serif` 作为加载失败时的回退；当前输出 404/404 覆盖，正常不会触发缺字回退。2026-12-15 曾因烘焙图集的 6 个字未进子集而回退到系统字体，造成图集标签混排；现在 `tools/font-coverage.cjs` 会从 `docs/ui/concepts/garden.html` 与 `garden-meters.js` 提取烘焙文字并纳入子集。
 - 官方 `wx.loadFont` 会同步返回加载成功的 family，失败返回 `null`；路径 `fonts/mimi.ttf` 相对代码包根目录。更换字体/基础库后应在模拟器或真机确认 `mimi.diag.font` 与字形截图。
 
 **验收**
 
 - 模拟器 + 真机各截一张含全部 20 招式名、4 猫名、5 档位、`·`、`−`、`½`、`–`、`…`、`，`、伤害数字、暂停/按钮的图。
 - 故意删掉字体文件/传错路径：回退系统字体、无异常、无方块。
-- 记录字体加载耗时与包体增量（当前主字体 74,020 B，主包仍远低于 4 MiB）。
+- 记录字体加载耗时与包体增量（当前主字体 111,840 B，主包仍远低于 4 MiB）。
 
 ## 字符集（2026-12-15 更新）
 
-- 来源：`assets/scripts/*.ts` 全部源码（含注释）扫描得 226 个游戏字符；另由 `tools/font-coverage.cjs` 从 `docs/ui/concepts/garden.html` 的工具名和 `garden-meters.js` 的「胜利」「下一波」提取 6 个烘焙图集字符（`乱`、`锤`、`消`、`列`、`胜`、`利`），共 **232** 个必需字符；见 `assets-wechat/fonts/mimi-characters.json`（含 `bakedArtTexts`）与历史基线 `docs/wechat/evidence/mimi-characters.json`。
-- 子集额外加入：完整可打印 ASCII（`0x20–0x7E`）+ 常用中文标点 `，。、；：？！“”‘’（）《》【】—…·￥`；共 **280** 字符（`charset.txt`）。
+- 来源：`assets/scripts/*.ts` 的可见字符串（含 `Victory.ts` 结算、`Home.ts` 首页文案，排除平台系统弹窗）与烘焙图集共 **281** 个必需字符；另由 `tools/font-coverage.cjs` 从 `docs/ui/concepts/garden.html` 的工具名和 `garden-meters.js` 的「胜利」「下一波」提取 6 个烘焙图集字符（`乱`、`锤`、`消`、`列`、`胜`、`利`）；见 `assets-wechat/fonts/mimi-characters.json`（含 `bakedArtTexts`）与历史基线 `docs/wechat/evidence/mimi-characters.json`。
+- 子集额外加入：完整可打印 ASCII（`0x20–0x7E`）+ 常用中文标点 `，。、；：？！“”‘’（）《》【】—…·￥`；共 **404** 字符（`charset.txt`）。
 - 这些必需字符已经包含 `·`(U+00B7)、`½`(U+00BD)、`−`(U+2212)、`–`(U+2013)、`…`(U+2026)、`，`(U+FF0C) 等全部当前文案符号；**不要**只按 ASCII 或旧工程 `keep_ranges` 裁。
 - 若后续改文案/加提示/分享文案：重新扫描源码 → 检查新字符是否在字体 cmap 中（脚本会报 `missing_from_source`）→ 重跑子集 → 真机复查。若自由输入/多语言/远程文案，需重新设计字符范围，不能只靠当前扫描。
-- 当前源码中这些字符的来源：`½` 只在 `Game.ts:956`（调试慢放标题），`·` 在 `Game.ts:950`（“下一击 · 猫名”），`−` 在 `Game.ts:892`、`987`（伤害数字），`–` 在 `Catalog.ts:8`（档位 2–3 等），`…` 在 `FourPaws.ts:95`（加载提示）；`乱`/`锤`/`消`/`列`/`胜`/`利` 只出现在烘焙图集的工具名和「胜利」「下一波」文案。TangYuan 源字体缺的 `·`/`½`/`−` 现已由 LXGW 子集合并补齐；ZCOOL 只缺调试用的 `½`。
+- 当前源码中这些字符的来源：`½` 用于 `Game.ts` 的调试慢放标题，`·` 用于“下一击 · 猫名”等提示，`−` 用于伤害数字，`–` 用于档位 2–3 等，`…` 用于加载/首页提示；`乱`/`锤`/`消`/`列`/`胜`/`利` 来自烘焙图集的工具名和「胜利」「下一波」文案；小院首页、胜利结算与 20 关主线/关卡选择/进度的新字由 `Home.ts`、`App.ts`、`Victory.ts`、`LevelView.ts`、`LevelProgress.ts` 等字符串字面量自动扫描。TangYuan 源字体缺的 `·`/`½`/`−` 现已由 LXGW 子集合并补齐；ZCOOL 只缺调试用的 `½`。
 
 ## 许可与来源（必须随包/随仓库保留）
 
@@ -82,7 +82,7 @@ $env:PYTHONPATH='<含 fontTools==4.67.0 的目录>'
 
 - TangYuan 源字体缺 `·`/`½`/`−` 时，脚本把 LXGW 子集裁成这 3 个字形、缩放到 TangYuan 的 1024 UPM，再用 `fontTools.merge` 合并；报告写入 `missing_from_source`（3）、`output_uncovered_count`（0）和 `merged_glyphs`（来源文件/哈希/字符）。若 LXGW 子集不存在会报错，先重建或提供已有文件。
 - 脚本输出 `subset-report.json`、`charset.txt`、`mimi-characters.json`；只重建部分字体时会保留报告中其他字体的旧条目，并补上 `output_uncovered_count`。
-- **缺字检查**：主字体要求最终 280 字符全覆盖；ZCOOL 的 `½` 允许源字体缺失；新增文案（包括烘焙到图集的工具名、「胜利」「下一波」）若出现所有字体都没有的字，会体现在报告缺字中，必须换字/换字体/补回退。
+- **缺字检查**：主字体要求最终 404 字符全覆盖；ZCOOL 的 `½` 允许源字体缺失；新增文案（包括烘焙到图集的工具名、「胜利」「下一波」）若出现所有字体都没有的字，会体现在报告缺字中，必须换字/换字体/补回退。
 - 源字体/许可变更：记录新版本、新 SHA-256、保留旧许可；不要覆盖删掉许可文本。
 - 若后续改用“只裁当前用字”的更小策略：先保证所有 UI 文案（含错误/加载/分享及烘焙图集文字）都扫描到，再跑真机缺字截图；不要只依赖本文件里的静态清单。
 
@@ -90,13 +90,13 @@ $env:PYTHONPATH='<含 fontTools==4.67.0 的目录>'
 
 ```text
 assets-wechat/fonts/
-  mimi-rounded-subset.ttf        # 当前主字体，74,020 B，family MimiRoundedSubset（280/280；· ½ − 来自 LXGW）
+  mimi-rounded-subset.ttf        # 当前主字体，111,840 B，family MimiRoundedSubset（404/404；· ½ − 来自 LXGW）
   mimi-kai-medium-subset.ttf     # 备选/补字来源，133,112 B，family MimiKaiSubset
   mimi-playful-subset.ttf        # 备选，39,292 B，family MimiPlayfulSubset（缺 ½）
   OFL-LXGWWenKai.txt
   LICENSE-MaoKenTangYuan.txt
   OFL-ZCOOLKuaiLe.txt
-  charset.txt                    # 280 字符全集（含 6 个烘焙图集用字）
+  charset.txt                    # 404 字符全集（含烘焙图集用字）
   mimi-characters.json           # 扫描结果 + 源码 hash
   subset-report.json             # 生成报告（SHA-256/大小/缺字）
   README.md

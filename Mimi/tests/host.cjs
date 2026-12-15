@@ -23,6 +23,7 @@ class StubNode {
   }
   on() {}
   off() {}
+  emit() {}
   destroy() {}
   setPosition() {}
   setScale() {}
@@ -105,7 +106,8 @@ test('release waits for attacks and foreground, updates only on confirmation', a
   await host.start();
   const g = host.game;
   assert(!g.inspect && !g.debug && !g.key);
-  g.clickAt(36, 421);
+  g.startRun();
+  g.clickAt(315, 568);
   calls.ready();
   assert.equal(calls.prompts.length, 0);
   step(12);
@@ -151,6 +153,7 @@ test('missing and throwing dialogs never infer consent or restart', async () => 
 test('pause uploads once, foreground/resize repaint, idle remains animated', async () => {
   const { host, calls, step } = fixture('release');
   await host.start();
+  host.game.startRun();
   step();
   const reads = calls.reads;
   host.game.clickAt(46, 85);
@@ -195,8 +198,9 @@ test('mute disconnects already scheduled audio and does not replay it', async ()
     },
   });
   await host.start();
+  host.game.startRun();
   host.audio.unlock();
-  host.game.clickAt(36, 421);
+  host.game.clickAt(315, 568);
   assert(nodes.length > 1);
   host.game.clickAt(116, 85);
   assert(nodes.some((n) => n.disconnected));
@@ -208,7 +212,8 @@ test('mute disconnects already scheduled audio and does not replay it', async ()
 test('pause during combat defers the release prompt until the user is back on the board', async () => {
   const { host, calls, step } = fixture('release');
   await host.start();
-  host.game.clickAt(36, 421);
+  host.game.startRun();
+  host.game.clickAt(315, 568);
   calls.ready();
   step(45);
   assert.equal(calls.prompts.length, 0);
@@ -249,73 +254,91 @@ test('an unknown environment fails closed and ignores stale debug commands', asy
   host.onDestroy();
 });
 
-test('Cocos reuses 81 sprites and hides them during attacks, hints, previews and overlays', async () => {
+test('Cocos native board stays hidden while the mainline level board is drawn on canvas', async () => {
   const { host, step } = fixture('develop');
   await host.start();
   const { game, cats } = host;
-  const cells = cats.cells.slice();
-  const check = () => {
-    assert.equal(cats.root.active, true);
-    assert.equal(cells.length, 81);
-    const board = game.inspect().s.b;
-    for (let i = 0; i < 81; i++) {
-      assert.equal(cats.cells[i], cells[i]);
-      assert.equal(cells[i].spriteFrame, cats.frames[board[i]]);
-    }
-  };
-  check();
-  game.clickAt(game.debug.cx(0), game.debug.cy(0));
+  assert.equal(game.inspect().mode, 'home');
+  assert.equal(cats.root.active, false);
+  game.startRun();
   step();
+  assert.equal(game.inspect().mode, 'battle');
+  assert(cats.cells.length === 81, '81 native cells remain allocated');
+  // The continuous level campaign draws its special pieces and readable faces
+  // through LevelView on the composited canvas; native cells stay hidden.
+  assert.equal(cats.root.active, false);
+  game.clickAt(game.debug.cx(32), game.debug.cy(32));
+  step();
+  assert(game.inspect().attack, 'touch starts a level attack');
   assert.equal(cats.root.active, false);
   step(165);
-  check();
-  step(220);
   assert.equal(cats.root.active, false);
-  game.init();
-  step();
-  check();
-  game.clickAt(46, 85);
-  step();
-  assert.equal(cats.root.active, false);
-  game.clickAt(260, 500);
-  step();
-  check();
   game.key('p');
   step(200);
   assert.equal(cats.root.active, false);
   host.onDestroy();
 });
 
-test('Cocos physical touch coordinates hit the garden controls, including a cancelled slide', async () => {
+test('Cocos physical touch coordinates hit the level tools and board, including a cancelled slide', async () => {
   const { host, step } = fixture('develop');
   await host.start();
-  const { game, panels } = host;
+  const { game } = host;
+  game.startRun();
+  step();
+  const g = game.inspect().layout;
   const send = (type, x, y) => host.onTouch({ type, getLocation: () => ({ x: x * 3, y: (844 - y) * 3 }) });
+  const cellCss = (i) => {
+    const rawX = game.debug.cx(i),
+      rawY = game.debug.cy(i);
+    return [(rawX * 390) / 520, (rawY * 844) / 1024];
+  };
   const button = (x, y) => {
     send('start', x, y);
     send('end', x, y);
     step();
   };
-  button(148, 760);
+  const board = game.inspect().s.b;
+  const catsHit = board.map((v, i) => (v >= 0 ? i : -1)).filter((i) => i >= 0);
+  button(g.x0 + 148 * g.u, (g.foot - 24) * g.u);
   assert.equal(game.inspect().tool, 1);
-  send('start', 31, 345);
-  assert.equal(game.inspect().target, 0);
-  send('move', 359, 673);
-  assert.equal(game.inspect().target, 80);
-  send('cancel', 359, 673);
+  const first = cellCss(catsHit[0]),
+    second = cellCss(catsHit[catsHit.length - 1]);
+  send('start', ...first);
+  assert.equal(game.inspect().target, catsHit[0]);
+  send('move', ...second);
+  assert.equal(game.inspect().target, catsHit[catsHit.length - 1]);
+  send('cancel', ...second);
   assert.equal(game.inspect().target, -1);
   assert.equal(game.inspect().stock[1], 3);
-  button(359, 673);
-  assert.deepEqual(game.inspect().attack.g, [70, 71, 79, 80]);
-  step(170);
-  assert.equal(game.inspect().s.hp, 56);
-  const rev = panels.revision;
-  step(3);
-  assert.equal(panels.revision, rev);
-  button(35, 70);
+  button(...second);
+  const group = game.inspect().attack.g;
+  assert(group.length >= 1 && group.every((i) => board[i] >= 0), 'hammer clears only ordinary cats');
+  assert.equal(game.inspect().stock[1], 2);
+  step(20);
+  assert.equal(game.inspect().s.moves, 14);
+  button(g.x0 + 35 * g.u, (g.hud + 20) * g.u);
   assert.equal(game.isPaused(), true);
-  assert(panels.nodes.every((n) => !n.active));
-  button(190, 422);
-  assert(panels.nodes.every((n) => n.active));
+  button(g.x0 + 35 * g.u, (g.hud + 20) * g.u);
+  assert.equal(game.isPaused(), false);
+  host.onDestroy();
+});
+
+test('courtyard home opens first and pause makes a small return trip', async () => {
+  const { host, step } = fixture('develop');
+  await host.start();
+  const { game, cats } = host;
+  assert.equal(game.inspect().mode, 'home');
+  assert.equal(cats.root.active, false);
+  game.startRun();
+  step();
+  assert.equal(game.inspect().mode, 'battle');
+  assert.equal(cats.root.active, false);
+  game.key(' ');
+  step();
+  assert.equal(game.isPaused(), true);
+  game.press(260, 567);
+  assert.equal(game.inspect().mode, 'home');
+  assert.equal(game.isPaused(), false);
+  assert.equal(cats.root.active, false);
   host.onDestroy();
 });

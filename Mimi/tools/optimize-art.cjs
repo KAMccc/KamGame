@@ -12,7 +12,7 @@
  *     from assets-wechat/art/. `pic` is kept as the original PNG by default; pass --with-pic-jpg
  *     to install the JPEG q95 4:4:4 version (renames <uuid>.png -> <uuid>.jpg and patches the
  *     import json fmt "0" -> "1").
- *   - Idempotent (skips files whose sha256 already matches), verifies 22/22 keys, PNG dimensions,
+ *   - Idempotent (skips files whose sha256 already matches), verifies 27/27 keys, PNG dimensions,
  *     and prints before/after bytes and hashes; a report is written outside the build tree.
  *   - Never modifies the source art in assets/art.
  *
@@ -84,7 +84,7 @@ function findPython() {
 }
 function artKeys(srcDir) {
   const artTs = fs.readFileSync(path.join(PROJECT, 'assets', 'scripts', 'Art.ts'), 'utf8');
-  return [...artTs.matchAll(/'([a-z0-9]+)'/g)].map((m) => m[1]);
+  return [...artTs.matchAll(/'([A-Za-z0-9]+)'/g)].map((m) => m[1]);
 }
 
 const outRoot = path.resolve(args.out || path.join(PROJECT, 'assets-wechat'));
@@ -373,12 +373,12 @@ for (const key of keys) {
   report.files.push(entry);
 }
 
-// --- sanity: 22 keys, native count, sizes, budget ---
-if (keys.length !== 22) errors.push('source art has ' + keys.length + ' keys, expected 22');
+// --- sanity: 27 keys, native count, sizes, budget ---
+if (keys.length !== 27) errors.push('source art has ' + keys.length + ' keys, expected 27');
 const nativeFiles = fs.existsSync(nativeDir)
   ? fs.readdirSync(nativeDir, { recursive: true }).filter((f) => /\.(png|jpe?g)$/i.test(f) && fs.statSync(path.join(nativeDir, f)).isFile())
   : [];
-if (nativeFiles.length !== 22) errors.push(`native image count is ${nativeFiles.length}, expected 22`);
+if (nativeFiles.length !== 27) errors.push(`native image count is ${nativeFiles.length}, expected 27`);
 const subSize = fs.readdirSync(bundleDir, { recursive: true }).reduce((s, f) => {
   const p = path.join(bundleDir, f);
   return s + (fs.statSync(p).isFile() ? fs.statSync(p).size : 0);

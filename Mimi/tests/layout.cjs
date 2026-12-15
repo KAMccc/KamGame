@@ -7,7 +7,8 @@ const { buildSync } = require('esbuild');
 
 const code = buildSync({
   stdin: {
-    contents: 'export * from "./assets/scripts/Layout";export * from "./assets/scripts/GardenLayout";',
+    contents:
+      'export * from "./assets/scripts/Layout";export * from "./assets/scripts/GardenLayout";export * from "./assets/scripts/HomeLayout";',
     resolveDir: process.cwd(),
   },
   bundle: true,
@@ -92,8 +93,9 @@ const devices = [
 ];
 
 for (const { name, metrics } of devices) {
-  const { gardenLayout, gardenCell, toolAt } = mod.exports;
+  const { gardenLayout, gardenCell, toolAt, homeLayout, homePagePoint } = mod.exports;
   const g = gardenLayout(metrics);
+  const h = homeLayout(metrics);
   const before = metrics.safeArea?.top || 0;
   assert(g.hud * g.u >= Math.max(before, metrics.capsule?.bottom || 0), name + ' garden HUD');
   assert(g.foot * g.u <= (metrics.safeArea?.bottom || metrics.height) + 0.01, name + ' home indicator');
@@ -106,6 +108,20 @@ for (const { name, metrics } of devices) {
     assert.equal(gardenCell(g, x, y), i, name + ' touch ' + i);
   }
   for (let i = 0; i < 4; i++) assert.equal(toolAt(g, 54 + 94 * i, g.tools + 30), i);
+  // The home page uses the same safe column/capsule rules as the battle HUD.
+  assert(h.y0 >= h.top - 1e-6, name + ' home top');
+  assert(h.y0 + 769 * h.u <= h.bottom + 0.01, name + ' home fits safe height');
+  assert(h.x0 >= (metrics.safeArea?.left || 0) - 1e-6, name + ' home left');
+  assert(h.x0 + 390 * h.u <= (metrics.safeArea?.right || metrics.width) + 1e-6, name + ' home right');
+  if (metrics.capsule) assert(h.y0 >= metrics.capsule.bottom + 4 - 1e-6, name + ' home below capsule');
+  // Home input round-trips through the same page transform used for drawing.
+  const rawHomeX = h.x + (h.margin + 195) * h.sx;
+  const rawHomeY = (h.contentY + 625) * h.sy;
+  const backHome = homePagePoint(h, rawHomeX, rawHomeY);
+  assert(
+    Math.abs(backHome.x - 195) < 1e-6 && Math.abs(backHome.y - 625) < 1e-6,
+    name + ' home input round trip'
+  );
   const layout = computeLayout(metrics);
   const { content, safe, viewScale, boardX, boardY, boardScale } = layout;
   // Content stays inside the safe area, with the capsule bottom cleared by 4px.
@@ -143,7 +159,8 @@ for (const { name, metrics } of devices) {
   assert.equal(screenToGame(content.left, content.top - 1, layout), null, name + ' outside top');
   console.log(
     `${name}: content ${content.width.toFixed(1)}x${content.height.toFixed(1)} @ (${content.left.toFixed(1)},${content.top.toFixed(1)}), ` +
-      `scale ${content.scale.toFixed(3)}, board (${boardX.toFixed(1)},${boardY.toFixed(1)}) x${boardScale.toFixed(3)}`
+      `scale ${content.scale.toFixed(3)}, board (${boardX.toFixed(1)},${boardY.toFixed(1)}) x${boardScale.toFixed(3)}, ` +
+      `home ${(390 * h.u).toFixed(1)}x${(769 * h.u).toFixed(1)} @ (${h.x0.toFixed(1)},${h.y0.toFixed(1)})`
   );
 }
 

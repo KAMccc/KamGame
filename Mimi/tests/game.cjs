@@ -8,6 +8,14 @@ require('./run.cjs')(async (p, url) => {
   const step = (ms) => evaluate('tick(' + ms + ');render()');
   const g = await evaluate('mimi.inspect().layout');
   const hud = (x, y) => tap(g.x + x * g.sx, y * g.sy);
+  const victoryClick = async (which) => {
+    const b = await p.evaluate((which) => {
+      const v = mimi.inspect().victory;
+      if (!v) throw Error('victory dialog is hidden');
+      return v.buttons[which];
+    }, which);
+    await hud(b.x + b.w / 2, b.y + b.h / 2);
+  };
   const legacy = (x, y) => tap(g.preview.x + x * g.preview.sx, g.preview.y + y * g.preview.sy);
   const input = async (i) => {
     const [x, y, live] = await p.evaluate((i) => [cx(i), cy(i), free], i);
@@ -114,7 +122,8 @@ require('./run.cjs')(async (p, url) => {
   await input(40);
   await use(1);
   assert(await evaluate('mimi.inspect().won&&!attack&&mimi.inspect().tool===-1'));
-  await hud(284, g.ground - (30 * g.battleScale) / 0.82);
+  await step(1000);
+  await victoryClick('next');
   assert.deepEqual(await evaluate('[s.round,s.hp,mimi.inspect().stock,mimi.inspect().won]'), [
     2,
     60,
@@ -165,8 +174,10 @@ require('./run.cjs')(async (p, url) => {
       init(true);
       for (let i = 0; i < 500; i++) {
         if (mimi.inspect().won) {
-          const g = mimi.inspect().layout;
-          clickAt(g.x + 284 * g.sx, (g.ground - (30 * g.battleScale) / 0.82) * g.sy);
+          tick(900);
+          const g = mimi.inspect().layout,
+            b = mimi.inspect().victory.buttons.next;
+          clickAt(g.x + (b.x + b.w / 2) * g.sx, (b.y + b.h / 2) * g.sy);
           if (mimi.inspect().won) throw Error('next wave');
         }
         let choice = options(s)[0];
@@ -180,11 +191,12 @@ require('./run.cjs')(async (p, url) => {
   );
   await p.goto('about:blank');
   await p.setViewportSize({ width: 360, height: 640 });
-  await p.goto(url);
+  await p.goto(url.replace('#wave-studio', '#wave'));
   await p.waitForFunction(() => window.loaded);
+  await p.evaluate(() => window.mimi.startRun?.());
   await input(0);
   await p.waitForFunction(() => !attack && s.hp === 40);
   await input(2);
   await p.waitForFunction(() => !attack && s.hp === 20);
   console.log('real-time touch opener at 360x640 OK');
-});
+}, 'FourPaws.html', 'wave-studio');

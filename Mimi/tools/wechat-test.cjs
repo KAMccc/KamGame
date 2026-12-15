@@ -15,6 +15,7 @@
 const fs = require('node:fs');
 const path = require('node:path');
 const { spawnSync } = require('node:child_process');
+const routes = require('../tests/level-routes.cjs');
 
 const root = path.resolve(__dirname, '..');
 const project = path.join(root, 'build', 'wechatgame');
@@ -25,6 +26,66 @@ const screens = path.join(outputs, 'screens-' + stamp);
 fs.mkdirSync(screens, { recursive: true });
 const reportFile = path.join(outputs, 'report-' + stamp + '.json');
 const sleep = (ms) => new Promise((resolve) => setTimeout(resolve, ms));
+const lockFile = path.join(outputs, '.wechat-test.lock');
+
+// Only one DevTools project window can be driven at a time. Two sessions
+// launching this script together used to open the same project concurrently and
+// corrupt each other's taps and reports; take an exclusive lock before any
+// automation call and release it on every exit path.
+async function acquireTestLock(timeout = 15 * 60 * 1000) {
+  const started = Date.now();
+  for (;;) {
+    try {
+      const fd = fs.openSync(lockFile, 'wx');
+      fs.writeSync(fd, JSON.stringify({ pid: process.pid, at: Date.now() }));
+      fs.closeSync(fd);
+      const release = () => {
+        try {
+          const owner = JSON.parse(fs.readFileSync(lockFile, 'utf8'));
+          if (owner.pid === process.pid) fs.unlinkSync(lockFile);
+        } catch {
+          /* lock already gone */
+        }
+      };
+      process.once('exit', release);
+      for (const signal of ['SIGINT', 'SIGTERM', 'SIGHUP'])
+        process.once(signal, () => {
+          release();
+          process.exit(1);
+        });
+      return;
+    } catch (error) {
+      if (error.code !== 'EEXIST') throw error;
+      let owner = null;
+      try {
+        owner = JSON.parse(fs.readFileSync(lockFile, 'utf8'));
+      } catch {
+        owner = null;
+      }
+      let alive = false;
+      if (owner && owner.pid) {
+        try {
+          process.kill(owner.pid, 0);
+          alive = true;
+        } catch {
+          alive = false;
+        }
+      }
+      if (!alive) {
+        try {
+          fs.unlinkSync(lockFile);
+        } catch {
+          /* another waiter cleaned it */
+        }
+        continue;
+      }
+      if (Date.now() - started > timeout)
+        throw new Error('another WeChat simulator test is still running (pid ' + owner.pid + ')');
+      console.log('waiting for running WeChat simulator test (pid ' + owner.pid + ') ...');
+      await sleep(2000);
+    }
+  }
+}
 
 const TIER_SIZES = [3, 5, 7, 9, 12];
 const HITS = [
@@ -180,14 +241,28 @@ const imageHashes = new Map();
 const capturesOnly = process.argv.includes('--screens-only');
 async function shot(name) {
   const file = path.join(screens, String(++shotSeq).padStart(2, '0') + '-' + name + '.jpg');
-  const res = wechatTool('simulator_screenshot', ['--project', project, '--path', file]);
-  const hash = require('node:crypto').createHash('sha256').update(fs.readFileSync(file)).digest('hex');
-  const duplicate = imageHashes.get(hash);
-  if (duplicate) {
-    check('fresh screenshot ' + name, false, {duplicate, file, reason: 'DevTools returned a cached frame; foreground simulator and rerun --screens-only'});
+  let last;
+  for (let attempt = 0; attempt < 3; attempt++) {
+    // DevTools can hand back the previous frame just after a scene/mode
+    // change. Give the simulator a moment, and retry a stale capture.
+    await sleep(attempt ? 800 : 350);
+    const res = wechatTool('simulator_screenshot', ['--project', project, '--path', file]);
+    const hash = require('node:crypto').createHash('sha256').update(fs.readFileSync(file)).digest('hex');
+    const duplicate = imageHashes.get(hash);
+    last = { file, width: res.result.imageWidth, height: res.result.imageHeight, sha256: hash };
+    if (!duplicate) {
+      imageHashes.set(hash, name);
+      return last;
+    }
+    last.duplicate = duplicate;
   }
-  imageHashes.set(hash,name);
-  return { file, width: res.result.imageWidth, height: res.result.imageHeight, sha256:hash };
+  check('fresh screenshot ' + name, false, {
+    duplicate: last.duplicate,
+    file,
+    reason: 'DevTools returned a cached frame after three attempts',
+  });
+  imageHashes.set(last.sha256, name);
+  return last;
 }
 
 const results = { startedAt: new Date().toISOString(), project, checks: [], shots: [], perf: [], attacks: [] };
@@ -199,6 +274,7 @@ function check(name, ok, detail) {
 
 (async () => {
   console.log('=== Mimi WeChat simulator test ===');
+  await acquireTestLock();
   if (!fs.existsSync(path.join(project, 'game.js'))) throw new Error('build/wechatgame missing; run npm run build:wechat');
   const status = wechatTool('check_wechatide_status', ['--skill-version', '0.3.9']);
   if (status.result.loginExpired) throw new Error('WeChat DevTools login expired; run wechatide login first');
@@ -221,12 +297,22 @@ function check(name, ok, detail) {
   }
   const first = await waitDiag(
     'game loaded',
-    (d) => d.state && d.layout && d.state.now > 1500 && typeof d.font === 'string' && d.time > (capturesOnly ? Date.now() - 6000 : openedAt - 500),
+    (d) => d.state && d.layout && typeof d.font === 'string' &&
+      ((d.state.mode === 'home' && d.homeLayout) || d.state.now > 1500) &&
+      d.time > (capturesOnly ? Date.now() - 6000 : openedAt - 500),
     90000
   );
   await storageRemove(['mimi.cmd', 'mimi.cmdResult', 'mimi.trace', 'mimi.errors']);
+  await command('resetProgress');
+  const reset = await waitDiag(
+    'campaign reset',
+    (d) => d.state.mode === 'home' && d.state.levelProgress && d.state.levelProgress.current === 1,
+    6000
+  );
+  check('campaign resets to level 1', reset.state.levelProgress.current === 1 && reset.state.levelProgress.unlocked === 1, reset.state.levelProgress);
   const layout = first.layout;
   const g=first.garden;
+  const home=first.homeLayout;
   const toLegacy=(x,y)=>[(x-layout.content.left)/layout.content.scale,(y-layout.content.top)/layout.content.scale];
   const hudPoint=(x,y)=>toLegacy(g.x0+x*g.u,y*g.u);
   const gridPoint=i=>toLegacy((g.board.x+(36+i%9*56)*g.board.sx)*g.w/520,(g.board.y+(442+Math.floor(i/9)*56)*g.board.sy)*g.h/1024);
@@ -244,6 +330,9 @@ function check(name, ok, detail) {
     w: layout.screenWidth,
     h: layout.screenHeight,
   });
+  check('home layout clears capsule and fits safe area',
+    !!home && (!home.capsule || home.y0 >= home.capsule.bottom + 3.9) && home.y0 + 769 * home.u <= home.bottom + 0.5,
+    home && { y0: home.y0, bottom: home.bottom, u: home.u });
 
   const toCanvas = (dx, dy) => [layout.content.left + dx * layout.content.scale, layout.content.top + dy * layout.content.scale];
   const tapDesign = (dx, dy) => {
@@ -261,6 +350,47 @@ function check(name, ok, detail) {
     }
     throw new Error('touch did not take effect: ' + label);
   };
+  const homePoint = (x, y) => toLegacy(home.x0 + x * home.u, home.y0 + y * home.u);
+
+  // The home screen is the mainline entry. Verify real touches on its placeholder
+  // entries, the level map, one cat reaction, then Play entering level 1.
+  if (reset.state.mode === 'home') {
+    results.shots.push(await shot('home'));
+    if (!home) throw new Error('home layout missing from diagnostics');
+    // The first touch after a cold DevTools window can be swallowed while the
+    // simulator pane takes focus. Spend it on empty sky, not on a real button.
+    tapDesign(...homePoint(200, 190));
+    await sleep(1200);
+    const navHint = await tapRetry(...homePoint(150.5, 728), 'home nav hint', (d) => d.state.home?.toast === '猫咪养成暂未开放', 5000);
+    check('home entries show lightweight hints', navHint.state.home?.toast === '猫咪养成暂未开放', navHint.state.home?.toast);
+    const catTap = await tapRetry(...homePoint(106, 400), 'home cat reaction', (d) => d.state.home?.cats?.[0]?.active === true, 5000);
+    check('home cats react to touch', catTap.state.home?.cats?.[0]?.active === true, catTap.state.home?.cats);
+    const map = await tapRetry(...homePoint(61.5, 728), 'home level map', (d) => d.state.home?.selector === true, 5000);
+    check('home level nav opens level map', map.state.home?.selector === true, { selector: map.state.home?.selector });
+    await tapDesign(...homePoint(133, 194)); // level 2 is locked
+    await sleep(500);
+    const locked = await diag();
+    check('locked level cannot start', locked.state.mode === 'home' && locked.state.home?.selector === true, { mode: locked.state.mode, selector: locked.state.home?.selector });
+    await tapRetry(...homePoint(195, 580), 'close level map', (d) => d.state.home?.selector === false, 4000);
+    const entered = await tapRetry(
+      ...homePoint(195, 625),
+      'home start',
+      (d) => d.state.mode === 'battle' && d.state.levelIndex === 0,
+      6000
+    );
+    check('home main button enters level 1', entered.state.mode === 'battle' && entered.state.levelIndex === 0 && entered.state.levelGoal === 'boxes', {
+      mode: entered.state.mode,
+      level: entered.state.levelIndex,
+      goal: entered.state.levelGoal,
+      moves: entered.state.moves,
+      stock: entered.state.stock,
+    });
+    check('level 1 starts with tools and 15 moves', entered.state.moves === 15 && entered.state.stock?.join() === '3,3,2,2', { moves: entered.state.moves, stock: entered.state.stock });
+    check('courtyard home is first screen', true, {});
+  } else {
+    if (!capturesOnly) check('courtyard home is first screen', false, { mode: reset.state.mode });
+    results.shots.push(await shot('home'));
+  }
 
   async function captureUltimates() {
     // ---- Dedicated mid-attack captures for the four full-screen ultimates ----
@@ -290,36 +420,102 @@ function check(name, ok, detail) {
     const resumed = await tapRetry(260, 500, 'resume', (d) => d.state.paused === false, 4000);
     check('tap resumes from pause', resumed.state.paused === false, {});
   }
+  async function checkPauseHome() {
+    // Pause keeps the original card; the small extra exit lives inside it at
+    // raw 520x1024 (260,567). Convert to screen logical coordinates, then to
+    // the content-fit coordinates tapRetry expects.
+    await command('init', { free: true });
+    const before = await waitDiag('before pause home', (d) => d.state.mode === 'battle' && d.state.attack === null, 5000);
+    await tapRetry(...hudPoint(34, g.hud + 20), 'pause for home', (d) => d.state.paused === true, 4000);
+    const exit = toLegacy((260 / 520) * layout.screenWidth, (567 / 1024) * layout.screenHeight);
+    const left = await tapRetry(...exit, 'pause exit to home', (d) => d.state.mode === 'home', 5000);
+    check('pause card has a small home exit', left.state.mode === 'home', { mode: left.state.mode });
+    const back = await tapRetry(...homePoint(195, 625), 'home re-entry', (d) => d.state.mode === 'battle' && d.state.paused === false, 6000);
+    check(
+      'home restarts the saved level after pause exit',
+      back.state.mode === 'battle' &&
+        back.state.paused === false &&
+        back.state.levelIndex === before.state.levelIndex &&
+        back.state.moves === before.state.moves &&
+        back.state.stock.join() === '3,3,2,2',
+      { mode: back.state.mode, level: back.state.levelIndex, moves: back.state.moves, paused: back.state.paused, stock: back.state.stock }
+    );
+  }
   async function checkGarden(){
-    // Real board controls. Wait for the stock change even if a short attack
-    // has already ended by the time the DevTools bridge reports the tap.
-    await command('init',{free:true});
-    const initial=await diag();
-    const before=initial.state.board.slice().sort().join();
-    const useTool=(i,predicate)=>tapRetry(...hudPoint(54+94*i,g.tools+30),'tool '+i,predicate);
-    const shuffled=await useTool(0,d=>d.state.stock[0]===2);
-    check('shuffle keeps cat counts',shuffled.state.board.slice().sort().join()===before,shuffled.state.stock);
-    let remaining=60;
-    for(const [tool,cell] of [[1,80],[2,40],[3,0],[2,8],[3,72]]){
-      const selected=await useTool(tool,d=>d.state.tool===tool);
-      const count=selected.state.stock[tool];
-      await tapRetry(...gridPoint(cell),'use booster '+tool,d=>d.state.stock[tool]===count-1);
-      const result=await waitDiag('resolve booster',d=>!d.state.attack);
-      remaining=Math.max(0,remaining-(tool===1?4:18));
-      check('booster '+tool+' on cell '+cell,result.state.hp===remaining&&result.state.tool===-1,result.state.hp);
-      if(remaining===20)results.shots.push(await shot('garden-mid'));
+    // Mainline campaign: fixed level board, four tools (one step each), the
+    // level-1 route, the shared victory dialog and the saved progress.
+    await command('resetProgress');
+    await command('init', { free: true });
+    const initial = await waitDiag(
+      'campaign level ready',
+      (d) => d.state.mode === 'battle' && d.state.attack === null && d.state.levelIndex === 0 && d.state.moves === 15,
+      8000
+    );
+    check('campaign level starts with 15 moves and four tools',
+      initial.state.levelIndex === 0 && initial.state.moves === 15 && initial.state.stock.join() === '3,3,2,2',
+      { level: initial.state.levelIndex, moves: initial.state.moves, stock: initial.state.stock });
+    const useTool = (i, predicate) => tapRetry(...hudPoint(54 + 94 * i, g.foot - 24), 'tool ' + i, predicate);
+
+    // Hammer: only cats in the 3x3 are cleared, the adjacent box opens and one step is spent.
+    await useTool(1, (d) => d.state.tool === 1);
+    await tapRetry(...gridPoint(11), 'hammer target', (d) => d.state.stock[1] === 2, 5000);
+    const hammered = await waitDiag('hammer settles', (d) => d.state.attack === null && d.state.stock[1] === 2, 7000);
+    check('hammer opens a box and costs one move',
+      hammered.state.moves === 14 && hammered.state.hp === 6 && hammered.state.stock[1] === 2,
+      { moves: hammered.state.moves, hp: hammered.state.hp, stock: hammered.state.stock });
+
+    // Fresh board for shuffle + row tool.
+    await command('init', { free: true });
+    const fresh = await waitDiag('fresh campaign board', (d) => d.state.moves === 15 && d.state.stock.join() === '3,3,2,2', 6000);
+    const shuffled = await useTool(0, (d) => d.state.stock[0] === 2);
+    check('shuffle keeps the piece multiset and costs one move',
+      shuffled.state.board.slice().sort().join() === fresh.state.board.slice().sort().join() &&
+        shuffled.state.moves === 14 &&
+        shuffled.state.stock[0] === 2,
+      { moves: shuffled.state.moves, stock: shuffled.state.stock });
+    const rowTarget = shuffled.state.board.findIndex((v) => v >= 0);
+    await useTool(2, (d) => d.state.tool === 2);
+    await tapRetry(...gridPoint(rowTarget), 'row target', (d) => d.state.stock[2] === 1, 5000);
+    const rowed = await waitDiag('row settles', (d) => d.state.attack === null && d.state.stock[2] === 1, 7000);
+    check('row tool costs one move', rowed.state.moves === 13 && rowed.state.stock[2] === 1, {
+      moves: rowed.state.moves,
+      stock: rowed.state.stock,
+    });
+
+    // Win level 1 through the documented route, then let the 4s auto-next take.
+    await command('init', { free: true });
+    await waitDiag('level before route', (d) => d.state.levelIndex === 0 && d.state.moves === 15 && d.state.stock.join() === '3,3,2,2', 6000);
+    for (const cell of routes[0]) {
+      await tapRetry(...gridPoint(cell), 'level 1 route ' + cell, (d) => !!d.state.attack, 5000);
+      await waitDiag('level 1 route attack ends', (d) => d.state.attack === null, 7000);
     }
-    const win=await waitDiag('garden win',d=>d.state.won);
-    check('full bloom wins',win.state.hp===0,win.state.stock);
-    results.shots.push(await shot('garden-win'));
-    const next=await tapRetry(...hudPoint(284,g.ground-30*g.battleScale/.82),'next wave',d=>!d.state.won&&d.state.hp===60);
-    check('next wave restocks',next.state.stock.join()==='3,3,2,2',next.state.stock);
+    const won = await waitDiag('level 1 win', (d) => d.state.won === true, 5000);
+    const ready = await waitDiag('level victory ready', (d) => d.state.victory && d.state.victory.ready, 5000);
+    check('level victory content', ready.state.victory.content.title === '关卡胜利' &&
+      ready.state.victory.content.heading === '第 1 关', ready.state.victory.content);
+    check('level win unlocks level 2',
+      ready.state.levelProgress.current === 2 && ready.state.levelProgress.unlocked === 2,
+      ready.state.levelProgress);
+    results.shots.push(await shot('level-victory'));
+    const next = await waitDiag(
+      'auto next level',
+      (d) => d.state.levelIndex === 1 && d.state.won === false && d.state.moves === 15,
+      9000
+    );
+    check('level 2 starts after victory', next.state.levelIndex === 1 && next.state.moves === 15 && next.state.stock.join() === '3,3,2,2', {
+      level: next.state.levelIndex,
+      moves: next.state.moves,
+      stock: next.state.stock,
+      progress: next.state.levelProgress,
+    });
+    check('progress persisted to storage', (await storageGet('mimi.levels'))?.current === 2, await storageGet('mimi.levels'));
   }
   if(process.argv.includes('--garden-only')){
     await command('init',{free:true});
-    results.shots.push(await shot('home'));
+    results.shots.push(await shot('battle-start'));
     await checkGarden();
     await checkPause();
+    await checkPauseHome();
     const latest=await diag();
     check('no captured runtime errors',latest.errors.length===0,latest.errors);
     const consoleRes=tool('get_simulator_console',['--project',project,'--command','grep -in error']);
@@ -332,7 +528,7 @@ function check(name, ok, detail) {
   }
   if (capturesOnly) {
     await command('init',{free:true});
-    results.shots.push(await shot('home'));
+    results.shots.push(await shot('battle-start'));
     await captureUltimates();
     await tapRetry(324,995,'back to board',d=>d.state.showing===false);
     await checkPause();
@@ -342,7 +538,7 @@ function check(name, ok, detail) {
     if (results.failures) process.exitCode = 1;
     return;
   }
-  results.shots.push(await shot('home'));
+  results.shots.push(await shot('battle-start'));
 
   // ---- Preview mode: 4 cats x 5 tiers through real touches ----
   const preview = await openPreview();
@@ -483,6 +679,7 @@ function check(name, ok, detail) {
   }
 
   await checkPause();
+  await checkPauseHome();
 
   // ---- Sound toggle + persistence ----
   await command('snapshot');

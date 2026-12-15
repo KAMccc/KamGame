@@ -28,6 +28,23 @@ require('./run.cjs')(async (p) => {
       },
       [x, section, offset]
     );
+  const victoryClick = async (which) => {
+    const pt = await p.evaluate(
+      (which) => {
+        const v = mimi.inspect().victory,
+          g = mimi.inspect().layout,
+          r = document.querySelector('canvas').getBoundingClientRect();
+        if (!v) throw Error('victory dialog is hidden');
+        const b = v.buttons[which];
+        return [
+          r.left + (g.x0 + (b.x + b.w / 2) * g.u),
+          r.top + (b.y + b.h / 2) * g.u,
+        ];
+      },
+      which
+    );
+    await p.touchscreen.tap(...pt);
+  };
   await capture('start');
   for (const i of [0, 2]) {
     await p.touchscreen.tap(...(await grid(i)));
@@ -48,8 +65,19 @@ require('./run.cjs')(async (p) => {
   await p.touchscreen.tap(...(await grid(8)));
   await advance(3100);
   assert(await p.evaluate(() => mimi.inspect().won));
+  await advance(1000);
   await capture('win');
-  await p.touchscreen.tap(...(await ui(284, 'ground', -30)));
+  const result = await p.evaluate(() => mimi.inspect().victory);
+  assert.equal(result.ready, true);
+  assert.equal(result.content.title, '胜利');
+  assert.equal(result.content.heading, '第 1 波');
+  assert.equal(result.content.rows[0].label, '桃花盛开');
+  assert.equal(result.content.rows[0].value, '10 / 10');
+  assert.equal(result.content.rows[1].label, '累计伤害');
+  assert.equal(result.content.next, '下一波');
+  await p.touchscreen.tap(...(await ui(195, 'hud', 300)));
+  assert(await p.evaluate(() => mimi.inspect().won));
+  await victoryClick('next');
   assert.equal(await p.evaluate(() => s.round), 2);
   for (const [width, height] of [
     [360, 640],
@@ -71,4 +99,4 @@ require('./run.cjs')(async (p) => {
     assert.equal(await p.evaluate(() => s.hp), 56);
   }
   console.log('Garden: pointer drag, next wave and resize with bottom-right hammer OK');
-});
+}, 'FourPaws.html', 'wave-studio');

@@ -140,4 +140,4 @@ require('./run.cjs')(async (p) => {
     assert(await p.evaluate(() => document.documentElement.scrollWidth <= innerWidth), width + ' overflow');
   }
   console.log('Review page: 20 combinations x 6 cues, seek, mute, playback and 8 widths passed');
-});
+}, 'FourPaws.html', 'wave-studio');

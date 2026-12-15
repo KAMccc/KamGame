@@ -1,4 +1,5 @@
 import { gardenLayout, GardenLayout } from './GardenLayout';
+import { homeLayout, HomeLayout } from './HomeLayout';
 import { NativePanels, NativeBoard } from './NativeBoard';
 import {
   _decorator,
@@ -18,7 +19,8 @@ import {
   Color,
 } from 'cc';
 import { artNames, Art, ArtKey } from './Art';
-import { createGame, GameApi } from './Game';
+import { createApp, AppApi } from './App';
+import { createLevelView } from './LevelView';
 import { Sound } from './Sound';
 import { AttackProfiler, PerfMeter, nowMs } from './Perf';
 import { GameLayout } from './Layout';
@@ -46,7 +48,7 @@ function surface(width: number, height: number) {
 
 @ccclass('FourPaws')
 export class FourPaws extends Component {
-  private game?: GameApi;
+  private game?: AppApi;
   private screen?: HTMLCanvasElement;
   private frame?: SpriteFrame;
   private texture?: Texture2D;
@@ -55,6 +57,7 @@ export class FourPaws extends Component {
   private cats?: NativeBoard;
   private panels?: NativePanels;
   private garden?: GardenLayout;
+  private home?: HomeLayout;
   private art: ImageAsset[] = [];
   private audio = new Sound(Platform.createAudioContext);
   private closed = false;
@@ -194,6 +197,7 @@ export class FourPaws extends Component {
     this.layout = Platform.layout();
     const metrics = Platform.getMetrics();
     const g = (this.garden = gardenLayout(metrics));
+    this.home = homeLayout(metrics);
     if (this.layer) {
       // Fit the complete screen, including the space behind the system capsule.
       const ratio = g.h / g.w;
@@ -206,7 +210,7 @@ export class FourPaws extends Component {
       this.layer.setPosition(0, 0, 0);
       this.layer.setScale(g.w / 520 / scale, g.h / 1024 / scale, 1);
       this.cats?.place(g);
-      this.game?.resize?.(g);
+      this.game?.resize?.(g, this.home);
     }
   }
 
@@ -243,6 +247,7 @@ export class FourPaws extends Component {
       key: (code: string) => this.game?.key?.(code),
       tick: (ms: number) => this.game?.tick(ms),
       render: () => this.game?.render(),
+      resetProgress: () => this.game?.resetProgress?.(),
     });
   }
 
@@ -265,6 +270,7 @@ export class FourPaws extends Component {
       bootMs: this.bootMs,
       layout: this.layout,
       garden: this.garden,
+      homeLayout: this.home,
       perf: this.perf.snapshot(),
       audio: this.audio.state(),
       lastMove: this.moves.last,
@@ -289,12 +295,20 @@ export class FourPaws extends Component {
         sound: s.sound,
         free: s.free,
         over: s.over,
+        victory: s.victory,
+        mode: s.mode,
+        home: s.home,
+        levelIndex: s.level ? s.level.index : null,
+        levelGoal: s.level ? s.level.level?.goal : null,
+        levelProgress: s.levelProgress || null,
         now: s.now,
         rest: s.rest,
         stage: s.stage,
         board: s.s?.b?.slice(),
         hp: s.s?.hp,
         max: s.s?.max,
+        moves: s.s?.moves,
+        round: s.s?.round,
       },
       errors: Platform.getLoggedErrors().slice(-3),
       trace: this.traceEvents.slice(-10),
@@ -358,6 +372,9 @@ export class FourPaws extends Component {
             break;
           case 'init':
             this.game.init(cmd.free !== false);
+            break;
+          case 'resetProgress':
+            this.game.resetProgress();
             break;
           case 'snapshot':
             break;
@@ -474,12 +491,26 @@ export class FourPaws extends Component {
       this.cats = new NativeBoard(layer, images, surface);
       this.panels = new NativePanels(layer);
       this.applyLayout();
-      this.game = createGame(cv, images, surface, this.audio.play, {
+      const levelFont = (size: number) =>
+        (this.fontWeight || 'bold') +
+        ' ' +
+        size +
+        'px ' +
+        (this.fontFamily || 'KaiTi,STKaiti,"Microsoft YaHei",sans-serif');
+      const levels = createLevelView(images, images.levelPieces, levelFont, {
+        campaign: true,
+        makeCanvas: surface,
+      });
+      this.game = createApp(cv, images, surface, this.audio.play, {
         boardLayer: this.cats,
         panels: this.panels,
         garden: this.garden,
+        levels,
+        home: true,
+        homeLayout: this.home,
         dev: Platform.diagnosticsEnabled(),
         sound: Platform.loadSoundSetting(),
+        onHome: () => this.node.emit('mimi-home'),
         fontFamily: this.fontFamily,
         fontWeight: this.fontWeight,
         onSoundChange: (on) => {

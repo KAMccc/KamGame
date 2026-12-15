@@ -32,6 +32,23 @@ require('./run.cjs')(async (p, url) => {
   };
   const ui = (x, section = 'foot', dy = -24) => tap(-1, x, section, dy);
   const check = (expr) => p.evaluate(expr);
+  const winButton = async (which) => {
+    const pt = await p.evaluate(
+      (which) => {
+        const v = mimi.inspect().victory,
+          g = mimi.inspect().layout,
+          r = document.querySelector('canvas').getBoundingClientRect();
+        if (!v) throw Error('victory dialog is hidden');
+        const b = v.buttons[which];
+        return [
+          r.x + g.x0 + (b.x + b.w / 2) * g.u,
+          r.y + (b.y + b.h / 2) * g.u,
+        ];
+      },
+      which
+    );
+    await p.touchscreen.tap(...pt);
+  };
   for (let k = 0; k < 20; k++) {
     assert.equal(await check('s.round'), k + 1);
     await shot('stage-' + (k + 1));
@@ -99,8 +116,26 @@ require('./run.cjs')(async (p, url) => {
       if (k === 4 && j === 8) await shot('bonus');
     }
     assert(await check('mimi.inspect().won'));
+    const victory = await check('mimi.inspect().victory');
+    assert.equal(victory.content.title, '关卡胜利');
+    assert.equal(victory.content.heading, '第 ' + (k + 1) + ' 关');
+    assert.equal(victory.content.next, k === 19 ? '再玩一次' : '下一关');
+    if (k === 0) {
+      assert.equal(victory.content.rows[0].label, '拆除纸箱');
+      assert.equal(victory.content.rows[0].value, '7 / 7');
+      assert.equal(victory.content.rows[1].label, '剩余步数');
+    }
+    await frame(1000);
     await shot('won-' + (k + 1));
-    await ui(264, 'grid', 230);
+    await winButton('next');
+    if (k === 19) {
+      assert.equal(await check('s.round'), 20);
+      assert(!(await check('mimi.inspect().won')));
+      await frame(100);
+      await ui(316);
+    } else {
+      assert.equal(await check('s.round'), k + 2);
+    }
   }
   assert.equal(await check('s.round'), 1);
 
@@ -125,7 +160,8 @@ require('./run.cjs')(async (p, url) => {
     await frame(3200);
   }
   assert(await check('mimi.inspect().won && s.moves===9 && mimi.inspect().level.fishCount===0'));
-  await ui(264, 'grid', 230);
+  await frame(1000);
+  await winButton('next');
   assert.equal(await check('s.round'), 6);
 
   // Three viewports: previous to level 5, fire its owl, then next back to level 6.

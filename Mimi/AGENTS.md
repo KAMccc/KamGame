@@ -1,5 +1,7 @@
 # Mimi 工程协作约定（《喵了个咪 · 四猫出击》）
 
+> **Harness 入口（置顶）**：[docs/harness/README.md](docs/harness/README.md) 是协作 harness 的地图；[workflow.md](docs/harness/workflow.md) 约定角色、任务卡和执行流程；[verification.md](docs/harness/verification.md) 给出按改动类型必跑的验证矩阵。非平凡任务先在 [docs/plans/](docs/plans/README.md) 建立计划（模板：[TEMPLATE.md](docs/plans/TEMPLATE.md)）；本文件保留常驻硬约束与快速索引。
+
 适用于本目录及 KamGame 仓库中的 Mimi 工程。先读 [README.md](README.md)、[docs/wechat/migration-handoff.md](docs/wechat/migration-handoff.md)（迁移完成内容/架构/边界/交接）和 [docs/wechat/](docs/wechat/README.md)。本工程同时服务浏览器试玩与微信小游戏；玩法、美术、动画、攻击节奏和视觉表现已由用户确认，**未经用户同意不要重做或简化**。
 
 ## 范围与隔离
@@ -12,6 +14,8 @@
 - **后续默认仅本地开发和验证**。用户明确要求相应操作时再推送手机预览、生成二维码、上传体验版、提审、发布或推送 GitHub。过去的体验版授权仅对应当次上传。认证、备案、付费须先向用户确认。
 
 ## 常用命令
+
+> 这里是常用命令速查；按改动类型应跑哪些门禁，以[验证矩阵](docs/harness/verification.md)为准。
 
 | 目的 | 命令 |
 | --- | --- |
@@ -42,16 +46,16 @@
 - **Cocos Babel Set-spread 坑（已修复并加守卫）**：`[...set]` 被编译成 `[].concat(set)`，在微信里 group 长度恒 1，导致所有消除/攻击失效而浏览器正常。`Board.ts` 使用 `Array.from(s)`；`tests/wechat-build.cjs` 核对同一 Set 的创建、添加和 Array.from 返回，允许压缩变量重命名。新增 Set/Map 展开时一律用 `Array.from`/`forEach`。
 - 微信端 Canvas 2D：`c.filter` 不可靠（仅用于受击增亮，不支持时直接不闪，不要用 `lighter`）；`Path2D` 在微信强制走绝对路径回退（`setNativePath2D(false)`）；`roundRect/ellipse` 有回退；不要改成 `wx.createOffscreenCanvas`（可能破坏 ImageAsset 原生图判定）。
 - 动态纹理：保留 `wx.createCanvas()` 离屏 2D + `Texture2D.uploadData(canvas)`，全屏 Sprite 显示，静止棋子另用共享图集。默认 1x（520×1024，每帧 2.13 MB 上传）；1.5x/2x 的带宽与风险见性能报告，未经真机数据不要默认提高。
-- 字体：微信 `wx.loadFont('fonts/mimi.ttf')` 加载 `assets-wechat/fonts/mimi-rounded-subset.ttf`（猫啃糖圆体 TangYuan 子集，74,020 B，family `MimiRoundedSubset`，动态文字 normal 字重，280/280；源字体缺的 `·` `½` `−` 从 LXGW 子集合并），`tools/build-wechat.cjs` 同时复制 `LICENSE-MaoKenTangYuan.txt` 与 `OFL-LXGWWenKai.txt`；浏览器预览由 `tools/preview.cjs` 内嵌同一子集，`tools/browser.ts` 在非归档模式以 normal 字重使用，`#studio-archive` 保留系统字体（`npm run test:archive` 29/29 依赖）；`tools/garden-atlas.cjs` 烘焙的 `assets/art/garden.png` 图内文字也覆盖为同一字体并用 `font-weight:700` 合成加粗；`tools/font-coverage.cjs` 会从 `docs/ui/concepts/garden.html` 与 `garden-meters.js` 提取烘焙文案（重新打乱 / 猫爪锤 / 消一行 / 消一列 / 胜利 / 下一波）纳入子集（2026-12-15 补齐乱、锤、消、列、胜、利 6 字，避免回退系统字体导致混排）；加载页 Cocos Label 仍为引擎默认字体。**新增文案（含烘焙图集文字）必须重新跑 `assets-wechat/fonts/tools/subset-fonts.py` 并检查缺字**，否则回退系统字体。
+- 字体：微信 `wx.loadFont('fonts/mimi.ttf')` 加载 `assets-wechat/fonts/mimi-rounded-subset.ttf`（猫啃糖圆体 TangYuan 子集，111,840 B，family `MimiRoundedSubset`，动态文字 normal 字重，404/404；2026-12-15 追加小院首页、胜利结算与 20 关主线/关卡选择/进度文案；源字体缺的 `·` `½` `−` 从 LXGW 子集合并），`tools/build-wechat.cjs` 同时复制 `LICENSE-MaoKenTangYuan.txt` 与 `OFL-LXGWWenKai.txt`；浏览器预览由 `tools/preview.cjs` 内嵌同一子集，`tools/browser.ts` 在非归档模式以 normal 字重使用，`#studio-archive` 保留系统字体（`npm run test:archive` 29/29 依赖）；`tools/garden-atlas.cjs` 烘焙的 `assets/art/garden.png` 图内文字也覆盖为同一字体并用 `font-weight:700` 合成加粗；`tools/font-coverage.cjs` 会从 `docs/ui/concepts/garden.html` 与 `garden-meters.js` 提取烘焙文案（重新打乱 / 猫爪锤 / 消一行 / 消一列 / 胜利 / 下一波）纳入子集（2026-12-15 补齐乱、锤、消、列、胜、利 6 字，避免回退系统字体导致混排）；加载页 Cocos Label 仍为引擎默认字体。**新增文案（含烘焙图集文字）必须重新跑 `assets-wechat/fonts/tools/subset-fonts.py` 并检查缺字**，否则回退系统字体。
 - 文件白名单：本地包不能放 WebP（官方白名单不含 webp），只用 PNG/JPEG/TTF 等；`--with-pic-jpg` 可再省约 1.7 MiB，但需改 native 扩展名与 import `fmt`，启用前先在模拟器/真机验证。
 - 安全区由 `GardenLayout.ts` 分区处理。背景铺到屏幕边缘，功能区避开安全边距和微信胶囊。主界面诊断读 `mimi.diag.garden`，开发预览继续用 `Layout.ts` 的整体适配。触摸从物理屏幕像素换算，避免上下偏移。
 
 ## 代码与测试约定
 
 - 普通猫可读头像由共享 `assets/scripts/FaceCache.ts`（`readableFaces`：512×128 图集、108/128 头像、alpha 0.87、身份色留白）生成：主界面 Canvas、微信 `NativeBoard` 与二十关预览共用同一张图集；旧预览/归档与关卡「原版」保留全脸。详见 [cat-faces.md](docs/ui/cat-faces.md)，回归 `tests/cat-faces.cjs` 随 `npm test` 执行。
-- 二十关棋盘用共享 `FaceCache` 的普通猫头像，由 `tools/level-view.ts` 显示目标标志和伙伴动效。特殊棋子见[源图、提示词和打图集流程](docs/ui/level-pieces/README.md)，仅关卡页面内嵌 `tools/level-pieces.png`。纸箱使用无底板的独立图块，冰块是覆盖整颗棋子的半透明冻结层，小鱼干与水浪底座共用一张图；伙伴保留紫底金边圆章。切换显示不应改变棋局。测试 `tests/level-readability.cjs` 包含第五关五种棋子同盘对比、6/7 纸箱盘面、灰度、近似色觉模拟与减少动态效果检查，随 `npm run test:levels` 执行。
+- 二十关棋盘用共享 `FaceCache` 的普通猫头像，由共享 [LevelView.ts](assets/scripts/LevelView.ts) 显示目标标志和伙伴动效。特殊棋子见[源图、提示词和打图集流程](docs/ui/level-pieces/README.md)，`assets/art/levelPieces.png` 已进入 0.5.0 主线微信包。纸箱使用无底板的独立图块，冰块是覆盖整颗棋子的半透明冻结层，小鱼干与水浪底座共用一张图；伙伴保留紫底金边圆章。切换显示不应改变棋局。测试 `tests/level-readability.cjs` 包含第五关五种棋子同盘对比、6/7 纸箱盘面、灰度、近似色觉模拟与减少动态效果检查，随 `npm run test:levels` 执行。
 
-- [庭院二十关验证版](docs/design/garden-levels.md)单独用 `npm run preview:levels` 与 `npm run test:levels`。1–5 关保留原有种子、盘面和目标，6–20 关新增；20 关步数按首版主线放宽，验证路线统一余 10 步，且全部不点猫头鹰；第 16 关种子为 7。猫头鹰仍可点一次随机清一种猫（使用棋盘种子），但不是必需条件。拆箱关只给兔子，不放猫头鹰；保持自由切关，不加解锁和存档；保留限步、不加倒计时。关卡规则在 Levels.ts，普通庭院不传 LevelView。特殊格包含负数 ID，不可直接当作四猫图集索引。当前使用本地预览视图，尚未在微信启用。怪物仅负责表现，[并行制作约定](docs/design/monster-brief.md)列出独立目录与接入边界。
+- [庭院二十关验证版](docs/design/garden-levels.md)单独用 `npm run preview:levels` 与 `npm run test:levels`。1–5 关保留原有种子、盘面和目标，6–20 关新增；20 关步数按首版主线放宽，验证路线统一余 10 步，且全部不点猫头鹰；第 16 关种子为 7。猫头鹰仍可点一次随机清一种猫（使用棋盘种子），但不是必需条件。拆箱关只给兔子，不放猫头鹰；独立验证页仍保持自由切关、不加解锁和存档；0.5.0 主线使用同一关卡数据并由 [LevelProgress.ts](assets/scripts/LevelProgress.ts) 保存解锁、当前关和通关状态。保留限步、不加倒计时。关卡规则在 Levels.ts；主线和波次预览分别传/不传 LevelView。特殊格包含负数 ID，不可直接当作四猫图集索引。怪物仅负责表现，[并行制作约定](docs/design/monster-brief.md)列出独立目录与接入边界。
 
 - 迭代[棋盘消除手感升级](docs/ui/clear-feedback.md)时，先看 ClearFeedback.ts 的时序和五档参数、ClearDrawing.ts 的粒子与数量。保持棋盘时间独立于换猫延迟。用 `npm run preview:clear` 对比关键帧，`npm run test:clear` 检查声音与画面，改动后同步参数说明和验收记录。
 
@@ -64,6 +68,11 @@
 - 动画连续性见 [animation-continuity.md](docs/ui/animation-continuity.md)。P0 已随 0.4.3 上传：`Catalog.ts` 的 `homePoses` 统一四猫落脚基准，`Game.ts` 以模拟时间对 1.10/1.17 待机额外缩放做 120ms 补间、攻击收招提前回基准、布偶 k=4 在 2300–2450ms 按 `GardenLayout` 推导的变换从全屏坐标回到庭院坐标；仅 `live && !opts.levels` 生效。P1（`back()` 内部收招过渡、布偶巨熊内部节点、同猫/换猫/休憩过渡、休憩首尾挤压缩放与完整 `tests/animation-continuity.cjs`）尚未实施。
 
 - 浏览器预览与微信共用 `Session.ts`（对局、输入、预览和命中，不依赖绘制）与 `Game.ts`（Canvas 画面和待机）；`tools/browser.ts` 走 esbuild，不经过 Cocos；`FourPaws.ts` 管理 Cocos/wx 宿主和原生棋盘，游戏核心不依赖 DOM/wx。
+
+- 胜利结算统一由 [Victory.ts](assets/scripts/Victory.ts) 绘制，主线、波次预览与二十关预览共用；不要恢复 `Garden.ts` 的旧右侧胜利牌或关卡视图的旧胜利卡。顶部立绘区为完整猫身预留高度，展示的是最后完成攻击的猫（`winnerCat`，不是随机），四个猫形象都使用完整裁剪。结算成功时隐藏 `NativeBoard`/`NativePanels`，由 Canvas 绘制棋盘和遮罩；按钮首击锁定、空白不关闭，`返回` 走宿主 `onHome`。关卡解锁与进度已由 [LevelProgress.ts](assets/scripts/LevelProgress.ts) 接入主线；`全部通关` 标题尚未单独制作。回归见 `tests/victory.cjs`（随 `npm test`）和 `npm run test:levels`；改结算文案后按字体流程重建子集。详见 [victory.md](docs/ui/victory.md)。
+
+- 小院首页由 [HomeLayout.ts](assets/scripts/HomeLayout.ts)、[Home.ts](assets/scripts/Home.ts) 和场景协调 [App.ts](assets/scripts/App.ts) 驱动，采用 D 按钮质感 + E 图标。浏览器和微信都先进入小院；主按钮从当前存档关开始 20 关主线，底栏「关卡」打开 20 关选择（仅已解锁关卡可进），通关后更新进度并可点「下一关」或 4 秒后自动进入下一关；暂停卡下部「回小院」、胜利弹窗「返回」都经 App 回小院；回院后重开从当前存档关开始，不保留中途棋盘。体力、猫爪币、水晶鱼、礼盒、猫咪、衣橱和商店仍是样例或轻提示，仅设置接真实音效；无体力/经济存档，关卡进度存本地 `mimi.levels`。首页四张烘焙图层由 [home-atlas.cjs](tools/home-atlas.cjs) 生成，双猫复用现有 `idle/hop/hug/run` 素材，安全区由 `HomeLayout` 处理。`App.ts` 的 `init()`/`startRun()` 会自动离开首页，仅供调试和回归；正式入口用真实触摸。首页诊断读 `mimi.diag.homeLayout`、`state.mode` 和 `state.home`。回归见 [tests/home.cjs](tests/home.cjs)、[tests/progression.cjs](tests/progression.cjs)（随 `npm test`）、`tests/layout.cjs` 的 8 种屏型，以及 [home/README.md](docs/ui/home/README.md)。改首页文案后按字体流程重建子集。
+
 - 开发/体验环境（`envVersion` develop/trial）才暴露 `__MIMI__` 与 `mimi.diag` 诊断通道、轮询 `mimi.cmd`；**release 环境不暴露、不轮询**。`createGame({dev:false})` 只返回 `clickAt/press/aim/release/cancelAim/resize/tick/render/init/setSound/isPaused/canPromptUpdate`，不返回 `inspect/debug/key/currentAttack`。正式版更新必须通过 canPromptUpdate 判断并等待玩家确认。暂停遮罩只画一次，恢复前台和布局变化时重绘。
 - 诊断存储键（仅开发/体验）：`mimi.diag`（布局/字体/性能/状态/错误）、`mimi.errors`、`mimi.trace`、`mimi.cmd`/`mimi.cmdResult`；用户设置：`mimi.sound`。
 - 诊断注意：**`mimi.trace` 的 storage 写入在模拟器里可能只保留首条，请读 `mimi.diag.trace`**（内存最近 10 条；`click`/`start.begin` 现含 `board` 与 `seed` 便于核对）。攻击后 `mimi.diag.state.board` 可能滞后于棋盘/补充，`inspect` 命令的 `extra.board` 是当前值；自动化测试做待机打断前先 `command('init', {free:true})` 取得稳定棋盘，不要用攻击刚结束的 diag board 选点。这些是诊断通道现象，不是玩法状态错误。
@@ -86,7 +95,7 @@
 
 ## 未完成/待用户确认（截至 2026-12-15）
 
-- 开发版最新已上传为 **0.4.3**（2026-12-15 20:05，管理员确认，`outputs/Mimi/upload/upload-0.4.3.json`；历史 0.4.2/0.4.1/0.4.0/0.3.0/0.2.0 回执同在 `outputs/Mimi/upload/`）。0.4.3 含猫啃糖圆体、普通猫可读头像、猫爪锤九宫格、二十关验证版（仅浏览器）、暹罗 4–5 背景全幅覆盖与动画收招/待机缩放 P0；上传前已重跑完整微信模拟器回归，0 失败。未设置体验版、未提审、未公开发布。旧预览码已过期，需重新生成才对应最新构建。
+- 开发版最新已上传为 **0.5.0**（2026-12-15 21:18，管理员确认，`outputs/Mimi/upload/upload-0.5.0.json`；历史 0.4.3/0.4.2/0.4.1/0.4.0/0.3.0/0.2.0 回执同在 `outputs/Mimi/upload/`）。0.5.0 在 0.4.3 基础上加入小院首页、胜利结算弹窗与 20 关主线（解锁/存档/关卡选择/自动下一关，波次与自由切关保留为开发预览），新增 `levelPieces` 后 27 张素材、字体 404/404（111,840 B）；上传前按用户要求只做主流程冒烟、类型检查和构建审计，未重跑完整模拟器回归。未设置体验版、未提审、未公开发布。旧预览码已过期，需重新生成才对应最新构建。
 - 真机性能与体验数据（需用户扫码）；开发者工具模拟器与桌面浏览器数据不能替代。
 - 正式名称（旧名「喵了个喵咪呀」vs「喵了个咪 · 四猫出击」）、AppID 复用、主体/类目/适龄/变现/备案/隐私策略。
 - 提审所需的游戏内标题、健康游戏忠告/适龄提示与备案首图：当前构建首屏无游戏标题/启动页（Cocos 插屏已关闭），是否新增 release 启动页/标题需用户确认（属视觉变更）。详见 `docs/wechat/release-runbook.md`。

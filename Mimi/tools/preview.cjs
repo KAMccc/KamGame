@@ -15,10 +15,8 @@ const files = Object.fromEntries(
 );
 const clear = process.argv.includes('--clear');
 const levels = process.argv.includes('--levels');
-if (levels)
-  files.levelPieces = 'data:image/png;base64,' + fs.readFileSync('tools/level-pieces.png', 'base64');
 const bundle = buildSync({
-  define: { LEVEL_PREVIEW: String(levels) },
+  define: { LEGACY_LEVELS: String(levels) },
   entryPoints: [clear ? 'tools/clear-preview.ts' : 'tools/browser.ts'],
   bundle: true,
   write: false,

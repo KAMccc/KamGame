@@ -1,0 +1,253 @@
+{
+  "startedAt": "2026-12-15T12:48:50.602Z",
+  "project": "E:\\KamGame\\Mimi\\build\\wechatgame",
+  "checks": [
+    {
+      "name": "WeChat DevTools logged in",
+      "ok": true,
+      "detail": "郑珂"
+    },
+    {
+      "name": "garden HUD clears capsule",
+      "ok": true,
+      "detail": 82
+    },
+    {
+      "name": "custom font loaded (TangYuan subset)",
+      "ok": true,
+      "detail": "\"MimiRoundedSubset\", KaiTi, STKaiti, \"Microsoft YaHei\", sans-serif"
+    },
+    {
+      "name": "font weight normal",
+      "ok": true,
+      "detail": "normal"
+    },
+    {
+      "name": "WeChat env develop + diagnostics",
+      "ok": true,
+      "detail": "develop"
+    },
+    {
+      "name": "safe area: content clears capsule",
+      "ok": true,
+      "detail": {
+        "content": {
+          "left": 9.6484375,
+          "top": 80,
+          "width": 370.703125,
+          "height": 730,
+          "scale": 0.712890625
+        },
+        "safe": {
+          "left": 0,
+          "top": 80,
+          "right": 390,
+          "bottom": 810,
+          "width": 390,
+          "height": 730
+        }
+      }
+    },
+    {
+      "name": "simulator screen 390x844",
+      "ok": true,
+      "detail": {
+        "w": 390,
+        "h": 844
+      }
+    },
+    {
+      "name": "home layout clears capsule and fits safe area",
+      "ok": true,
+      "detail": {
+        "y0": 80,
+        "bottom": 810,
+        "u": 0.9492847854356307
+      }
+    },
+    {
+      "name": "home entries show lightweight hints",
+      "ok": true,
+      "detail": "猫咪养成暂未开放"
+    },
+    {
+      "name": "home cats react to touch",
+      "ok": true,
+      "detail": [
+        {
+          "name": "奶牛猫",
+          "active": true
+        },
+        {
+          "name": "布偶猫",
+          "active": false
+        }
+      ]
+    },
+    {
+      "name": "home main button enters wave battle",
+      "ok": true,
+      "detail": {
+        "mode": "battle"
+      }
+    },
+    {
+      "name": "courtyard home is first screen",
+      "ok": true,
+      "detail": {}
+    },
+    {
+      "name": "shuffle keeps cat counts",
+      "ok": true,
+      "detail": [
+        2,
+        3,
+        2,
+        2
+      ]
+    },
+    {
+      "name": "booster 1 on cell 80",
+      "ok": true,
+      "detail": 56
+    },
+    {
+      "name": "booster 2 on cell 40",
+      "ok": true,
+      "detail": 38
+    },
+    {
+      "name": "booster 3 on cell 0",
+      "ok": true,
+      "detail": 20
+    },
+    {
+      "name": "booster 2 on cell 8",
+      "ok": true,
+      "detail": 2
+    },
+    {
+      "name": "booster 3 on cell 72",
+      "ok": true,
+      "detail": 0
+    },
+    {
+      "name": "full bloom wins",
+      "ok": true,
+      "detail": [
+        2,
+        2,
+        0,
+        0
+      ]
+    },
+    {
+      "name": "victory dialog content",
+      "ok": true,
+      "detail": {
+        "title": "胜利",
+        "heading": "第 1 波",
+        "rows": [
+          {
+            "icon": "flower",
+            "label": "桃花盛开",
+            "value": "10 / 10"
+          },
+          {
+            "icon": "hit",
+            "label": "累计伤害",
+            "value": "60 / 60"
+          }
+        ],
+        "next": "下一波",
+        "cat": 0
+      }
+    },
+    {
+      "name": "next wave restocks",
+      "ok": true,
+      "detail": [
+        3,
+        3,
+        2,
+        2
+      ]
+    },
+    {
+      "name": "pause button pauses",
+      "ok": true,
+      "detail": {}
+    },
+    {
+      "name": "tap resumes from pause",
+      "ok": true,
+      "detail": {}
+    },
+    {
+      "name": "pause card has a small home exit",
+      "ok": true,
+      "detail": {
+        "mode": "home"
+      }
+    },
+    {
+      "name": "home restarts fresh wave after pause exit",
+      "ok": true,
+      "detail": {
+        "mode": "battle",
+        "hp": 60,
+        "paused": false,
+        "stock": [
+          3,
+          3,
+          2,
+          2
+        ]
+      }
+    },
+    {
+      "name": "no captured runtime errors",
+      "ok": true,
+      "detail": []
+    },
+    {
+      "name": "simulator console has no error lines",
+      "ok": true
+    }
+  ],
+  "shots": [
+    {
+      "file": "E:\\KamGame\\outputs\\Mimi\\wechat-test\\screens-2026-12-15T12-48-50-600Z\\01-home.jpg",
+      "width": 149,
+      "height": 321,
+      "sha256": "bbaf18a9724b04a810796343fb242c92d03f278f003afb1f93dc400f0f67b8f2"
+    },
+    {
+      "file": "E:\\KamGame\\outputs\\Mimi\\wechat-test\\screens-2026-12-15T12-48-50-600Z\\02-battle-start.jpg",
+      "width": 149,
+      "height": 321,
+      "sha256": "a40a1be2e0eaaf2514620b1f0b6f17bce8b22087531daf441d475056f736e2fb"
+    },
+    {
+      "file": "E:\\KamGame\\outputs\\Mimi\\wechat-test\\screens-2026-12-15T12-48-50-600Z\\03-garden-mid.jpg",
+      "width": 149,
+      "height": 321,
+      "sha256": "6c76bb29eed92d3624350691e890247b5bb648fa2190d660432044c9cd8209d0"
+    },
+    {
+      "file": "E:\\KamGame\\outputs\\Mimi\\wechat-test\\screens-2026-12-15T12-48-50-600Z\\04-garden-win.jpg",
+      "width": 355,
+      "height": 769,
+      "sha256": "95e02f4f22741af20fb2ac0c820000ccb7fada4ce09356262bc604fc7043e805"
+    },
+    {
+      "file": "E:\\KamGame\\outputs\\Mimi\\wechat-test\\screens-2026-12-15T12-48-50-600Z\\05-paused.jpg",
+      "width": 355,
+      "height": 769,
+      "sha256": "76640681c63dea7b275f0c3a3b01f4bf34413cbf770af646ba5932dce277f5a2"
+    }
+  ],
+  "perf": [],
+  "attacks": [],
+  "finishedAt": "2026-12-15T12:51:02.762Z"
+}

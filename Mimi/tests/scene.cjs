@@ -36,13 +36,13 @@ for (const file of fs.readdirSync('assets', { recursive: true })) {
   assert.ok(fs.existsSync(p.slice(0, -5)), p);
 }
 const sprites = fs.readdirSync('assets/art').filter((p) => p.endsWith('.png'));
-assert.equal(sprites.length, 22);
+assert.equal(sprites.length, 27);
 for (const file of sprites) {
   const meta = json('assets/art/' + file + '.meta');
   assert.equal(meta.importer, 'image');
   assert.equal(meta.userData.type, 'raw');
 }
-console.log('Scene links, camera, script UUID and 22 image imports checked.');
+console.log('Scene links, camera, script UUID and 27 image imports checked.');
 // Run every pose with reduced Canvas APIs. This exercises fallback paths in Chrome only.
 require('./run.cjs')(async (p, url) => {
   await p.addInitScript(() => {
@@ -50,7 +50,7 @@ require('./run.cjs')(async (p, url) => {
     CanvasRenderingContext2D.prototype.roundRect = undefined;
     CanvasRenderingContext2D.prototype.ellipse = undefined;
   });
-  await p.goto(url + '#studio');
+  await p.goto(url);
   await p.reload();
   await p.waitForFunction(() => window.loaded);
   const tested = await p.evaluate(() => {
@@ -78,4 +78,4 @@ require('./run.cjs')(async (p, url) => {
   });
   assert.equal(tested, 96);
   console.log('Reduced Canvas API check passed for 96 idle frames and 20 attacks.');
-});
+}, 'FourPaws.html', 'wave-studio');

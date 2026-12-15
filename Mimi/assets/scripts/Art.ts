@@ -21,6 +21,11 @@ export const artNames = [
   'wash',
   'sunset',
   'garden',
+  'homebg',
+  'homehud',
+  'homeplay',
+  'homenav',
+  'levelPieces',
 ] as const;
 export type ArtKey = (typeof artNames)[number];
 export type Art = Record<ArtKey, HTMLImageElement>;

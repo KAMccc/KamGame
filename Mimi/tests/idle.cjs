@@ -81,4 +81,4 @@ require('./run.cjs')(async (p) => {
     return { count, interrupted };
   });
   console.log(report);
-});
+}, 'FourPaws.html', 'wave-studio');

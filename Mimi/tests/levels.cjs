@@ -175,6 +175,73 @@ test('a dead board offers a pair without spending moves or shifting special piec
   for (const i of ids) if (before[i] < 0) assert.equal(s.b[i], before[i]);
 });
 
+test('level shuffle keeps fixed pieces and ice cells, and costs one move', () => {
+  const { game, run, s } = start(0);
+  const before = s.b.slice(),
+    moves = s.moves,
+    ice = Array.from(run.ice),
+    specials = before.map((v, i) => (v < 0 ? i : -1)).filter((i) => i >= 0);
+  const counts = [0, 1, 2, 3].map((cat) => before.filter((v) => v === cat).length);
+  game.chooseTool(0);
+  assert.equal(s.moves, moves - 1);
+  assert.equal(game.state.stock[0], 2);
+  assert.deepEqual(Array.from(run.ice), ice);
+  for (const i of specials) assert.equal(s.b[i], before[i]);
+  assert.deepEqual(
+    [0, 1, 2, 3].map((cat) => s.b.filter((v) => v === cat).length),
+    counts
+  );
+  assert.notDeepEqual(s.b, before);
+});
+
+test('level hammer only clears cats, leaves fixed pieces, opens boxes and costs one move', () => {
+  const { game, run, s, view } = start(0);
+  const target = 11,
+    before = s.b.slice(),
+    moves = s.moves,
+    boxes = before.filter((v) => v < 0 && piece(v) === 'box').length;
+  assert(before[target] >= 0);
+  game.chooseTool(1);
+  game.clickAt(cx(target), cy(target));
+  assert(view.attack);
+  assert.equal(s.moves, moves - 1);
+  assert.equal(game.state.stock[1], 2);
+  assert.equal(game.state.tool, -1);
+  assert(view.attack.g.every((i) => before[i] >= 0), 'hammer group should only contain cats');
+  game.tick(3100);
+  assert.equal(run.boxCount, 1);
+  assert.equal(s.b.filter((v) => v < 0 && piece(v) === 'box').length, boxes - 1);
+  for (const i of run.level.rocks) assert.equal(piece(s.b[i]), 'rock');
+});
+
+test('level row tool clears only cats in that row and reduces damage goals', () => {
+  const { game, run, s, view } = start(3);
+  const moves = s.moves,
+    hp = s.hp;
+  game.chooseTool(2);
+  game.clickAt(cx(0), cy(0));
+  assert(view.attack);
+  const cleared = view.attack.g.length;
+  assert(cleared >= 1 && cleared <= 9);
+  assert(view.attack.g.every((i) => i < 9 && s.b[i] >= 0));
+  game.tick(3100);
+  assert.equal(s.moves, moves - 1);
+  assert.equal(game.state.stock[2], 1);
+  assert.equal(s.hp, Math.max(0, hp - damage(cleared)));
+  for (const i of run.level.rocks) assert.equal(piece(s.b[i]), 'rock');
+});
+
+test('level tools ignore special cells as targets and do not spend a move', () => {
+  const { game, s, view } = start(0);
+  const box = s.b.findIndex((v) => piece(v) === 'box'),
+    moves = s.moves;
+  game.chooseTool(1);
+  game.clickAt(cx(box), cy(box));
+  assert(!view.attack);
+  assert.equal(s.moves, moves);
+  assert.equal(game.state.stock[1], 3);
+});
+
 test('500 runs keep negative IDs unique, fixed obstacles and fish conserved', () => {
   let seed = 91;
   for (let round = 0; round < 500; round++) {

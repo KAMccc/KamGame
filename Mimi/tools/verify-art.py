@@ -2,7 +2,7 @@
 """Verify the post-build art replacement in a WeChat build (and emit evidence).
 
 Checks
-  1. 22/22 art keys: mapping via assets/art/<key>.png.meta uuid -> <bundle>/native/<uuid>.<ext>.
+   1. 27/27 art keys: mapping via assets/art/<key>.png.meta uuid -> <bundle>/native/<uuid>.<ext>.
   2. Each build native file matches the expected optimized file (sha256) and has the same pixel
      dimensions as the source; pic may be kept as the original PNG or replaced by pic.jpg (fmt 1).
   3. Transparency: alpha coverage (transparent / semi / opaque %) and alpha error vs source.
@@ -56,6 +56,13 @@ RENDERS = {
     "hug": [("pose_hug", [0, 0, 512, 512], [223, 223], ["paper"])],
     "icons": [("icon_grid", [11, 19, 862, 859], [78, 78], ["cream", "board"]),
               ("icon_btn", [11, 19, 862, 859], [34, 34], ["cream"])],
+    "homebg": [("background", [0, 0, 780, 1688], [390, 844], ["cream"])],
+    "homehud": [("hud", [0, 0, 780, 260], [390, 130], ["paper"])],
+    "homeplay": [("play", [0, 0, 540, 210], [270, 105], ["paper"])],
+    "homenav": [("nav", [0, 0, 780, 244], [390, 122], ["paper"])],
+    "levelPieces": [("box", [0, 0, 160, 160], [54, 54], ["paper"]),
+                    ("ice", [160, 0, 160, 160], [54, 54], ["paper"]),
+                    ("owl", [320, 160, 160, 160], [54, 54], ["paper"])],
     "idle": [("pose_idle", [0, 0, 512, 512], [233, 233], ["paper"])],
     "ink": [("ink_fx0", [0, 85, 520, 330], [400, 254], ["paper", "night"]),
             ("ink_fx5", [1020, 520, 516, 480], [346, 322], ["sunset", "dark"])],
@@ -236,8 +243,8 @@ def main():
     errors = []
     warnings = []
     report = {"build": build, "bundle": bundle, "source_dir": src_dir, "art_dir": art_dir, "keys": {}, "errors": errors, "warnings": warnings}
-    if len(keys) != 22:
-        errors.append(f"expected 22 source keys, found {len(keys)}")
+    if len(keys) != 27:
+        errors.append(f"expected 27 source keys, found {len(keys)}")
 
     def find_meta_uuid(key):
         m = read_json(os.path.join(src_dir, key + ".png.meta"))

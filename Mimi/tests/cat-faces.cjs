@@ -61,4 +61,4 @@ require('./run.cjs')(async (p) => {
     assert(dist(c.renderCenter, c.center) <= 24, `rendered center cat ${c.id}: ${c.renderCenter} vs ${c.center}`);
   }
   console.log('Readable cat faces (108/128, alpha, identity band) match rendered main board for all 4 cats OK');
-});
+}, 'FourPaws.html', 'wave-studio');

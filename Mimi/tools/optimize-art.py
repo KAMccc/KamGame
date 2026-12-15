@@ -34,11 +34,17 @@ from PIL import Image
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 
-# Per-asset settings (all 22 keys, from assets/scripts/Art.ts).
+# Per-asset settings (all 27 keys, from assets/scripts/Art.ts).
 RECIPE = {
     "B": {"pngquant": "--quality=65-90 --speed 1 --strip", "pic_jpeg_q": 95, "pic_jpeg_444": True},
     "C": {"jpeg_q": 95, "jpeg_444": True, "mask": "rgba"},
     "A": {"oxipng": "-o max --strip safe --alpha"},
+}
+# The level-piece atlas has flat UI icons and no high-frequency illustration;
+# pngquant's 65-90 quality gate rejects it even though a full palette output is
+# visually clean.
+PNGQUANT_OVERRIDES = {
+    "levelPieces": "--quality=0-100 --speed 1 --strip",
 }
 PIC_SIZE = (1536, 1024)
 
@@ -179,8 +185,8 @@ def main():
     src_dir = find_src(args.src)
     out_root = os.path.abspath(args.out)
     keys = sorted(os.path.basename(p)[:-4] for p in glob.glob(os.path.join(src_dir, "*.png")))
-    if len(keys) != 22:
-        sys.exit("expected 22 source PNGs in %s, found %d" % (src_dir, len(keys)))
+    if len(keys) != 27:
+        sys.exit("expected 27 source PNGs in %s, found %d" % (src_dir, len(keys)))
     pngquant = find_tool("pngquant", args.tools)
     oxipng = find_tool("oxipng", args.tools)
     prebuilt = args.prebuilt
@@ -225,7 +231,8 @@ def main():
                     if pre and os.path.exists(pre):
                         shutil.copyfile(pre, dst)
                     else:
-                        run([pngquant, "--quality=65-90", "--speed", "1", "--strip", "--force", "--output", dst, src])
+                        quality = PNGQUANT_OVERRIDES.get(key, "--quality=65-90 --speed 1 --strip")
+                        run([pngquant] + quality.split() + ["--force", "--output", dst, src])
                 files[key] = {"file": key + ".png", "format": "png-palette", "mask": None, "bytes": os.path.getsize(dst)}
         elif scheme == "C":
             files = encode_c(src_dir, out_dir, keys, prebuilt)

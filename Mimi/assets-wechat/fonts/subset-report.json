@@ -1,8 +1,8 @@
 {
   "generatedAt": "2026-12-15",
   "charset": {
-    "count": 280,
-    "chars": " !\"#$%&'()*+,-./0123456789:;<=>?@ABCDEFGHIJKLMNOPQRSTUVWXYZ[\\]^_`abcdefghijklmnopqrstuvwxyz{|}~·½–—‘’“”…−、。《》【】一三下世两个中举乱伏休低住停偶入关再准出击分列利到剩力加升压双发只合同呼咪啦喵回地坠垫境声备大失奶守察射小巨布常庭式弹强影快息慢才扑打扣抛抱拍招拳换接撞播撼放新旋星暂暹月有杀来梦棋橘次欢止正步河波消游火点热熊爪牛猫玩环球由电界的盘直相盹破神种空第级纸继续罗肉胜能自行观览试请败超蹭身轮轻载运进连重锤闪闯限院静音顶预飞高鱼龙！（），：；？￥"
+    "count": 404,
+    "chars": " !\"#$%&'()*+,-./0123456789:;<=>?@ABCDEFGHIJKLMNOPQRSTUVWXYZ[\\]^_`abcdefghijklmnopqrstuvwxyz{|}~·½–—‘’“”…−、。《》【】一三上下世两个中为举九也乱伏休会伤低住体余例倍停偶先光兔入全关养内再冰冻准出击分列利到前剩力加动励十升卡压双发叠只可右各合同启周呼咪商啦喵四回围在地块坠垫城境声备多大失头奖奶子字守害察射小层展左巨差已币布常干底店庭开式弹强当影快息慢成或战才扑打扣抛抱拆拍招择拳挑挡换掉接撞播撼攒收放效数新方旁旋星晶暂暹月有未机杀条来柱样格桃框梁梦棋橘橱次欢止正步水没河波消清游满火炸点热熊爪片牛猫玩环球用由电界的盒盘盛直相盹着石破示礼神种空第箱系累级纸组统继续罗翻肉胜能自色花落行衣补观览解计让试请败起超路蹭身轮轻载运返还进连追选道邻部里重锤闪闭闯间阵限院除随隔集静音顶预飞首高鱼鹰齐龙！（），：；？￥"
   },
   "fonts": [
     {
@@ -10,10 +10,10 @@
       "source_sha256": "ea4e2e85cc49ed7a0ea9f2347a9c5e6e9c3ea1a1c9130280796cceb77e0dc800",
       "source_size": 2881764,
       "output": "mimi-rounded-subset.ttf",
-      "output_sha256": "6f8918254132a78702eee99c35544c5aa4dc0ed15a6e0f4f5819cf8e8da6572b",
-      "output_size": 74020,
+      "output_sha256": "20b8b08ade219268c7e84dcbb662a404c33774a3ff55e98d39fa76455ab4c3f9",
+      "output_size": 111840,
       "family": "MimiRoundedSubset",
-      "requested_chars": 280,
+      "requested_chars": 404,
       "missing_from_source": "·½−",
       "missing_from_source_count": 3,
       "output_uncovered": "",
@@ -23,7 +23,7 @@
         "from_sha256": "e334f7e8ca806ca5a4addfc1d9fe95b7c58234c4944b13b20723f47ef963a85f",
         "chars": "·½−"
       },
-      "output_cmap_size": 280,
+      "output_cmap_size": 404,
       "license_in": "E:\\Godot\\Project\\mimi\\Assets\\Fonts\\TangYuan\\LICENSE.txt",
       "license_out": "LICENSE-MaoKenTangYuan.txt",
       "license_sha256": "9d2362d6fc06f1e8b1513e57135a9fb9995f49a4922379b4a381da0acd53a61b",
