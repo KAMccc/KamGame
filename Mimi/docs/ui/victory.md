@@ -19,5 +19,5 @@
 - `npm test`：包含新增 [victory.cjs](../../tests/victory.cjs)，覆盖小于 0.9 秒的输入屏蔽、可点击后空白与背景操作不生效、返回只触发一次并锁定、下一波和宿主返回事件。
 - `npm run test:levels`：二十关逐关路线通过，检查关卡标题、目标行、末关「再玩一次」后回到关卡流程。
 - `npm run test:archive`：旧布局逐像素对比 29/29 通过。
-- 0.5.0 微信构建 `npm run release:wechat` 与静态审计通过（27 张运行素材，主包 1.89 MiB / art 9.26 MiB / 总包 11.15 MiB）；主线浏览器冒烟已检查通关结算并自动进入下一关。0.5.0 本轮按用户要求未重跑模拟器；0.4.3 时结算弹窗的模拟器抽帧见 [04-garden-win.jpg](../wechat/evidence/home-sim-2026-12-15/04-garden-win.jpg)，完整记录见[微信测试报告](../wechat/wechat-test-report.md)。
+- 0.5.0 微信构建 `npm run release:wechat` 与静态审计通过（27 张运行素材，主包 1.89 MiB / art 9.26 MiB / 总包 11.15 MiB）。发布后补测：主线专项 `npm run test:wechat -- --garden-only` 30 项 0 失败，验证了主线通关结算文案（关卡胜利 / 第 1 关）、解锁进度 2 与 4 秒自动下一关（2 条截图缓存警告）；完整模拟器回归 121 项 0 失败。详见[微信测试报告](../wechat/wechat-test-report.md)与[主线模拟器证据](../wechat/evidence/mainline-sim-2026-12-15/README.md)。0.4.3 时结算弹窗的模拟器抽帧见 [04-garden-win.jpg](../wechat/evidence/home-sim-2026-12-15/04-garden-win.jpg)。
 - 浏览器截图由实际运行画面导出：[普通庭院](victory-wave.png)、[第 1 关](victory-level.png)。字体子集已补入结算文案所需字形并重新生成。

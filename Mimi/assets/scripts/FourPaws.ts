@@ -616,7 +616,10 @@ export class FourPaws extends Component {
         after.cat === this.captureCat &&
         this.game.inspect().now - after.t - after.delay >= this.captureAt
       ) {
-        this.captureUntil = nowMs() + 12000;
+        // The DevTools screenshot bridge can take 10s+ per capture; hold the
+        // frozen ultimate frame long enough for the evidence shot, then release
+        // it explicitly from the test command.
+        this.captureUntil = nowMs() + 30000;
         this.lastFrameAt = 0;
         this.publishDiag(true);
       }

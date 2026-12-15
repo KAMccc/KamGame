@@ -36,10 +36,6 @@ const routes = require('./level-routes.cjs');
         [x, y]
       );
     const homeTap = async (x, y) => page.touchscreen.tap(...(await homePoint(x, y)));
-    const rawTap = async (x, y) => {
-      const r = await page.locator('canvas').boundingBox();
-      await page.touchscreen.tap(r.x + (x * r.width) / 520, r.y + (y * r.height) / 1024);
-    };
     const advance = (ms) =>
       page.evaluate((ms) => {
         for (let left = ms; left > 0; left -= 50) mimi.tick(Math.min(50, left));

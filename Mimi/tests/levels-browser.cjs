@@ -185,7 +185,7 @@ require('./run.cjs')(async (p, url) => {
     assert.equal(await check('s.round'), 6);
   }
   await compareBoards(p, dir);
-  await p.goto(url);
+  await p.goto(url.replace(/#.*$/, ''));
   await p.waitForFunction(() => window.loaded);
   await tap(28);
   await p.waitForFunction(() => window.mimi.inspect().s.hp === 5 && !window.mimi.currentAttack());

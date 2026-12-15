@@ -28,10 +28,10 @@
 
 ## 入口与验证
 
-- 浏览器：`npm run preview` → `preview/FourPaws.html`（`#studio`）。0.5.0 主线冒烟通过：首页 → 第 1 关通关 → 解锁进度 2 → 4 秒自动下一关 → 暂停回小院 → 关卡选择 → 第 2 关。相关测试见 [home.cjs](../../../tests/home.cjs)、[progression.cjs](../../../tests/progression.cjs) 和 [progress.cjs](../../../tests/progress.cjs)。
-- 本轮按用户“速度优先、少验证”未重跑完整 `npm test`、`test:archive` 或 `test:levels`；仅跑了类型检查、主线冒烟与构建审计。0.4.3 的回归记录保留在 [微信测试报告](../../wechat/wechat-test-report.md)。
+- 浏览器：`npm run preview` → `preview/FourPaws.html`（`#studio`）。`npm test` 全过（含首页、主线进度、20 招预览、道具、待机、场景与 8 屏布局）；`npm run test:levels`（40 项规则/进度用例 + 20 条真实触摸路线）与 `npm run test:archive`（29/29）全过。相关测试见 [home.cjs](../../../tests/home.cjs)、[progression.cjs](../../../tests/progression.cjs) 和 [progress.cjs](../../../tests/progress.cjs)。
+- 发布时按“速度优先”只做了类型检查、主线冒烟与构建审计；发布后补测已完成，报告见 [微信测试报告](../../wechat/wechat-test-report.md) 与[主线模拟器证据](../../wechat/evidence/mainline-sim-2026-12-15/README.md)。
 - 微信本地构建与审计：0.5.0 `npm run release:wechat` 通过（27 张图、主包 1.89 MiB / art 9.26 MiB / 总包 11.15 MiB）；字体 404/404、111,840 B。
-- 微信模拟器：0.5.0 本轮未重跑；0.4.3 时 `npm run test:wechat -- --garden-only` 的 27 项通过记录仍见[本次证据](../../wechat/evidence/home-sim-2026-12-15/report.json)。0.5.0 已上传微信开发版（管理员确认，`execution_success`，回执 `outputs/Mimi/upload/upload-0.5.0.json`）。
+- 微信模拟器：主线专项 `npm run test:wechat -- --garden-only` **30 项 0 失败**（2 条截图缓存警告）；完整 `npm run test:wechat` **121 项 0 失败**（3 条截图缓存警告，四猫×20 招 51–56 FPS）。证据见 [主线模拟器证据](../../wechat/evidence/mainline-sim-2026-12-15/README.md)。0.5.0 已上传微信开发版（管理员确认，`execution_success`，回执 `outputs/Mimi/upload/upload-0.5.0.json`）。
 - 真机未验收；未设置体验版、未提审、未公开发布。
 
 ## 仍未接入

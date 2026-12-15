@@ -1,0 +1,330 @@
+{
+  "startedAt": "2026-12-15T13:32:46.144Z",
+  "project": "E:\\KamGame\\Mimi\\build\\wechatgame",
+  "checks": [
+    {
+      "name": "WeChat DevTools logged in",
+      "ok": true,
+      "detail": "郑珂"
+    },
+    {
+      "name": "campaign resets to level 1",
+      "ok": true,
+      "detail": {
+        "unlocked": 1,
+        "current": 1,
+        "completed": false
+      }
+    },
+    {
+      "name": "garden HUD clears capsule",
+      "ok": true,
+      "detail": 82
+    },
+    {
+      "name": "custom font loaded (TangYuan subset)",
+      "ok": true,
+      "detail": "\"MimiRoundedSubset\", KaiTi, STKaiti, \"Microsoft YaHei\", sans-serif"
+    },
+    {
+      "name": "font weight normal",
+      "ok": true,
+      "detail": "normal"
+    },
+    {
+      "name": "WeChat env develop + diagnostics",
+      "ok": true,
+      "detail": "develop"
+    },
+    {
+      "name": "safe area: content clears capsule",
+      "ok": true,
+      "detail": {
+        "content": {
+          "left": 9.6484375,
+          "top": 80,
+          "width": 370.703125,
+          "height": 730,
+          "scale": 0.712890625
+        },
+        "safe": {
+          "left": 0,
+          "top": 80,
+          "right": 390,
+          "bottom": 810,
+          "width": 390,
+          "height": 730
+        }
+      }
+    },
+    {
+      "name": "simulator screen 390x844",
+      "ok": true,
+      "detail": {
+        "w": 390,
+        "h": 844
+      }
+    },
+    {
+      "name": "home layout clears capsule and fits safe area",
+      "ok": true,
+      "detail": {
+        "y0": 80,
+        "bottom": 810,
+        "u": 0.9492847854356307
+      }
+    },
+    {
+      "name": "home entries show lightweight hints",
+      "ok": true,
+      "detail": "猫咪养成暂未开放"
+    },
+    {
+      "name": "home cats react to touch",
+      "ok": true,
+      "detail": [
+        {
+          "name": "奶牛猫",
+          "active": true
+        },
+        {
+          "name": "布偶猫",
+          "active": false
+        }
+      ]
+    },
+    {
+      "name": "home level nav opens level map",
+      "ok": true,
+      "detail": {
+        "selector": true
+      }
+    },
+    {
+      "name": "locked level cannot start",
+      "ok": true,
+      "detail": {
+        "mode": "home",
+        "selector": true
+      }
+    },
+    {
+      "name": "home main button enters level 1",
+      "ok": true,
+      "detail": {
+        "mode": "battle",
+        "level": 0,
+        "goal": "boxes",
+        "moves": 15,
+        "stock": [
+          3,
+          3,
+          2,
+          2
+        ]
+      }
+    },
+    {
+      "name": "level 1 starts with tools and 15 moves",
+      "ok": true,
+      "detail": {
+        "moves": 15,
+        "stock": [
+          3,
+          3,
+          2,
+          2
+        ]
+      }
+    },
+    {
+      "name": "courtyard home is first screen",
+      "ok": true,
+      "detail": {}
+    },
+    {
+      "name": "campaign level starts with 15 moves and four tools",
+      "ok": true,
+      "detail": {
+        "level": 0,
+        "moves": 15,
+        "stock": [
+          3,
+          3,
+          2,
+          2
+        ]
+      }
+    },
+    {
+      "name": "hammer opens a box and costs one move",
+      "ok": true,
+      "detail": {
+        "moves": 14,
+        "hp": 6,
+        "stock": [
+          3,
+          2,
+          2,
+          2
+        ]
+      }
+    },
+    {
+      "name": "shuffle keeps the piece multiset and costs one move",
+      "ok": true,
+      "detail": {
+        "moves": 14,
+        "stock": [
+          2,
+          3,
+          2,
+          2
+        ]
+      }
+    },
+    {
+      "name": "row tool costs one move",
+      "ok": true,
+      "detail": {
+        "moves": 13,
+        "stock": [
+          2,
+          3,
+          1,
+          2
+        ]
+      }
+    },
+    {
+      "name": "level victory content",
+      "ok": true,
+      "detail": {
+        "title": "关卡胜利",
+        "heading": "第 1 关",
+        "rows": [
+          {
+            "icon": "box",
+            "label": "拆除纸箱",
+            "value": "7 / 7"
+          },
+          {
+            "icon": "paw",
+            "label": "剩余步数",
+            "value": "10 步"
+          }
+        ],
+        "next": "下一关",
+        "cat": 0
+      }
+    },
+    {
+      "name": "level win unlocks level 2",
+      "ok": true,
+      "detail": {
+        "unlocked": 2,
+        "current": 2,
+        "completed": false
+      }
+    },
+    {
+      "name": "level 2 starts after victory",
+      "ok": true,
+      "detail": {
+        "level": 1,
+        "moves": 15,
+        "stock": [
+          3,
+          3,
+          2,
+          2
+        ],
+        "progress": {
+          "unlocked": 2,
+          "current": 2,
+          "completed": false
+        }
+      }
+    },
+    {
+      "name": "progress persisted to storage",
+      "ok": true,
+      "detail": {
+        "unlocked": 2,
+        "current": 2,
+        "completed": false
+      }
+    },
+    {
+      "name": "pause button pauses",
+      "ok": true,
+      "detail": {}
+    },
+    {
+      "name": "tap resumes from pause",
+      "ok": true,
+      "detail": {}
+    },
+    {
+      "name": "pause card has a small home exit",
+      "ok": true,
+      "detail": {
+        "mode": "home"
+      }
+    },
+    {
+      "name": "home restarts the saved level after pause exit",
+      "ok": true,
+      "detail": {
+        "mode": "battle",
+        "level": 1,
+        "moves": 15,
+        "paused": false,
+        "stock": [
+          3,
+          3,
+          2,
+          2
+        ]
+      }
+    },
+    {
+      "name": "no captured runtime errors",
+      "ok": true,
+      "detail": []
+    },
+    {
+      "name": "simulator console has no error lines",
+      "ok": true
+    }
+  ],
+  "shots": [
+    {
+      "file": "E:\\KamGame\\outputs\\Mimi\\wechat-test\\screens-2026-12-15T13-32-46-143Z\\01-home.jpg",
+      "width": 149,
+      "height": 321,
+      "sha256": "a89d8f3ae83e403936e410bda104cbe7d87e892f288b002c1ce9bbfea6498ebd"
+    },
+    {
+      "file": "E:\\KamGame\\outputs\\Mimi\\wechat-test\\screens-2026-12-15T13-32-46-143Z\\02-battle-start.jpg",
+      "width": 149,
+      "height": 321,
+      "sha256": "d4335026017345b4724fbd9b9c17d359847de65833d940d45654e4d39b11162b"
+    },
+    {
+      "file": "E:\\KamGame\\outputs\\Mimi\\wechat-test\\screens-2026-12-15T13-32-46-143Z\\03-level-victory.jpg",
+      "width": 149,
+      "height": 321,
+      "sha256": "60c15341b21e3d4a876de964ed71f07c8e00437824fec92fbdb40f77edf91adb"
+    },
+    {
+      "file": "E:\\KamGame\\outputs\\Mimi\\wechat-test\\screens-2026-12-15T13-32-46-143Z\\04-paused.jpg",
+      "width": 149,
+      "height": 321,
+      "sha256": "e62c7d40a965028b855a5db6b71e84c78143c603a42c3f21d3343655509ef688"
+    }
+  ],
+  "perf": [],
+  "attacks": [],
+  "finishedAt": "2026-12-15T13:35:11.390Z"
+}

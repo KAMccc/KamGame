@@ -38,7 +38,7 @@
 
 ## 开发与复验
 
-[Levels.ts](../../assets/scripts/Levels.ts) 管理 20 关数据、固定障碍、分段掉落、伙伴和目标。[Session.ts](../../assets/scripts/Session.ts) 处理输入、出招、逐击结算及胜负，收集目标与额外奖励在招式最后一击结算。[Game.ts](../../assets/scripts/Game.ts) 通过可选 LevelView 接入棋盘和按钮。[LevelView.ts](../../assets/scripts/LevelView.ts) 是浏览器与 Cocos/微信共用的 Canvas 视图，特殊棋子图集位于 `assets/art/levelPieces.png`。0.5.0 主线由 [FourPaws.ts](../../assets/scripts/FourPaws.ts) 和 [browser.ts](../../tools/browser.ts) 传入 campaign 模式；字体子集已扩到 404/404。微信主线完成构建/审计与上传，本轮按用户要求未跑完整模拟器回归。当前战斗仍用灰毛团，[怪物会话提示词](monster-brief.md)单独交付。
+[Levels.ts](../../assets/scripts/Levels.ts) 管理 20 关数据、固定障碍、分段掉落、伙伴和目标。[Session.ts](../../assets/scripts/Session.ts) 处理输入、出招、逐击结算及胜负，收集目标与额外奖励在招式最后一击结算。[Game.ts](../../assets/scripts/Game.ts) 通过可选 LevelView 接入棋盘和按钮。[LevelView.ts](../../assets/scripts/LevelView.ts) 是浏览器与 Cocos/微信共用的 Canvas 视图，特殊棋子图集位于 `assets/art/levelPieces.png`。0.5.0 主线由 [FourPaws.ts](../../assets/scripts/FourPaws.ts) 和 [browser.ts](../../tools/browser.ts) 传入 campaign 模式；字体子集已扩到 404/404。微信主线完成构建/审计与上传；发布后补测：浏览器 `npm test`、`test:levels`、`test:archive` 全过，微信主线专项 30 项 0 失败、完整模拟器 121 项 0 失败（详见[证据](../wechat/evidence/mainline-sim-2026-12-15/README.md)）。当前战斗仍用灰毛团，[怪物会话提示词](monster-brief.md)单独交付。
 
 - `npm run test:levels` 执行类型检查、构建、[规则测试](../../tests/levels.cjs)与[浏览器触摸](../../tests/levels-browser.cjs)，输出位于[本地截图目录](../../preview/levels/)。检查二十关、猫头鹰随机清一种猫、两种伙伴、失败重试、末步胜利、拆箱关不配猫头鹰、自由切关、暂停、自动恢复可玩组合和实时出招。
 - [关卡路线](../../tests/level-routes.cjs)按每一步当前盘面的格索引记录，左上 0，右下 80；二十关各一条，均不点猫头鹰，另留第 5 关零鱼路线。前四关示例分别用 5、5、7、7 步。第五关的追鱼路线第 9 步集齐，累计从 66 到 116，包含本招 20 和追加 30，第 11 步过关、余 10 步；零鱼路线第 12 步过关、余 9 步。第 16 关使用种子 7 的不点猫头鹰路线。所有 20 条主路线在各自步数下都恰好余 10 步；仅证明可解与余量，未测真人通关率或最优解。
