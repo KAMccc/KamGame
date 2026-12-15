@@ -13,7 +13,7 @@ const { chromium } = require('playwright-core'),
       await p.addInitScript(() => {
         Math.random = () => 0.4;
       });
-      await p.goto(pathToFileURL(path.resolve(f)).href + '#studio');
+      await p.goto(pathToFileURL(path.resolve(f)).href + '#studio-archive');
       await p.waitForFunction(() => window.loaded);
       const result = await p.evaluate(async () => {
         const cv = document.querySelector('canvas'),

@@ -1,7 +1,9 @@
+import { GardenLayout, boardPoint, gardenPoint, gardenCell, toolAt } from './GardenLayout';
+import { gardenView, GardenPanels } from './Garden';
 import { sunAndMoon } from './SunAndMoon';
 import { ballAndBear } from './BallAndBear';
 import { names, artNames, labels, durations, colors } from './Catalog';
-import { CELL_COUNT, options, group } from './Board';
+import { CELL_COUNT, options, group, toolCells } from './Board';
 import { CLEAR, dropOffset } from './ClearFeedback';
 import { drawSelection, drawBurst } from './ClearDrawing';
 import { CELL, EDGE, LEFT, TOP, cx, cy, gridX, gridY, PREVIEW_SCALE, paintTile } from './Grid';
@@ -9,9 +11,23 @@ import { createSession, Attack } from './Session';
 import { Art } from './Art';
 import { InkPath, clip, roundRect, ellipse } from './Drawing';
 import { Tone } from './Sound';
+import type { LevelRun } from './Levels';
+export interface LevelView {
+  run: LevelRun;
+  board(c: CanvasRenderingContext2D, now: number, idle: boolean): void;
+  faces?: HTMLCanvasElement;
+  cell(c: CanvasRenderingContext2D, id: number, i: number, x: number, y: number, size: number, elapsed: number): void;
+  effects(c: CanvasRenderingContext2D, elapsed: number): void;
+  hud(c: CanvasRenderingContext2D, g: GardenLayout, state: ReturnType<typeof createSession>['state']): void;
+  reward(c: CanvasRenderingContext2D, g: GardenLayout, bonus: number, age: number): void;
+  navigate(g: GardenLayout, u: number, v: number, won: boolean, lost: boolean): number | undefined;
+}
 export interface GameOptions {
+  levels?: LevelView;
   /** Dev/test builds expose inspect/debug/key; release builds only return the core API. */
   dev?: boolean;
+  garden?: GardenLayout;
+  panels?: GardenPanels;
   /** Cocos renders settled tiles. Keep transient effects in the composited canvas. */
   boardLayer?: { sync(board: number[] | null): void };
   sound?: boolean;
@@ -32,6 +48,11 @@ export interface GameDebug {
 }
 export interface GameApi {
   clickAt(x: number, y: number): void;
+  press(x: number, y: number): void;
+  aim(x: number, y: number): void;
+  release(x: number, y: number): void;
+  cancelAim(): void;
+  resize(g: GardenLayout): void;
   tick(dt: number): void;
   render(): void;
   init(sandbox?: boolean): void;
@@ -57,6 +78,8 @@ export function createGame(
   const fontWeight = opts.fontWeight || 'bold';
   const font = (size: number) => fontWeight + ' ' + size + 'px ' + fontStack;
   const session = createSession({
+    levels: opts.levels?.run,
+    garden: !!opts.garden,
     sound: opts.sound,
     playTone,
     onSoundChange: opts.onSoundChange,
@@ -64,6 +87,9 @@ export function createGame(
     onIdleReset: () => duo.rests.reset(),
   });
   const { state, init, clickAt, setSound, start, preview } = session;
+  let layout = opts.garden;
+  const main = () => !!layout && state.free && !state.showing;
+  const garden = layout ? gardenView(c, A.garden, state, makeCanvas, font, opts.panels) : null;
   // Some Canvas 2D implementations (older iOS WKWebView) ignore the CSS filter
   // property. Probe once and omit the flash if unavailable.
   const supportsFilter = (() => {
@@ -252,8 +278,12 @@ export function createGame(
     const u = clamp((t - 48) / (a.delay - 48));
     if (u <= 0 || u >= 1) return;
     const p = 1 - (1 - u) ** 2,
-      ix = tileX(a.i),
-      iy = tileY(a.i),
+      ix = main()
+        ? (layout.boardLeft + cx(a.i) * layout.gridScale - layout.battleLeft) / layout.battleScale
+        : tileX(a.i),
+      iy = main()
+        ? (layout.boardTop + cy(a.i) * layout.gridScale - layout.battleTop) / layout.battleScale
+        : tileY(a.i),
       x = mix(ix, 123, p),
       y = mix(iy, 344, p) - Math.sin(u * Math.PI) * 85;
     const z = 0.31 + 0.69 * ease(u);
@@ -277,23 +307,39 @@ export function createGame(
   function grid(t: number) {
     const { attack, over, showing, now, started, s, queue, badtime, wrong } = state;
     const a = attack;
-    const preview = !a && !over && !showing && now - started > 3500;
+    const preview = !opts.levels && !a && !over && !showing && !state.won && state.tool < 0 && now - started > 3500;
     if (preview && (hintBoard !== s.b || hintTurn !== s.turn)) {
       hintBoard = s.b;
       hintTurn = s.turn;
       hint = options(s)[0]?.g || [];
     }
     const hi = preview ? hint[0] : null;
-    const marked = preview ? hint : queue >= 0 ? group(s.b, queue) : [];
-    box(LEFT - 5, TOP - 5, EDGE + 10, EDGE + 10, 20, '#b7b989');
+    const marked =
+      state.tool > 0
+        ? toolCells(state.tool, state.target)
+        : preview
+          ? hint
+          : queue >= 0
+            ? group(s.b, queue)
+            : [];
+    if (!main()) box(LEFT - 5, TOP - 5, EDGE + 10, EDGE + 10, 20, '#b7b989');
     const native =
-      opts.boardLayer && !showing && !a && !over && !state.paused && !marked.length && now - badtime >= 300;
+      !opts.levels &&
+      opts.boardLayer &&
+      main() &&
+      now - state.shuffledAt >= 310 &&
+      !a &&
+      !over &&
+      !state.paused &&
+      !marked.length &&
+      now - badtime >= 300;
     opts.boardLayer?.sync(native ? s.b : null);
     if (native) return;
     c.save();
     c.beginPath();
     roundRect(c, LEFT - 5, TOP - 5, EDGE + 10, EDGE + 10, 20);
     c.clip();
+    opts.levels?.board(c, now, !a && !over && !state.won);
     for (let i = 0; i < CELL_COUNT; i++) {
       let x = cx(i),
         y = cy(i),
@@ -301,7 +347,9 @@ export function createGame(
       if (a && t < CLEAR.drop && a.g.includes(i)) continue;
       const cat = a && t < CLEAR.drop ? a.old[i] : s.b[i];
       if (a && t >= CLEAR.drop && a.from[i] !== i) y += dropOffset(t, i, a.from[i], CELL);
+      if (a && t >= CLEAR.drop && opts.levels?.run.spawned.has(i)) z = ease((t - CLEAR.drop) / 230);
       if (now - badtime < 300 && i === wrong) x += 3 * Math.sin((now - badtime) * 0.07);
+      if (now - state.shuffledAt < 310) z = 1 - 0.35 * Math.sin((Math.PI * (now - state.shuffledAt)) / 310);
       const glow = marked.includes(i);
       if (glow) {
         const wave = Math.sin(now * 0.008);
@@ -315,13 +363,16 @@ export function createGame(
         c.save();
         c.beginPath();
         const size = (CELL - 2) * z;
-        roundRect(c, x - size / 2, y - size / 2, size, size, 13 * z);
+        roundRect(c, x - size / 2, y - size / 2, size, size, (opts.levels?.faces && cat < 0 ? 6 : 13) * z);
         c.clip();
-        tile(cat, x - size / 2, y - size / 2, size, size);
+        if (state.target >= 0 && !glow) c.globalAlpha = 0.48;
+        if (cat >= 0) tile(cat, x - size / 2, y - size / 2, size, size);
+        opts.levels?.cell(c, cat, i, x, y, size, t);
         c.restore();
       }
     }
-    if (a && t < CLEAR.drop) drawSelection(c, a, t, tile);
+    if (a && t < CLEAR.drop) drawSelection(c, a, t, tile, opts.levels?.run.action === 'rabbit');
+    if (a) opts.levels?.effects(c, t);
     if (a) drawBurst(c, a, t, font);
     c.restore();
     if (hi != null && preview) {
@@ -519,7 +570,10 @@ export function createGame(
   const tileX = (i) => gridX(cx(i), state.showing),
     tileY = (i) => gridY(cy(i), state.showing);
   function tile(id, x, y, w, h) {
-    paintTile(c, A, id, x, y, w, h);
+    const faces = opts.levels?.faces;
+    if (faces) c.drawImage(faces, 128 * id, 0, 128, 128, x, y, w, h);
+    else if (main()) c.drawImage(A.garden, 2 * (10 + 80 * id), 1636, 128, 128, x, y, w, h);
+    else paintTile(c, A, id, x, y, w, h);
   }
   function controls() {
     const { showing, free, sound, selected, stage, auto, rate } = state;
@@ -563,7 +617,7 @@ export function createGame(
   function tick(dt: number) {
     if (state.paused) return;
     session.tick(dt);
-    duo.rests.update();
+    if (!state.won) duo.rests.update();
   }
 
   const duo = ballAndBear(stageView, effects);
@@ -638,7 +692,9 @@ export function createGame(
       if (k !== 4) {
         const X = 436 - (j % 2) * 66,
           Y = 146 - 28 * ease(age / 250) - (j % 2) * 9;
-        alpha(clamp((326 - age) / 133), () => txt('−' + h.d, X, Y, [39, 57, 40, 39][k], colors[active], 6));
+        alpha(clamp((326 - age) / 133), () =>
+          txt((main() ? '+' : '−') + h.d, X, Y, [39, 57, 40, 39][k], colors[active], 6)
+        );
       }
     }
   }
@@ -652,16 +708,42 @@ export function createGame(
         .reverse()
         .find((h) => h.done),
       age = lastHit ? t - lastHit.t : 999;
-    c.setTransform(scale, 0, 0, scale, 0, 0);
-    c.drawImage(bg, 0, 0, 520, 1024);
-    const hp = lastHit ? mix(lastHit.hp0, s.hp, ease(age / 145)) : s.hp;
-    txt(showing ? names[active] : free ? '第 ' + s.round + ' 波' : '剩 ' + s.moves + ' 步', 76, 42, 27);
-    box(145, 27, 291, 30, 15, '#cda982');
-    if (hp > 0) box(145, 27, 291 * clamp(hp / s.max), 30, 15, '#d9653f');
-    txt(s.hp + ' / ' + s.max, 290, 43, 23, '#fffcef');
-    box(467, 29, 8, 26, 4, '#604022');
-    box(481, 29, 8, 26, 4, '#604022');
+    const live = main();
+    const g = layout;
+    function base() {
+      c.setTransform(scale, 0, 0, scale, 0, 0);
+      if (live) {
+        c.translate(g.x, 0);
+        c.scale(g.sx, g.sy);
+      } else if (g) {
+        const p = g.preview;
+        c.translate(p.x, p.y);
+        c.scale(p.sx, p.sy);
+      }
+    }
+    base();
+    if (live) {
+      garden.backdrop(g);
+    } else {
+      opts.panels?.hide();
+      if (g) {
+        c.fillStyle = '#3c5f50';
+        c.fillRect(-5000, -5000, 10520, 11024);
+      }
+      c.drawImage(bg, 0, 0, 520, 1024);
+      const hp = lastHit ? mix(lastHit.hp0, s.hp, ease(age / 145)) : s.hp;
+      txt(showing ? names[active] : free ? '第 ' + s.round + ' 波' : '剩 ' + s.moves + ' 步', 76, 42, 27);
+      box(145, 27, 291, 30, 15, '#cda982');
+      if (hp > 0) box(145, 27, 291 * clamp(hp / s.max), 30, 15, '#d9653f');
+      txt(s.hp + ' / ' + s.max, 290, 43, 23, '#fffcef');
+      box(467, 29, 8, 26, 4, '#604022');
+      box(481, 29, 8, 26, 4, '#604022');
+    }
     c.save();
+    if (live) {
+      c.translate(g.battleLeft, g.battleTop);
+      c.scale(g.battleScale, g.battleScale);
+    }
     c.beginPath();
     c.rect(0, 77, 520, 281);
     c.clip();
@@ -688,24 +770,46 @@ export function createGame(
       const j = [1.4, 6, 2.9, 4, 9][k] * (1 - age / 170);
       c.translate(j * sin(age * 0.109), j * cos(age * 0.13));
     }
-    enemy(t);
-    battle(t);
+    if (live && !attack) {
+      // Keep the idle silhouettes large and clear, including on compact screens.
+      c.save();
+      c.translate(410, 344);
+      c.scale(1.17, 1.17);
+      c.translate(-410, -344);
+      enemy(t);
+      c.restore();
+      c.save();
+      c.translate(121, 344);
+      c.scale(1.1, 1.1);
+      c.translate(-121, -344);
+      battle(t);
+      c.restore();
+    } else {
+      enemy(t);
+      battle(t);
+    }
     impacts(t);
     c.restore();
-    const n = attack?.g.length;
-    let title =
-      now - badtime < 710
-        ? '两只相连才能出击'
-        : queue >= 0
-          ? '下一击 · ' + names[s.b[queue]]
-          : attack
-            ? artNames[active][k] + '   /   ' + n + ' 只'
-            : showing
-              ? artNames[active][stage] + '   /   ' + labels[stage] + ' 只'
-              : '点相连的同种猫咪出击';
-    if (rate < 1) title = '½   ' + title;
-    txt(title, 260, 378, 23, colors[active], 3);
+    if (!live) {
+      const n = attack?.g.length;
+      let title =
+        now - badtime < 710
+          ? '两只相连才能出击'
+          : queue >= 0
+            ? '下一击 · ' + names[s.b[queue]]
+            : attack
+              ? artNames[active][k] + '   /   ' + n + ' 只'
+              : showing
+                ? artNames[active][stage] + '   /   ' + labels[stage] + ' 只'
+                : '点相连的同种猫咪出击';
+      if (rate < 1) title = '½   ' + title;
+      txt(title, 260, 378, 23, colors[active], 3);
+    }
     c.save();
+    if (live) {
+      c.translate(g.boardLeft, g.boardTop);
+      c.scale(g.gridScale, g.gridScale);
+    }
     if (showing) {
       c.translate(260, 401);
       c.scale(PREVIEW_SCALE, PREVIEW_SCALE);
@@ -713,15 +817,26 @@ export function createGame(
     }
     grid(elapsed);
     c.restore();
-    if (attack && t < 0) fromTile(attack, elapsed);
-
-    controls();
+    if (live) {
+      garden.controls(g, !opts.levels && !paused && k !== 4, !!opts.levels);
+      opts.levels?.hud(c, g, state);
+    } else controls();
+    if (attack && t < 0) {
+      c.save();
+      if (live) {
+        c.translate(g.battleLeft, g.battleTop);
+        c.scale(g.battleScale, g.battleScale);
+      }
+      fromTile(attack, elapsed);
+      c.restore();
+    }
+    if (live) c.setTransform(scale, 0, 0, scale, 0, 0);
     if (k === 4) {
       alpha(gate(t, 0, 440, 130), () => {
         for (let j = 0; j < attack.g.length; j++) {
           const i = attack.g[j],
-            x = tileX(i),
-            y = tileY(i),
+            x = live ? g.board.x + cx(i) * g.board.sx : tileX(i),
+            y = live ? g.board.y + cy(i) * g.board.sy : tileY(i),
             u = zone(t, j * 9, 340 + j * 5);
           const X = mix(x, 260, u),
             Y = mix(y, 317, u);
@@ -734,9 +849,17 @@ export function createGame(
       else sunsetScene(t);
       const damageAge = age - (active === 3 ? 240 : 0);
       if (damageAge < 633)
-        alpha(gate(damageAge, 112, 633, 96), () => txt('−' + attack.d, 387, 149, 69, '#bf3414', 7));
+        alpha(gate(damageAge, 112, 633, 96), () =>
+          txt((main() ? '+' : '−') + attack.d, 387, 149, 69, '#bf3414', 7)
+        );
     }
-    if (paused || over) {
+    if (live && opts.levels?.run.bonus && attack && attack.hits.every((hit) => hit.done)) {
+      c.save();
+      base();
+      opts.levels.reward(c, g, opts.levels.run.bonus, age);
+      c.restore();
+    }
+    if (paused || (over && !opts.levels)) {
       box(0, 0, 520, 1024, 0, '#31251d66');
       box(68, 407, 384, 183, 26, '#fff4da');
       txt(paused ? '暂停休息' : over, 260, 465, 40);
@@ -744,11 +867,83 @@ export function createGame(
     }
   }
 
+  // Player input is normalized to the host texture, then inverted through the
+  // same per-region transforms used for the scene and the native grid.
+  let aiming = false;
+  function tap(x: number, y: number) {
+    const g = layout;
+    if (!g || state.paused) return clickAt(x, y);
+    if (!main()) {
+      const p = g.preview;
+      const px = (x - p.x) / p.sx,
+        py = (y - p.y) / p.sy;
+      if (px >= 0 && px < 520 && py >= 0 && py < 1024) clickAt(px, py);
+      return;
+    }
+    const { x: u, y: v } = gardenPoint(g, x, y);
+    if (opts.levels) {
+      const index = opts.levels.navigate(g, u, v, state.won, !!state.over);
+      if (index !== undefined && !state.attack) {
+        opts.levels.run.index = index;
+        init();
+        return;
+      }
+      if (state.won || state.over) return;
+    }
+    if (state.won) {
+      const z = g.battleScale / 0.82;
+      if (u >= 284 - 73 * z && u <= 284 + 57 * z && v >= g.ground - 53 * z && v <= g.ground - 5 * z)
+        session.nextWave();
+      return;
+    }
+    if (v >= g.hud - 3 && v < g.hud + 47) {
+      if (u >= 9 && u <= 60) clickAt(480, 42);
+      if (u >= 63 && u <= 113) session.toggleSound();
+      return;
+    }
+    const id = toolAt(g, u, v);
+    if (id >= 0) {
+      session.chooseTool(id);
+      return;
+    }
+    const i = gardenCell(g, x, y);
+    if (i >= 0) {
+      const p = boardPoint(g, x, y);
+      clickAt(p.x, p.y);
+    }
+  }
+  function cancelAim() {
+    aiming = false;
+    session.aim(-1);
+  }
+  function press(x: number, y: number) {
+    cancelAim();
+    if (main() && !state.paused && state.tool > 0 && gardenCell(layout, x, y) >= 0) {
+      aiming = true;
+      session.aim(gardenCell(layout, x, y));
+    } else tap(x, y);
+  }
+  function aim(x: number, y: number) {
+    if (aiming) session.aim(gardenCell(layout, x, y));
+  }
+  function release(x: number, y: number) {
+    if (!aiming) return;
+    cancelAim();
+    if (gardenCell(layout, x, y) >= 0 && !state.paused && state.tool > 0) tap(x, y);
+  }
   paper();
   init();
   render();
   const core: GameApi = {
-    clickAt,
+    clickAt: tap,
+    press,
+    aim,
+    release,
+    cancelAim,
+    resize(g) {
+      cancelAim();
+      layout = g;
+    },
     tick,
     render,
     init,
@@ -764,7 +959,7 @@ export function createGame(
     key: session.key,
     currentAttack: () => state.attack,
     inspect() {
-      return { ...state, rest: duo.rests.state(), options: options(state.s) };
+      return { ...state, layout, rest: duo.rests.state(), options: options(state.s), level: opts.levels?.run };
     },
     resting() {
       return duo.rests.state().which >= 0;
@@ -777,8 +972,8 @@ export function createGame(
       start,
       preview,
       rests: duo.rests,
-      cx,
-      cy,
+      cx: (i) => (main() ? layout.board.x + cx(i) * layout.board.sx : cx(i)),
+      cy: (i) => (main() ? layout.board.y + cy(i) * layout.board.sy : cy(i)),
       setActive: session.setActive,
     },
   };

@@ -1,7 +1,7 @@
 # 微信发布资料与用户确认清单（《喵了个咪 · 四猫出击》）
 
 > 范围：`E:\KamGame\Mimi`，截至 2026-12-14。研究结论见 [compliance-and-release.md](compliance-and-release.md)；调试功能处理见 [debug-features-release-plan.md](debug-features-release-plan.md)；素材规格与文案草案见 [release-assets-and-copy-drafts.md](release-assets-and-copy-drafts.md)。
-> **进展更新（2026-12-15 上午）**：本机微信开发者工具 2.02.2608070 已由用户扫码登录（账号「郑珂」），`get_user_appids` 可见 `wx66cd1cd31cf399f8`；工程已完成构建、资源压缩/分包、模拟器自动化回归（84/84 检查）与体积审计（主包 1.83 MiB / 总包 10.13 MiB）；**开发体验版 0.2.0 已于 2026-12-15 10:30 上传成功**（管理员确认，回执 `outputs/Mimi/upload/upload-0.2.0.json`），手机预览已推送并生成二维码。**仍未执行**：正式提审、公开发布、微信认证、备案、付费或账号主体变更。当前状态与后续步骤以 [release-runbook.md](release-runbook.md) 为准。
+> **进展更新（2026-12-15 傍晚）**：本机微信开发者工具 2.02.2608070 已由用户扫码登录（账号「郑珂」），`get_user_appids` 可见 `wx66cd1cd31cf399f8`；工程已接入[庭院主界面](../ui/README.md)并完成构建、素材压缩/分包与模拟器回归（主包 1.85 MiB / art 8.65 MiB / 总包 10.50 MiB，22 张素材）。**开发版 0.4.0 已于 2026-12-15 17:29 上传成功**（管理员确认，回执 `outputs/Mimi/upload/upload-0.4.0.json`）；历史开发版 0.3.0/0.2.0 回执同在 `outputs/Mimi/upload/`。**仍未执行**：正式提审、公开发布、微信认证、备案、付费或账号主体变更。当前状态与后续步骤以 [release-runbook.md](release-runbook.md) 为准。
 > 本清单用于 lead/用户确认；子代理不直接向用户提问。用户只需按 §9 模板回复，或直接在 MP 后台核对后回传截图/文字。
 
 ---

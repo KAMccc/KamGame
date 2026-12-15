@@ -6,7 +6,10 @@ const path = require('node:path');
 const { buildSync } = require('esbuild');
 
 const code = buildSync({
-  entryPoints: [path.resolve('assets/scripts/Layout.ts')],
+  stdin: {
+    contents: 'export * from "./assets/scripts/Layout";export * from "./assets/scripts/GardenLayout";',
+    resolveDir: process.cwd(),
+  },
   bundle: true,
   write: false,
   format: 'cjs',
@@ -21,31 +24,66 @@ const { computeLayout, screenToGame, DESIGN_WIDTH, DESIGN_HEIGHT } = mod.exports
 const devices = [
   {
     name: 'iPhone 12/13 (simulator 390x844)',
-    metrics: { width: 390, height: 844, safeArea: { top: 47, left: 0, right: 390, bottom: 810 }, capsule: { top: 44, bottom: 76, left: 292, right: 380 } },
+    metrics: {
+      width: 390,
+      height: 844,
+      safeArea: { top: 47, left: 0, right: 390, bottom: 810 },
+      capsule: { top: 44, bottom: 76, left: 292, right: 380 },
+    },
   },
   {
     name: 'iPhone SE 375x667',
-    metrics: { width: 375, height: 667, safeArea: { top: 20, left: 0, right: 375, bottom: 667 }, capsule: { top: 24, bottom: 56, left: 278, right: 365 } },
+    metrics: {
+      width: 375,
+      height: 667,
+      safeArea: { top: 20, left: 0, right: 375, bottom: 667 },
+      capsule: { top: 24, bottom: 56, left: 278, right: 365 },
+    },
   },
   {
     name: 'iPhone 14 Pro Max 430x932',
-    metrics: { width: 430, height: 932, safeArea: { top: 59, left: 0, right: 430, bottom: 898 }, capsule: { top: 54, bottom: 86, left: 332, right: 420 } },
+    metrics: {
+      width: 430,
+      height: 932,
+      safeArea: { top: 59, left: 0, right: 430, bottom: 898 },
+      capsule: { top: 54, bottom: 86, left: 332, right: 420 },
+    },
   },
   {
     name: 'Android 360x800',
-    metrics: { width: 360, height: 800, safeArea: { top: 24, left: 0, right: 360, bottom: 776 }, capsule: { top: 32, bottom: 64, left: 270, right: 346 } },
+    metrics: {
+      width: 360,
+      height: 800,
+      safeArea: { top: 24, left: 0, right: 360, bottom: 776 },
+      capsule: { top: 32, bottom: 64, left: 270, right: 346 },
+    },
   },
   {
     name: 'Android 412x915',
-    metrics: { width: 412, height: 915, safeArea: { top: 28, left: 0, right: 412, bottom: 887 }, capsule: { top: 36, bottom: 70, left: 316, right: 398 } },
+    metrics: {
+      width: 412,
+      height: 915,
+      safeArea: { top: 28, left: 0, right: 412, bottom: 887 },
+      capsule: { top: 36, bottom: 70, left: 316, right: 398 },
+    },
   },
   {
     name: 'iPad 768x1024',
-    metrics: { width: 768, height: 1024, safeArea: { top: 24, left: 0, right: 768, bottom: 1000 }, capsule: { top: 24, bottom: 56, left: 680, right: 756 } },
+    metrics: {
+      width: 768,
+      height: 1024,
+      safeArea: { top: 24, left: 0, right: 768, bottom: 1000 },
+      capsule: { top: 24, bottom: 56, left: 680, right: 756 },
+    },
   },
   {
     name: 'Short 360x640',
-    metrics: { width: 360, height: 640, safeArea: { top: 24, left: 0, right: 360, bottom: 640 }, capsule: { top: 28, bottom: 60, left: 268, right: 348 } },
+    metrics: {
+      width: 360,
+      height: 640,
+      safeArea: { top: 24, left: 0, right: 360, bottom: 640 },
+      capsule: { top: 28, bottom: 60, left: 268, right: 348 },
+    },
   },
   {
     name: 'Desktop web 520x1024',
@@ -54,6 +92,20 @@ const devices = [
 ];
 
 for (const { name, metrics } of devices) {
+  const { gardenLayout, gardenCell, toolAt } = mod.exports;
+  const g = gardenLayout(metrics);
+  const before = metrics.safeArea?.top || 0;
+  assert(g.hud * g.u >= Math.max(before, metrics.capsule?.bottom || 0), name + ' garden HUD');
+  assert(g.foot * g.u <= (metrics.safeArea?.bottom || metrics.height) + 0.01, name + ' home indicator');
+  assert(g.grid + 384 <= g.tools - 18 * g.footScale + 0.01, name + ' board frame clearance');
+  assert(g.ground - g.hud > g.battleScale * 180 + 40, name + ' stage clearance');
+  assert(Math.abs((g.board.sx * g.w) / 520 - (g.board.sy * g.h) / 1024) < 1e-6, name + ' square cells');
+  for (let i = 0; i < 81; i++) {
+    const x = g.x + (10 + (((i % 9) + 0.5) * 370) / 9) * g.sx;
+    const y = (g.grid + ((Math.floor(i / 9) + 0.5) * 370) / 9) * g.sy;
+    assert.equal(gardenCell(g, x, y), i, name + ' touch ' + i);
+  }
+  for (let i = 0; i < 4; i++) assert.equal(toolAt(g, 54 + 94 * i, g.tools + 30), i);
   const layout = computeLayout(metrics);
   const { content, safe, viewScale, boardX, boardY, boardScale } = layout;
   // Content stays inside the safe area, with the capsule bottom cleared by 4px.

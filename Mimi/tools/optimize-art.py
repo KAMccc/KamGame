@@ -34,7 +34,7 @@ from PIL import Image
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 
-# Per-asset settings (all 21 keys, from assets/scripts/Art.ts).
+# Per-asset settings (all 22 keys, from assets/scripts/Art.ts).
 RECIPE = {
     "B": {"pngquant": "--quality=65-90 --speed 1 --strip", "pic_jpeg_q": 95, "pic_jpeg_444": True},
     "C": {"jpeg_q": 95, "jpeg_444": True, "mask": "rgba"},
@@ -179,8 +179,8 @@ def main():
     src_dir = find_src(args.src)
     out_root = os.path.abspath(args.out)
     keys = sorted(os.path.basename(p)[:-4] for p in glob.glob(os.path.join(src_dir, "*.png")))
-    if len(keys) != 21:
-        sys.exit("expected 21 source PNGs in %s, found %d" % (src_dir, len(keys)))
+    if len(keys) != 22:
+        sys.exit("expected 22 source PNGs in %s, found %d" % (src_dir, len(keys)))
     pngquant = find_tool("pngquant", args.tools)
     oxipng = find_tool("oxipng", args.tools)
     prebuilt = args.prebuilt

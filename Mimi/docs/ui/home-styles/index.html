@@ -1,0 +1,176 @@
+<!doctype html>
+<html lang="zh-CN">
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>四猫小院 · 第二轮选稿</title>
+  <style>
+    * {
+      box-sizing: border-box;
+    }
+    body {
+      margin: 0;
+      background: #f8f4ec;
+      color: #372f26;
+      font:
+        15px system-ui,
+        sans-serif;
+    }
+    header,
+    main {
+      max-width: 1660px;
+      margin: auto;
+      padding: 0 2.4vw;
+    }
+    header {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 14px;
+      align-items: center;
+      padding-block: 21px;
+    }
+    h1 {
+      font-size: 21px;
+      letter-spacing: 1px;
+      margin: 0 auto 0 0;
+    }
+    select,
+    button {
+      border: 1px solid #d6cfbd;
+      background: #fffdf7;
+      color: #4b5648;
+      border-radius: 22px;
+      padding: 8px 14px;
+      cursor: pointer;
+      font: inherit;
+    }
+    button {
+      background: #296754;
+      color: white;
+      border-color: #296754;
+    }
+    button:hover {
+      background: #20503d;
+    }
+    main {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 1.3vw;
+      justify-items: center;
+    }
+    figure {
+      margin: 0;
+      width: 100%;
+      max-width: max(275px, calc((100dvh - 170px) * 390 / 844));
+    }
+    iframe {
+      display: block;
+      width: 100%;
+      aspect-ratio: 390/844;
+      border: 0;
+      border-radius: 17px;
+      box-shadow: 0 7px 18px #55462d1a;
+    }
+    a {
+      display: block;
+      padding: 14px 4px;
+      text-decoration: none;
+      color: inherit;
+      font-weight: 700;
+      letter-spacing: 0.4px;
+    }
+    a:hover {
+      color: #247256;
+    }
+    span {
+      float: right;
+      font-size: 16px;
+      color: #766c58;
+    }
+    small {
+      display: block;
+      font-weight: 400;
+      color: #756654;
+      margin-top: 5px;
+      font-size: 13px;
+    }
+    @media (max-width: 1140px) {
+      main {
+        grid-template-columns: repeat(2, 1fr);
+        gap: 12px;
+      }
+    }
+    @media (max-width: 590px) {
+      main {
+        grid-template-columns: 1fr;
+      }
+      header {
+        justify-content: center;
+        gap: 10px;
+      }
+      h1 {
+        width: 100%;
+        text-align: center;
+      }
+      figure {
+        max-width: 390px;
+      }
+    }
+  </style>
+  <header>
+    <h1>四猫小院 · 第二轮选稿</h1>
+    <select aria-label="猫咪搭配">
+      <option value="mix">各看一组</option>
+      <option value="01">橘猫 ＋ 暹罗猫</option>
+      <option value="02">橘猫 ＋ 奶牛猫</option>
+      <option value="03">橘猫 ＋ 布偶猫</option>
+      <option value="12">暹罗猫 ＋ 奶牛猫</option>
+      <option value="13">暹罗猫 ＋ 布偶猫</option>
+      <option value="23">奶牛猫 ＋ 布偶猫</option>
+    </select>
+    <button>随机换一组</button>
+  </header>
+  <main></main>
+  <script>
+    const designs = [
+      ['飞鱼浮岛', '点飞艇，放飞纸鱼'],
+      ['橘子营地', '点橘树，摇落橘子'],
+      ['月夜钓星台', '点月亮，看流星划过'],
+      ['翻页森林', '点绘本，让纸蝴蝶飞起来'],
+    ];
+    const select = document.querySelector('select');
+    function refresh() {
+      document.querySelector('main').replaceChildren(
+        ...designs.map(([name, desc], i) => {
+          const fig = document.createElement('figure'),
+            key = 'DEFG'[i];
+          const pair = select.value === 'mix' ? ['12', '03', '13', '02'][i] : select.value;
+          const link = 'scene.html#' + key.toLowerCase() + '-' + pair;
+          fig.innerHTML =
+            '<iframe title="' +
+            name +
+            '" src="' +
+            link +
+            '"></iframe><figcaption><a href="' +
+            link +
+            '" target="_blank"><span>↗</span>' +
+            key +
+            '　' +
+            name +
+            '<small>' +
+            desc +
+            '</small></a></figcaption>';
+          return fig;
+        })
+      );
+    }
+    select.onchange = refresh;
+    document.querySelector('button').onclick = () => {
+      const rest = Array.from(select.options)
+        .slice(1)
+        .filter((o) => !o.selected);
+      select.value = rest[Math.floor(Math.random() * rest.length)].value;
+      refresh();
+    };
+    refresh();
+  </script>
+</html>

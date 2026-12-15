@@ -17,7 +17,7 @@ require('./run.cjs')(async (p) => {
     };
   });
   const bounds = await p.locator('canvas').boundingBox();
-  await p.touchscreen.tap(bounds.x + bounds.width / 2, bounds.y + (666 / 1024) * bounds.height);
+  await p.touchscreen.tap(bounds.x + bounds.width / 2, bounds.y + ((await p.evaluate(()=>cy(40))) / 1024) * bounds.height);
   const audio = await p.evaluate(() => {
     const ctx = document.querySelector('canvas').getContext('2d');
     const original = ctx.fillText;

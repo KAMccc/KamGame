@@ -1,0 +1,100 @@
+<!doctype html>
+<html lang="zh-CN">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>一枝春桃 · 满花胜利</title>
+    <style>
+      * {
+        box-sizing: border-box;
+      }
+      body {
+        background: #f3ebdb;
+        color: #543929;
+        font-family: 'Microsoft YaHei', sans-serif;
+        margin: 0;
+      }
+      main {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 22px;
+        justify-content: center;
+        margin: auto;
+        padding: 18px 0;
+        width: min(100%, 1264px);
+      }
+      article {
+        width: min(390px, 100vw);
+      }
+      h2 {
+        display: flex;
+        align-items: center;
+        gap: 10px;
+        font-size: 20px;
+        letter-spacing: 1px;
+        line-height: 32px;
+        margin: 0 6px 12px;
+      }
+      b {
+        font: 700 18px/30px Georgia;
+        text-align: center;
+        letter-spacing: 0;
+        width: 30px;
+        height: 30px;
+        border-radius: 50%;
+        background: #497558;
+        color: #fff9e1;
+      }
+      article:nth-child(2) b {
+        background: #b6554e;
+      }
+      article:nth-child(3) b {
+        background: #98603c;
+      }
+      small {
+        font-size: 13px;
+        font-weight: 500;
+        letter-spacing: 0;
+        color: #84654d;
+        margin-left: auto;
+      }
+      section {
+        border-radius: 24px;
+        overflow: hidden;
+        box-shadow:
+          0 2px 0 #c4a985,
+          0 8px 15px #9d65321f;
+      }
+      iframe {
+        width: 100%;
+        height: auto;
+        aspect-ratio: 390/844;
+        display: block;
+        border: none;
+      }
+      footer {
+        text-align: center;
+        padding: 4px 12px 22px;
+        color: #79644d;
+        font-size: 14px;
+      }
+    </style>
+  </head>
+  <body>
+    <main>
+      <article>
+        <h2><b>1</b>开局<small>十颗花苞</small></h2>
+        <section><iframe title="开局" src="garden.html?meter=bloom#start"></iframe></section>
+      </article>
+      <article>
+        <h2><b>2</b>战斗中<small>六朵盛开</small></h2>
+        <section><iframe title="战斗中" src="garden.html?meter=bloom#mid"></iframe></section>
+      </article>
+      <article>
+        <h2><b>3</b>满花胜利<small>十朵盛开</small></h2>
+        <section><iframe title="满花胜利" src="garden.html?meter=bloom#win"></iframe></section>
+      </article>
+    </main>
+    <footer>点怪物或花枝预览攻击。花开满后，点「下一波」重新开始。</footer>
+  </body>
+</html>

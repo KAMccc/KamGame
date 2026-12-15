@@ -1,0 +1,654 @@
+<!doctype html>
+<html lang="zh-CN">
+  <meta charset="utf-8" /><meta name="viewport" content="width=device-width, initial-scale=1" /><title>
+    四猫出击 · 春日庭院道具栏设计稿</title
+  ><style>
+    .notch {
+      top: 0;
+      left: 98px;
+      width: 194px;
+      height: 30px;
+      background: #16161a;
+      border-radius: 0 0 19px 19px;
+    }
+    .wx {
+      top: 47px;
+      right: 10px;
+      width: 87px;
+      height: 32px;
+      background: #10131a9c;
+      border: 1px solid #ffffff52;
+      border-radius: 22px;
+      display: flex;
+      align-items: center;
+      justify-content: space-evenly;
+    }
+    .wx:before {
+      content: '';
+      background: white;
+      box-shadow:
+        7px 0 #fff,
+        -7px 0 #fff;
+      width: 4px;
+      height: 4px;
+      border-radius: 50%;
+      margin: 0 6px;
+    }
+    .wx:after {
+      content: '';
+      border: 2px solid white;
+      border-radius: 50%;
+      width: 13px;
+      height: 13px;
+      background: radial-gradient(circle, white 0 3px, transparent 3px);
+    }
+    .wx i {
+      width: 1px;
+      background: #ffffff6b;
+      height: 17px;
+    }
+    * {
+      box-sizing: border-box;
+    }
+    html,
+    body {
+      margin: 0;
+      background: #eee3c9;
+      font-family: KaiTi, 'Microsoft YaHei', sans-serif;
+    }
+    body {
+      display: grid;
+      justify-items: center;
+      min-height: 100vh;
+      align-items: center;
+    }
+    #screen {
+      width: 390px;
+      height: 844px;
+      position: relative;
+      isolation: isolate;
+      overflow: hidden;
+      user-select: none;
+      background: radial-gradient(ellipse at 50% 109%, #fffada 0, #ffe7b0 35%, #e8ae69 72%);
+      color: #65341f;
+    }
+    #screen > * {
+      position: absolute;
+    }
+    .sky {
+      inset: 0 0 auto;
+      height: 350px;
+      background: url(landscapes.png) center top/488px 300%;
+    }
+    .sky:after {
+      content: '';
+      position: absolute;
+      inset: 0;
+      background: linear-gradient(#fff7d81f, transparent 58%, #fff4c440 77%, #facf8b);
+    }
+    .round,
+    .wave,
+    .hp,
+    .count {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+    .round,
+    .wave {
+      top: 49px;
+    }
+    .round {
+      width: 43px;
+      height: 43px;
+      border-radius: 50%;
+      border: 2px solid #fffbe4;
+      background: linear-gradient(#fffcec, #ffdd92);
+      box-shadow:
+        inset 0 -4px #eaa253,
+        0 0 0 1.5px #915735,
+        0 4px 4px #6735195c;
+      left: 13px;
+    }
+    .audio {
+      left: 66px;
+    }
+    .round svg {
+      height: 24px;
+      width: 24px;
+    }
+    .audio svg {
+      height: 27px;
+      width: 27px;
+    }
+    .wave {
+      color: #fffce2;
+      text-shadow: 0 2px #165443;
+      background: linear-gradient(#74b48a, #276455);
+      border: 2px solid #fff4bf;
+      box-shadow:
+        0 0 0 1.5px #855532,
+        0 3px 0 1px #744628,
+        inset 0 -2px #214f3d,
+        0 5px 6px #89592070;
+      border-radius: 23px;
+    }
+    .wave {
+      left: 130px;
+      top: 52px;
+      width: 128px;
+      height: 36px;
+      padding-left: 24px;
+      font: bold 21px KaiTi;
+      letter-spacing: 1px;
+    }
+    .wave svg {
+      width: 44px;
+      height: 44px;
+      position: absolute;
+      left: -10px;
+      top: -5px;
+      transform: rotate(-15deg);
+    }
+    .hero,
+    .foe {
+      transform: translateX(-50%);
+      filter: drop-shadow(0px 2px 1px #63290833);
+    }
+    .hero {
+      width: 217px;
+      left: 89px;
+      top: 60px;
+    }
+    .foe {
+      width: 137px;
+      left: 295px;
+      top: 136px;
+    }
+    .shadow {
+      left: 24px;
+      top: 250px;
+      height: 16px;
+      border-radius: 50%;
+      width: 138px;
+      background: #894a1c45;
+      filter: blur(2px);
+    }
+    .right {
+      left: 235px;
+      width: 123px;
+    }
+    .hp {
+      top: 275px;
+      left: 15px;
+      right: 15px;
+      height: 26px;
+      padding: 1.5px;
+      border: 2px solid #ffedb1;
+      border-radius: 22px;
+      background: linear-gradient(#55251e, #814332);
+      box-shadow:
+        0 0 0 1.8px #824421,
+        0 3px 0 1px #b87640,
+        0 5px 5px #81451e57;
+      font:
+        bold 16px 'Trebuchet MS',
+        Arial;
+      color: white;
+      letter-spacing: 0.6px;
+      text-shadow:
+        0 1.5px #8e2b1f,
+        0 0 3px #9b3224;
+      cursor: pointer;
+    }
+    .track {
+      width: 100%;
+      height: 100%;
+      position: relative;
+      border-radius: 20px;
+      overflow: hidden;
+      background: linear-gradient(#552419, #854533);
+      box-shadow: inset 0 2px 3px #381d1459;
+    }
+    .track i {
+      display: block;
+      height: 100%;
+      width: var(--life, 100%);
+      border-radius: inherit;
+      background: linear-gradient(#ffb777, #ff7853 36%, #ff6044 49%, #ef4436 52%, #e73929 84%, #ff8546);
+      box-shadow:
+        inset 0 1px #ffdac3,
+        inset 0 -1px #f99f4d;
+      transition: width 0.32s ease-out;
+    }
+    .track:after {
+      content: '';
+      position: absolute;
+      inset: 0;
+      background: linear-gradient(
+          90deg,
+          transparent calc(100% - 2px),
+          #95251159 calc(100% - 2px),
+          #fff4ae66 calc(100% - 1px)
+        )
+        0 0 / 20% 100%;
+    }
+    .hp span {
+      text-align: center;
+      position: absolute;
+      left: 0;
+      right: 0;
+      line-height: 20px;
+    }
+    .hp svg {
+      position: absolute;
+      right: -10px;
+      top: -8px;
+      width: 39px;
+      height: 39px;
+      filter: drop-shadow(0 2px 1px #85381a66);
+    }
+    .foe {
+      cursor: pointer;
+    }
+    .tray {
+      width: 382px;
+      height: 382px;
+      left: 4px;
+      top: 318px;
+      padding: 6px;
+      display: grid;
+      grid-template-columns: repeat(9, 1fr);
+      grid-template-rows: repeat(9, 1fr);
+      gap: 1.45px;
+      border-radius: 20px;
+      background: #8b5435;
+      box-shadow:
+        0 0 0 2px #ffeaa3,
+        0 0 0 3px #ae6b39,
+        0 5px 0 3px #904c29,
+        0 10px 9px #54341b44,
+        inset 0 0 0 3px #dca562,
+        inset 0 0 8px 3px #4a2816;
+    }
+    .cell {
+      position: relative;
+      background: var(--face);
+      border-radius: 26%;
+      box-shadow: 0 1px 2px #19051e70;
+      overflow: hidden;
+    }
+    .cell:after {
+      content: '';
+      position: absolute;
+      inset: 0;
+      box-shadow:
+        inset 0 1.5px #ffffffa3,
+        inset 0 -2px #4720162e,
+        inset 0 0 0 1px #ffffff42;
+      border-radius: inherit;
+    }
+    .cell canvas {
+      display: block;
+      position: absolute;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+    }
+    .tools {
+      top: 728px;
+      width: 100%;
+      display: flex;
+      padding: 0 15px;
+      gap: 15px;
+    }
+    .tool {
+      position: relative;
+      flex: 1;
+      height: 79px;
+      text-align: center;
+      border-radius: 25px;
+      background: linear-gradient(#fff8cf, #fffcec 40%, #ffe8ad);
+      border: 2px solid #fffde6;
+      box-shadow:
+        inset 0 -4px #e6ad62,
+        inset 0 3px #ffedb0,
+        0 0 0 1.75px #b47740,
+        0 5px 0 1px #924e28,
+        0 9px 6px #79451b42;
+      cursor: pointer;
+      color: #673618;
+      font:
+        900 16px KaiTi,
+        'Microsoft YaHei',
+        sans-serif;
+      letter-spacing: 0.2px;
+      text-shadow: 0 1px #fffcde;
+      padding: 0;
+    }
+    .tool .name {
+      position: absolute;
+      bottom: 8px;
+      left: 0;
+      right: 0;
+    }
+    .tool svg {
+      position: absolute;
+      width: 63px;
+      height: 63px;
+      top: -13px;
+      left: calc(50% - 31.5px);
+      overflow: visible;
+      filter: drop-shadow(0 2px 1px #6639154d);
+    }
+    .tool:nth-child(2) svg {
+      margin-left: -4px;
+    }
+    .tool:nth-child(3) svg {
+      width: 70px;
+      left: calc(50% - 35px);
+    }
+    .count {
+      width: 23px;
+      height: 23px;
+      border-radius: 50%;
+      font: 900 14px Arial;
+      color: white;
+      text-shadow: 0 1px #23452f;
+      background: linear-gradient(#70ba72, #277557);
+      border: 2px solid #fffded;
+      box-shadow:
+        0 0 0 1.3px #85522d,
+        0 2px 2px #59290368;
+      position: absolute;
+      right: -5px;
+      top: -8px;
+    }
+    .tool[aria-pressed='true'] {
+      background: linear-gradient(#ffdd70, #ffb646);
+      border-color: #ffffaf;
+      transform: translateY(-4px);
+      box-shadow:
+        0 0 0 2px #ea7923,
+        0 5px 0 2px #b76023,
+        inset 0 -4px #ff922a,
+        0 0 18px 4px white;
+    }
+    .cell.dim {
+      filter: brightness(0.73) saturate(0.8);
+    }
+    .cell.lit {
+      z-index: 2;
+      box-shadow:
+        0 0 0 1.8px #fffec3,
+        0 0 0 3px #ffb529,
+        0 0 12px 5px #ffcd39c4;
+    }
+    .cell.lit:after {
+      box-shadow: inset 0 0 7px 2px #fff58b;
+    }
+    .petals {
+      height: 136px;
+      bottom: 0;
+      left: 0;
+      right: 0;
+      overflow: hidden;
+      pointer-events: none;
+    }
+    .petals svg {
+      position: absolute;
+      opacity: 0.65;
+      filter: drop-shadow(0 2px #eaa46344);
+    }
+    .home {
+      bottom: 9px;
+      left: 130px;
+      width: 130px;
+      height: 5px;
+      background: #432804aa;
+      border-radius: 10px;
+    }
+  </style>
+  <body>
+    <main id="screen"></main>
+    <script>
+      const art = '../../../assets/art/';
+      const shapes = {
+        heart:
+          '<path fill="#f94939" stroke="#8a3a30" d="M24 42C20 39 3 28 3 16A11 11 0 0 1 24 12A11 11 0 0 1 45 16Q45 28 24 42Z"/><path d="M8 17Q9 9 16 11M32 10Q39 9 40 16" fill="none" stroke="#ffcdb9" stroke-width="4"/>',
+        paw: '<g fill="#fff5cd" stroke="none"><ellipse cx="10" cy="20" rx="5" ry="6" transform="rotate(-25 10 20)"/><ellipse cx="19" cy="12" rx="4.7" ry="6"/><ellipse cx="30" cy="12" rx="4.7" ry="6"/><ellipse cx="39" cy="20" rx="5" ry="6" transform="rotate(25 39 20)"/><path d="M12 32Q24 12 36 32C40 46 28 38 24 38S8 46 12 32Z"/></g>',
+        pause:
+          '<g fill="currentColor" stroke="none"><rect x="8" y="6" width="12" height="36" rx="5"/><rect x="28" y="6" width="12" height="36" rx="5"/></g>',
+        sound:
+          '<path d="M4 18H12L25 7V41L12 30H4Z" fill="#ffb840"/><path d="M12 19V29M20 16V30" stroke="#ffe984"/><path d="M31 17Q38 24 31 31M37 11Q49 24 37 37" fill="none" stroke-width="4" stroke="#92552c"/>',
+        star: '<path d="M24 1L30 17L46 24L30 30L24 47L18 30L2 24L18 17Z" fill="#ffcf54" stroke="#fff5c8"/>',
+      };
+      shapes.seal =
+        '<circle cx="24" cy="24" r="23" fill="#f5bb5e"/><circle cx="24" cy="24" r="19" fill="#d98739" stroke="#ffeeab"/><g transform="translate(5 5) scale(.8)">' +
+        shapes.paw +
+        '</g>';
+      function icon(k) {
+        return (
+          '<svg viewBox="0 0 48 48" stroke="#773f22" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">' +
+          shapes[k] +
+          '</svg>'
+        );
+      }
+      const boards = [
+        '223311023',
+        '203001213',
+        '223011332',
+        '123331021',
+        '222013312',
+        '320133203',
+        '010221301',
+        '313020122',
+        '100332010',
+      ].join('');
+      const tiles = Array.from(
+        boards,
+        (v, i) =>
+          '<div class="cell" style="--face:' +
+          ['#ffba58', '#80c5eb', '#b7cd53', '#ff94ad'][v] +
+          '"><canvas width="130" height="130" data-face="' +
+          v +
+          '"></canvas></div>'
+      ).join('');
+      const grad = (id, c, d, e) =>
+        '<linearGradient id="' +
+        id +
+        '" x1="0" y1="0" x2="0.15" y2="1"><stop stop-color="' +
+        c +
+        '"/><stop offset="0.46" stop-color="' +
+        d +
+        '"/><stop offset="1" stop-color="' +
+        e +
+        '"/></linearGradient>';
+      const palette =
+        grad('mint', '#baffab', '#51daa4', '#16987f') +
+        grad('jade', '#98ffff', '#34c7df', '#427bc0') +
+        grad('rose', '#ffbbaf', '#ff758c', '#d62b57') +
+        grad('gold', '#fff7ac', '#ffcb47', '#ed7a28') +
+        grad('plum', '#ffb088', '#f87742', '#c6441e') +
+        grad('blue', '#9dfaff', '#5ecafc', '#4771d2');
+      const artPaw =
+        '<g fill="#fff6cf" stroke="none"><ellipse cx="38" cy="37" rx="2.9" ry="3.9" transform="rotate(-24 38 37)"/><ellipse cx="44.5" cy="32" rx="3" ry="4"/><ellipse cx="52" cy="32" rx="3" ry="4"/><ellipse cx="58" cy="37" rx="2.9" ry="3.9" transform="rotate(24 58 37)"/><path d="M39 46Q48 31 57 46Q60 55 49 52Q37 55 39 46Z"/></g>';
+      const twinkle = (x, y, r) =>
+        '<g transform="translate(' +
+        x +
+        ' ' +
+        y +
+        ') scale(' +
+        r +
+        ')"><path d="M0 -11Q1 -2 9 0Q1 2 0 11Q-1 2 -9 0Q-1 -2 0 -11Z" fill="#ffda50" stroke="#cc7b22" stroke-width="1.8"/></g>';
+      const shuffle =
+        '<g transform="rotate(-13 48 48)" stroke="#195b50"><path d="M10 41Q14 10 49 11Q65 11 76 23L85 15L84 45L54 45L63 36Q42 17 22 43Z" fill="url(#mint)"/><path d="M86 55Q82 86 47 85Q31 85 20 73L11 81L12 51L42 51L33 60Q54 79 74 53Z" fill="url(#jade)"/><path d="M18 33Q30 10 56 17M57 78Q74 74 79 61M66 39H78V32M17 65V57H25" stroke="#f3ffd4" fill="none" stroke-width="3.5"/><circle cx="48" cy="48" r="15.5" fill="url(#gold)" stroke="#a24b22"/><g transform="translate(0 7)">' +
+        artPaw +
+        '</g></g>' +
+        twinkle(13, 17, 0.7) +
+        twinkle(85, 78, 0.7);
+      const hammer =
+        '<g transform="rotate(36 48 48)"><rect x="40" y="30" width="17" height="64" rx="8" fill="url(#gold)"/><path d="M45 57V78" stroke="#ffeaa2" stroke-width="4"/><rect x="34" y="41" width="28" height="15" rx="6" fill="url(#mint)"/><rect x="11" y="10" width="74" height="37" rx="12" fill="url(#rose)"/><rect x="8" y="6" width="17" height="45" rx="7" fill="url(#gold)"/><rect x="71" y="6" width="17" height="45" rx="7" fill="url(#gold)"/><path d="M14 26V14M77 23V14M32 16H54" stroke="#fff5bf" stroke-width="4" fill="none"/><g transform="translate(0 -11)">' +
+        artPaw +
+        '</g></g>' +
+        twinkle(10, 54, 0.8) +
+        twinkle(78, 73, 0.88);
+      function rocket(vertical) {
+        const dark = vertical ? '#244b8a' : '#9c381b',
+          paint = vertical ? 'blue' : 'plum';
+        return (
+          '<g transform="rotate(' +
+          (vertical ? -90 : 0) +
+          ' 48 48)" stroke="' +
+          dark +
+          '"><path d="M12 49L4 31L33 39V58L4 66Z" fill="url(#gold)" stroke="#a95620"/><path d="M46 36Q34 20 15 22L20 38M46 60Q34 76 15 74L20 58" fill="url(#' +
+          paint +
+          ')"/><path d="M18 39Q62 15 92 48Q62 81 18 57Z" fill="url(#' +
+          paint +
+          ')"/><path d="M32 35Q37 48 32 61L42 64Q47 48 42 32Z" fill="#fff8db" stroke-width="2"/><circle cx="62" cy="48" r="10.4" fill="url(#gold)"/><circle cx="62" cy="48" r="6.1" fill="#28556a" stroke="none"/><circle cx="60" cy="46" r="3" fill="white" stroke="none"/><path d="M49 36Q63 32 77 41" stroke="#fffee5" stroke-width="3.6" fill="none"/><path d="M10 20L30 20M10 76H30" stroke="none"/><path d="M8 12H38L37 6L48 14L37 21L38 16H8ZM72 80H50V75L39 82L50 90V84H72Z" fill="#fff4c9" stroke-width="2.5"/></g>'
+        );
+      }
+      const boosts = [shuffle, hammer, rocket(false), rocket(true)];
+      const actions = ['重新打乱', '猫爪锤', '消一行', '消一列']
+        .map(
+          (s, i) =>
+            '<button class="tool" aria-pressed="false"><svg viewBox="0 0 96 96" stroke-linecap="round" stroke-linejoin="round" stroke-width="3.8" stroke="#883c28">' +
+            (i === 0 ? '<defs>' + palette + '</defs>' : '') +
+            boosts[i] +
+            '</svg><span class="name">' +
+            s +
+            '</span><span class="count">' +
+            [3, 3, 2, 2][i] +
+            '</span></button>'
+        )
+        .join('');
+      const petals = [
+        [0, 66, 32, 22],
+        [22, 116, 22, -25],
+        [72, 56, 23, -5],
+        [329, 40, 25, 33],
+        [366, 108, 35, 40],
+        [306, 110, 20, -22],
+        [42, 47, 17, -18],
+      ]
+        .map(
+          ([x, y, w, r]) =>
+            '<svg viewBox="0 0 50 50" style="top:' +
+            y +
+            'px;left:' +
+            x +
+            'px;width:' +
+            w +
+            'px;transform:rotate(' +
+            r +
+            'deg)">' +
+            [0, 72, 144, 216, 288]
+              .map(
+                (a) =>
+                  '<path fill="#fff5da" stroke="#ffcca0" d="M25 26Q4 12 20 2L25 5L30 2Q47 12 25 26" transform="rotate(' +
+                  a +
+                  ' 25 25)"/>'
+              )
+              .join('') +
+            '<circle cx="25" cy="25" r="6" fill="#efaa44"/></svg>'
+        )
+        .join('');
+      document.querySelector('#screen').innerHTML =
+        '<div class="sky"></div><div class="petals">' +
+        petals +
+        '</div><div class="shadow"></div><div class="shadow right"></div><img class="hero" src="' +
+        art +
+        'idle.png"><canvas class="foe" width="420" height="414"></canvas><div class="wave">' +
+        icon('seal') +
+        '第 1 波</div><div class="round">' +
+        icon('pause') +
+        '</div><div class="round audio">' +
+        icon('sound') +
+        '</div><div class="hp" role="button" tabindex="0" aria-label="切换怪物血量预览"><div class="track"><i></i></div><span>60 / 60</span>' +
+        icon('heart') +
+        '</div><div class="tray">' +
+        tiles +
+        '</div><div class="tools">' +
+        actions +
+        '</div><div class="notch"></div><div class="wx"><i></i></div><div class="home"></div>';
+      // Design-only state previews. No consumption or game logic.
+      const hp = document.querySelector('.hp');
+      let life = 60;
+      function cycleLife() {
+        life = life === 60 ? 36 : life === 36 ? 12 : 60;
+        hp.style.setProperty('--life', (life / 60) * 100 + '%');
+        hp.querySelector('span').textContent = life + ' / 60';
+      }
+      document.querySelector('.foe').onclick = hp.onclick = cycleLife;
+      hp.onkeydown = (e) => {
+        if (e.key === 'Enter' || e.key === ' ') {
+          e.preventDefault();
+          cycleLife();
+        }
+      };
+      let selected = -1,
+        target = 40;
+      const cells = [...document.querySelectorAll('.cell')],
+        buttons = [...document.querySelectorAll('.tool')];
+      function preview(index) {
+        selected = index;
+        buttons.forEach((b, i) => b.setAttribute('aria-pressed', String(i === selected)));
+        cells.forEach((el, i) => {
+          const on =
+            selected === 0 ||
+            (selected === 1 && i === target) ||
+            (selected === 2 && Math.floor(i / 9) === Math.floor(target / 9)) ||
+            (selected === 3 && i % 9 === target % 9);
+          el.classList.toggle('lit', selected > 0 && on);
+          el.classList.toggle('dim', selected > 0 && !on);
+        });
+      }
+      buttons.forEach((b, i) => (b.onclick = () => preview(i === selected ? -1 : i)));
+      cells.forEach((el, i) => {
+        el.onclick = el.onpointerenter = () => {
+          if (selected > 0) {
+            target = i;
+            preview(selected);
+          }
+        };
+      });
+      if (location.hash === '#row') preview(2);
+      function resize() {
+        document.querySelector('#screen').style.zoom = Math.min(1, innerWidth / 390, innerHeight / 844);
+      }
+      resize();
+      window.onresize = resize;
+      async function load(name) {
+        const image = new Image();
+        image.src = art + name + '.png';
+        await image.decode();
+        return image;
+      }
+      Promise.all([load('pic'), load('icons'), ...Array.from(document.images).map((i) => i.decode())]).then(
+        ([pic, faces]) => {
+          for (const el of document.querySelectorAll('.foe')) {
+            const c = el.getContext('2d');
+            c.scale(3, 3);
+            c.translate(-350, -210);
+            c.clip(
+              new Path2D(
+                'M363 318L356 302L363 279L372 263L384 264L376 251L391 247L397 231L410 235L435 221L426 233L447 231L441 242L464 237L462 251L478 266L474 272L482 287L470 309L450 333L415 342L384 337L375 323Z'
+              )
+            );
+            c.drawImage(pic, 0, 0);
+          }
+          for (const el of document.querySelectorAll('.cell canvas')) {
+            const id = Number(el.dataset.face),
+              c = el.getContext('2d'),
+              w = faces.width / 2;
+            c.imageSmoothingQuality = 'high';
+            if (id < 2) c.drawImage(pic, 18, id ? 501 : 414, 81, id ? 82 : 83, 0, 0, 130, 130);
+            else c.drawImage(faces, w * (id - 2) + 11, 19, w - 25, faces.height - 28, 0, 0, 130, 130);
+          }
+          window.ready = true;
+        }
+      );
+    </script>
+    <script src="garden-meters.js"></script>
+  </body>
+</html>

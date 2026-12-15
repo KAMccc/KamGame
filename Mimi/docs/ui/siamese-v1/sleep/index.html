@@ -1,0 +1,236 @@
+<!doctype html>
+<html lang="zh-CN">
+  <meta charset="utf-8" /><meta name="viewport" content="width=device-width,initial-scale=1" />
+  <title>暹罗猫 · 日光小憩</title>
+  <style>
+    * {
+      box-sizing: border-box;
+    }
+    body {
+      margin: 0;
+      min-height: 100svh;
+      display: grid;
+      place-items: center;
+      background: #efeade;
+      color: #423326;
+      font:
+        15px 'Microsoft YaHei',
+        sans-serif;
+    }
+    main {
+      background: #fffcf3;
+      overflow: hidden;
+      width: min(100%, 465px);
+      border-radius: 21px;
+      box-shadow: 0 6px 30px #55421d12;
+    }
+    header,
+    footer {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      padding: 18px 21px;
+    }
+    h1 {
+      font: bold 28px KaiTi;
+      margin: 0;
+    }
+    small,
+    a {
+      color: #347462;
+    }
+    section {
+      position: relative;
+      aspect-ratio: 1.1;
+      background: url(../../home-v2/courtyard.png) center 35% / 100% auto;
+      display: grid;
+      align-items: end;
+      justify-items: center;
+    }
+    .pet {
+      position: absolute;
+      bottom: 9%;
+      width: 88%;
+    }
+    .small .pet {
+      width: 165px;
+    }
+    canvas {
+      width: 100%;
+      display: block;
+      position: relative;
+      cursor: pointer;
+      touch-action: manipulation;
+    }
+    .pet:before,
+    .pet:after {
+      content: '';
+      position: absolute;
+      background: radial-gradient(ellipse, #8a4c1c61, transparent 70%);
+      pointer-events: none;
+    }
+    .pet:before {
+      width: 101%;
+      height: 21%;
+      bottom: 3%;
+      left: 0;
+    }
+    .pet:after {
+      width: 50%;
+      height: 10%;
+      bottom: 1%;
+      right: 3%;
+      z-index: 0;
+    }
+    .pet.right:after {
+      left: 3%;
+    }
+    .pet canvas {
+      z-index: 1;
+    }
+    p {
+      text-align: center;
+      font-size: 14px;
+      margin: 16px 0;
+      color: #6a553e;
+    }
+    nav {
+      display: flex;
+      gap: 7px;
+      padding: 0 14px 10px;
+    }
+    button {
+      border: none;
+      font: inherit;
+      color: inherit;
+      cursor: pointer;
+      flex: 1;
+      border-radius: 14px;
+      min-height: 44px;
+      background: #f2ecdb;
+      padding: 0 3px;
+      touch-action: manipulation;
+    }
+    button[aria-pressed='true'] {
+      background: #2d6a59;
+      color: white;
+    }
+    button:active {
+      scale: 0.97;
+    }
+    footer {
+      padding-top: 7px;
+      font-size: 13px;
+    }
+    output {
+      color: #98622b;
+    }
+    @media (max-width: 465px) {
+      main {
+        border-radius: 0;
+      }
+    }
+    @media (max-height: 650px) {
+      section {
+        aspect-ratio: 1.25;
+      }
+    }
+  </style>
+  <main>
+    <header>
+      <h1>日光小憩</h1>
+      <small>暹罗猫　/　01 B</small>
+    </header>
+    <section>
+      <div class="pet"><canvas width="768" height="384" aria-label="点醒暹罗猫"></canvas></div>
+    </section>
+    <p>轻轻点它，看它睡眼惺忪地望你一眼</p>
+    <nav>
+      <button data-mode="live">自然待机</button><button data-mode="sleep">熟睡定格</button
+      ><button data-mode="peek">半醒定格</button>
+    </nav>
+    <nav>
+      <button id="wake">点醒它</button><button id="flip">换朝向</button><button id="size">小院大小</button>
+    </nav>
+    <footer>
+      <output></output><a href="../index.html">站姿互动</a><a href="proof.html">查看睡姿对照</a>
+    </footer>
+  </main>
+  <script src="hit.js"></script>
+  <script src="nap.js"></script>
+  <script>
+    const cv = document.querySelector('canvas'),
+      ctx = cv.getContext('2d'),
+      out = document.querySelector('output'),
+      clock = Nap.track();
+    let mode = 'live',
+      mirror = true,
+      time = 0,
+      last = null,
+      dirty = true;
+    const buttons = document.querySelectorAll('[data-mode]');
+    function choose(m) {
+      mode = m;
+      dirty = true;
+      buttons.forEach((b) => b.setAttribute('aria-pressed', b.dataset.mode === m));
+    }
+    function wake() {
+      choose('live');
+      clock.wake(time);
+    }
+    function draw(now) {
+      if (last === null) last = now;
+      if (dirty || now - last >= 32) {
+        if (mode === 'live') time += Math.min(90, now - last);
+        last = now;
+        if (mode === 'live' || dirty) {
+          const state =
+            mode === 'live'
+              ? clock.sample(time)
+              : { openness: mode === 'peek' ? 1 : 0, label: mode === 'peek' ? '半醒定格' : '熟睡定格' };
+          ctx.clearRect(0, 0, cv.width, cv.height);
+          Nap.paint(ctx, { ...state, mirror });
+          const msg = state.label + ' · ' + (mirror ? '朝左' : '朝右');
+          if (out.textContent !== msg) out.textContent = msg;
+          dirty = false;
+        }
+      }
+      requestAnimationFrame(draw);
+    }
+    Nap.load().then(() => {
+      buttons.forEach(
+        (b) =>
+          (b.onclick = () => {
+            choose(b.dataset.mode);
+            if (mode === 'live') Object.assign(clock, Nap.track());
+          })
+      );
+      document.querySelector('#wake').onclick = wake;
+      document.querySelector('#flip').onclick = () => {
+        mirror = !mirror;
+        cv.parentElement.classList.toggle('right', !mirror);
+        dirty = true;
+      };
+      document.querySelector('#size').onclick = (e) => {
+        e.target.textContent = document.querySelector('section').classList.toggle('small')
+          ? '放大查看'
+          : '小院大小';
+      };
+      cv.onpointerdown = (e) => {
+        if (!e.isPrimary || e.button !== 0) return;
+        const r = cv.getBoundingClientRect();
+        if (
+          Nap.touches(
+            ((e.clientX - r.left) * cv.width) / r.width,
+            ((e.clientY - r.top) * cv.height) / r.height,
+            mirror
+          )
+        )
+          wake();
+      };
+      choose('live');
+      draw(performance.now());
+      window.ready = true;
+    });
+  </script>
+</html>

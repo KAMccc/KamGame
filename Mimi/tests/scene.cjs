@@ -36,13 +36,13 @@ for (const file of fs.readdirSync('assets', { recursive: true })) {
   assert.ok(fs.existsSync(p.slice(0, -5)), p);
 }
 const sprites = fs.readdirSync('assets/art').filter((p) => p.endsWith('.png'));
-assert.equal(sprites.length, 21);
+assert.equal(sprites.length, 22);
 for (const file of sprites) {
   const meta = json('assets/art/' + file + '.meta');
   assert.equal(meta.importer, 'image');
   assert.equal(meta.userData.type, 'raw');
 }
-console.log('Scene links, camera, script UUID and 21 image imports checked.');
+console.log('Scene links, camera, script UUID and 22 image imports checked.');
 // Run every pose with reduced Canvas APIs. This exercises fallback paths in Chrome only.
 require('./run.cjs')(async (p, url) => {
   await p.addInitScript(() => {

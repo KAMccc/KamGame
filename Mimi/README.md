@@ -4,15 +4,19 @@
 
 > 新会话先读下方「本地开发交接」和 [AGENTS.md](AGENTS.md)。[迁移记录](docs/wechat/migration-handoff.md)保留最初的工程接入过程与微信平台注意事项。
 
-点击至少两枚相邻的同种猫咪，所选猫咪出场，按 2–3、4–5、6–7、8–9、10+ 五档施放招式。保留自由试玩、限步闯关、换棋盘、招式预览、慢放和随机待机。四只猫（橘猫、暹罗猫、奶牛猫、布偶猫）共 20 套攻击动画与全屏终极攻击。
+点击至少两枚相邻的同种猫咪，所选猫咪出场，按 2–3、4–5、6–7、8–9、10+ 五档施放招式。每波命中积满 60 点，十朵桃花开齐获胜。底栏提供重新打乱、猫爪锤、消一行、消一列。招式预览、慢放和限步闯关保留在开发入口。四只猫（橘猫、暹罗猫、奶牛猫、布偶猫）共 20 套攻击动画与全屏终极攻击。
 
 ## 本地开发交接
 
+**五关棋盘辨识度**　[试玩](preview/GardenLevels.html)中点击顶部关卡牌或按 V，在同一棋局切换新旧显示。首关点「上一关」可直达第五关，同时查看纸箱、冰块、小鱼干、兔子和猫头鹰。见[第五关五种棋子对照](preview/levels/pieces.png)、[首关残局](preview/levels/comparison.png)和[图集说明](docs/ui/level-pieces/README.md)。仅五关浏览器页开启。
+
+**[庭院五关验证版](docs/design/garden-levels.md) · 2026-12-15**　运行 `npm run preview:levels` 后打开[独立试玩页](preview/GardenLevels.html)，用 `npm run test:levels` 回归。第 3 关收齐鱼干过关，第 5 关收齐加 30 点，也能直接打满 140 点。固定开局，底部可切关。仅本地浏览器启用，普通庭院和微信入口保持原样。[灰毛团与纸箱精制作提示词](docs/design/monster-brief.md)供并行会话使用。
+
 **[棋盘消除手感升级 V1](docs/ui/clear-feedback.md) · 2026-12-15** 已接入点消、招式预览和换猫。五档挤压弹起、四猫粒子、单组数量与声音共用对局时间。运行 `npm run preview:clear` 打开[本地调试页](preview/ClearFeedback.html)，可定格、半速和换猫对比。运行 `npm run test:clear` 生成[四猫关键帧](preview/clear-feedback.png)。调试页不进入微信包。
 
-**第二阶段已开始 · 2026-12-15。** [当前可玩棋盘](docs/ui/board.png) 沿用原战斗布局。三版主玩法图和接入建议保留在本地设计目录，待选。可玩版已换成 9×9，保留原战斗界面、四猫 20 招和数值。Cocos 静止棋盘使用 81 个原生精灵，浏览器和动态效果继续用 Canvas。现有整屏适配仍有留边，新界面将按区域布局。
+**第二阶段 · 2026-12-15 · 庭院版。** [主玩法说明与实装截图](docs/ui/README.md)记录选定的庭院主题、柔化背景、9×9 棋盘、满花胜利和道具规则。[浏览器试玩](preview/FourPaws.html)可离线打开。Cocos 复用 81 个棋子节点及两个界面节点，战斗、桃花和动态消除继续用 Canvas。**0.4.0 已上传为微信开发版**（2026-12-15 17:29，管理员确认；回执 `outputs/Mimi/upload/upload-0.4.0.json`），主包 1.85 MiB / art 分包 8.65 MiB / 总包 10.50 MiB；全量模拟器回归功能项全部通过（2 项截图缓存重复已单独补拍）。五关验证版与怪物原型仍在独立本地目录，未进入微信包。
 
-**第一阶段已完成，后续默认只在本机继续开发。** 2026-12-15 交接时，第一阶段代码仍在本地工作区，包含未提交和未跟踪的文件。当天 10:30 上传的 0.2.0 体验版及当时的 Git 提交 `8bcd5e2` 均不含这些改动。开始前在本目录运行 `git status --short -- .`，保留现有文件，特别是新增的 [Session.ts](assets/scripts/Session.ts) 及其 .meta。以当前工作区为准。
+**第一阶段已完成，后续默认只在本机继续开发。** 2026-12-15 交接时，第一阶段代码仍在本地工作区，包含未提交和未跟踪的文件。当天 10:30 上传的 0.2.0 体验版及当时的 Git 提交 `8bcd5e2` 均不含这些改动。当前 0.4.0 已包含第一阶段与庭院版；下方保留第一阶段交接记录。开始前在本目录运行 `git status --short -- .`，保留现有文件，特别是新增的 [Session.ts](assets/scripts/Session.ts) 及其 .meta。以当前工作区为准。
 
 ### 第一阶段改了什么
 
@@ -34,7 +38,7 @@
 ### 下一次如何接手
 
 1. 只在本工程执行用户新给的任务。保留四猫、20 招、攻击节奏、画面和已有玩家功能。用 `npm run preview` 生成浏览器试玩，用 `npm test` 回归。涉及绘制时补跑 `npm run test:archive`，涉及微信宿主时按 [AGENTS.md](AGENTS.md) 做本地构建和模拟器检查。
-2. 继续原生化时先核对 本地 9×9 主玩法设计（docs/ui/README.md） 和用户选定方案。复用 Session 结算和 Grid 坐标，先拆分战斗、棋盘和底部操作的自适应布局，再核对触摸和全屏特效层级。
+2. 主界面沿用庭院设计。后续先在真机检查安全区、四角触摸、道具瞄准及全屏特效，再依据帧耗时决定是否继续拆分 Canvas。开发预览按 P 看招式，C 切换限步，R 重开。
 3. 日常开发不自动推送手机预览、生成二维码、上传体验版、提审、发布或推送 GitHub。下方发布命令仅在用户明确要求对应操作时使用。
 
 ## 快速入口
@@ -42,7 +46,10 @@
 | 用途 | 命令 / 位置 |
 | --- | --- |
 | 浏览器离线试玩 | `npm run preview` 后打开 [preview/FourPaws.html](preview/FourPaws.html)（本地生成） |
+| 主玩法截图 | `npm run preview:garden` 后打开 [实装画面](preview/garden/mid.png) |
 | 一键浏览器测试 | `npm test` |
+| 五关验证版 / 回归 | `npm run preview:levels` / `npm run test:levels`（仅浏览器，微信未启用） |
+| 消除反馈调试 / 回归 | `npm run preview:clear` / `npm run test:clear`（调试页不进微信包） |
 | 微信小游戏构建 | `npm run build:wechat` → `build/wechatgame` |
 | 打开微信开发者工具模拟器 | `npm run open:wechat` |
 | 微信模拟器自动化回归 | `npm run test:wechat` |
@@ -53,16 +60,18 @@
 
 首次检出后在本目录运行 `npm ci`（Node 24，依赖锁定在 `package-lock.json`）。浏览器测试需要本机 Chrome 或 Edge，也可用 `CHROME_PATH` 指定 Chromium。
 
-## 当前交付状态（2026-12-15）
+## 微信开发版记录
 
-**微信开发版 0.3.0** 包含第一阶段对局拆分、9×9 棋盘和消除手感 V1。此次只上传开发版，不设置体验版、不提审、不公开发布。10:30 上传的 0.2.0 不包含这些修改。新的性能口径和结果见 [性能报告](docs/wechat/performance-report.md)。
+**微信开发版 0.4.0 · 2026-12-15** 包含庭院主界面、9×9 棋盘、四种道具、满花胜利与消除手感 V1；主包 1.85 MiB / art 分包 8.65 MiB / 总包 10.50 MiB。`npm test`、`npm run test:levels`、`npm run test:archive` 均通过；微信模拟器全量回归 120 项中 118 项通过（2 项为 DevTools 截图缓存重复，功能项全部通过、无运行时错误），`npm run test:wechat -- --garden-only` 19/19 通过并补拍满花/暂停。0.4.0 已于 17:29 上传开发版（管理员确认，`execution_success`），未设置体验版、提审或公开发布。详见[微信测试报告](docs/wechat/wechat-test-report.md)与[证据](docs/wechat/evidence/garden-0.4.0/)。
+
+**微信开发版 0.3.0** 包含第一阶段对局拆分、9×9 棋盘和消除手感 V1。该次只上传开发版，不设置体验版、不提审、不公开发布。10:30 上传的 0.2.0 不包含这些修改。新的性能口径和结果见 [性能报告](docs/wechat/performance-report.md)。
 
 - **Cocos Creator 3.8.8** 已从官方渠道安装到 `E:\CocosCreator\3.8.8`；工程可被 Creator 3.8.8 导入，CLI `--build` 构建成功（约 18–40 秒）。
 - **微信开发者工具 2.02.2608070**（`E:\Tencent\微信web开发者工具`）已登录并打开工程；使用基础库 3.18.2，iPhone 12/13 390×844 模拟器。
 - **微信构建**：`wechatgame` 2D 裁剪引擎（`cocos-js` 1.28 MiB）+ `art` 微信分包 + 子集字体。当前体积：**主包 1.84 MiB（≤4 MiB）、art 分包 8.30 MiB、总包 10.14 MiB（≤30 MiB）**。
 - **微信模拟器实测**：四只猫切换、20 套攻击（真实触摸）、伤害与命中同步、随机待机/打断、暂停/恢复、静音与本地持久化、安全区/胶囊避让、中文字体、WebAudio 均通过；详见 [docs/wechat/wechat-test-report.md](docs/wechat/wechat-test-report.md)。
 - **浏览器回归**：`npm test` 全部通过；与归档原版的战斗、血条和操作区对比 `npm run test:archive` 29/29 命中；布局测试 8 种机型比例通过。
-- **上次上传记录**：**0.2.0 已上传成功**（2026-12-15 10:30，管理员已确认；微信开发者工具回执 `execution_success`，回执文件 `E:\KamGame\outputs\Mimi\upload\upload-0.2.0.json`）。手机预览已推送到开发者微信；预览二维码 `E:\KamGame\outputs\Mimi\preview\mimi-preview-qr.png`（约 25 分钟有效，过期用 `npm run preview:qr` 重生成）。
+- **历史上传记录**：0.3.0 开发版已于 12:04 上传成功（`outputs/Mimi/upload/upload-0.3.0.json`）；0.2.0 于 10:30 上传成功（`outputs/Mimi/upload/upload-0.2.0.json`）；0.4.0 于 17:29 上传成功（`outputs/Mimi/upload/upload-0.4.0.json`）。均只上传开发版，未设置体验版、提审或公开发布。
 - **真机性能/体验**：待用户扫码/打开体验版后在手机上确认并反馈；本轮未取得真实手机性能数据，报告未虚构（见 [docs/wechat/performance-report.md](docs/wechat/performance-report.md)）。
 - **尚未执行**：正式提审、公开发布、微信认证、账号主体/备案/付费操作；需要用户确认与提供资料，见 [docs/wechat/materials-request.md](docs/wechat/materials-request.md) 与 [docs/wechat/release-runbook.md](docs/wechat/release-runbook.md)。
 - **AppID**：当前沿用旧工程的小游戏 AppID `wx66cd1cd31cf399f8`（旧名「喵了个喵咪呀」）；新名称/是否改名需用户拍板。
@@ -74,13 +83,14 @@
 | [FourPaws.ts](assets/scripts/FourPaws.ts) | Cocos 组件：加载 `art` 分包、离屏 Canvas 2D→动态纹理、安全区布局、触摸、生命周期、音频、诊断桥 |
 | [Session.ts](assets/scripts/Session.ts) | 对局状态、输入、预览、队列、技能时间和命中结算，可脱离渲染运行 |
 | [Grid.ts](assets/scripts/Grid.ts) · [NativeBoard.ts](assets/scripts/NativeBoard.ts) | 共用棋盘坐标和头像裁切，Cocos 静止棋盘复用 81 个节点 |
+| [GardenLayout.ts](assets/scripts/GardenLayout.ts) · [Garden.ts](assets/scripts/Garden.ts) | 主玩法分区、坐标换算、图集绘制、桃花与胜利反馈 |
 | [Game.ts](assets/scripts/Game.ts) | 连接对局与待机、界面和 Canvas 2D 绘制 |
 | [Board.ts](assets/scripts/Board.ts) · [Catalog.ts](assets/scripts/Catalog.ts) | 9×9 连通块/掉落/随机种子/档位伤害；四猫 20 招名称、命中时刻与总时长 |
 | [SunAndMoon.ts](assets/scripts/SunAndMoon.ts) · [BallAndBear.ts](assets/scripts/BallAndBear.ts) | 四猫动作与特效、全屏终极、随机待机 |
 | [Tail.ts](assets/scripts/Tail.ts) · [Drawing.ts](assets/scripts/Drawing.ts) | 尾巴分段/裁切/摆动；路径遮罩与兼容绘制（微信端强制回退 Path2D） |
 | [Platform.ts](assets/scripts/Platform.ts) · [Layout.ts](assets/scripts/Layout.ts) · [Perf.ts](assets/scripts/Perf.ts) | 微信适配（存储/日志/更新/隐私/生命周期/音频）、安全区与胶囊布局、帧耗时采样 |
-| [Sound.ts](assets/scripts/Sound.ts) · [Art.ts](assets/scripts/Art.ts) | WebAudio 合成音效；21 张素材 key |
-| [assets/art/](assets/art/) | 21 张原始运行 PNG（保持原尺寸与坐标；未把压缩版写回源素材） |
+| [Sound.ts](assets/scripts/Sound.ts) · [Art.ts](assets/scripts/Art.ts) | WebAudio 合成音效；22 张素材 key |
+| [assets/art/](assets/art/) | 22 张原始运行 PNG（保持原尺寸与坐标；未把压缩版写回源素材） |
 | [art.meta](assets/art.meta) | 文件夹配置为 Asset Bundle `art`，微信目标使用小游戏分包配置 `auto_art_subpackage` |
 | [settings/v2/packages/engine.json](settings/v2/packages/engine.json) | 2D 引擎裁剪（base/gfx-webgl/2d/ui/affine-transform/custom-pipeline） |
 | [settings/v2/packages/builder.json](settings/v2/packages/builder.json) | Bundle 配置模板 `auto_art_subpackage`（wechatgame → subpackage） |
@@ -99,7 +109,8 @@ FourPaws.ts（Cocos 组件）
    ├─ 离屏 Canvas 2D → Texture2D.uploadData → 全屏 Sprite（战斗、UI 和动态棋盘）
    ├─ NativeBoard.ts → 4 个共享 SpriteFrame → 81 个静止棋子
    ├─ art 分包（assetManager.loadBundle('art', …) → bundle.load(key, ImageAsset)）
-   ├─ 安全区/胶囊布局：520×1024 内容整体 fit 到 safe area，顶部避开胶囊
+   ├─ GardenLayout.ts → 安全区内独立布局状态栏、战斗区、正方形棋盘与道具栏
+   ├─ NativePanels → 波次与道具栏共用缓存纹理，文字、音效状态、选中或库存变化时更新
    ├─ LXGW WenKai 子集字体：wx.loadFont('fonts/mimi.ttf')，失败回退系统 KaiTi/雅黑
    └─ Platform.ts：wx.onShow/onHide/音频中断、WebAudio、本地存储、异常日志、更新、隐私钩子
 ```

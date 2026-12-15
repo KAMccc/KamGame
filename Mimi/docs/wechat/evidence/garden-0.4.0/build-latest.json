@@ -1,0 +1,58 @@
+{
+  "time": "2026-12-15T09:14:23.712Z",
+  "version": "0.4.0",
+  "appid": "wx66cd1cd31cf399f8",
+  "mainBytes": 1944748,
+  "mainMiB": 1.85,
+  "totalBytes": 11013638,
+  "totalMiB": 10.5,
+  "artBytes": 9065498,
+  "artMiB": 8.65,
+  "artImages": 22,
+  "limits": {
+    "mainBytes": 4194304,
+    "totalBytes": 31457280
+  },
+  "font": true,
+  "subpackages": [
+    {
+      "name": "art",
+      "root": "subpackages/art/"
+    }
+  ],
+  "largest": [
+    {
+      "file": "subpackages/art/native/77/771bd4d2-6389-4d2c-9cd7-0d9f5bfdafdd.png",
+      "bytes": 2468130
+    },
+    {
+      "file": "cocos-js/cc.js",
+      "bytes": 1346280
+    },
+    {
+      "file": "subpackages/art/native/4b/4b47caa4-0893-4c81-93e3-ad56ba18ac63.png",
+      "bytes": 776502
+    },
+    {
+      "file": "subpackages/art/native/d7/d77a642e-d6dc-43f2-b9d6-6fdcd59d6304.png",
+      "bytes": 573911
+    },
+    {
+      "file": "subpackages/art/native/32/32076e9f-9ecc-47a1-b277-ee9e39236535.png",
+      "bytes": 571370
+    },
+    {
+      "file": "subpackages/art/native/34/3422235c-6e72-434b-845a-955923393b8f.png",
+      "bytes": 510393
+    },
+    {
+      "file": "subpackages/art/native/10/106fdefc-4523-420b-8a32-ee4819a19e44.png",
+      "bytes": 507857
+    },
+    {
+      "file": "subpackages/art/native/8b/8bb65d1b-aef3-4635-a73f-dd840f766f19.png",
+      "bytes": 505673
+    }
+  ],
+  "files": 72
+}

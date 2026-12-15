@@ -220,7 +220,7 @@ function audit() {
   log('art subpackage:', report.artMiB, 'MiB, images:', artFiles.length);
   log('total package:', report.totalMiB, 'MiB (limit 30 MiB)  files:', files.length);
   log('largest files:', big.map((f) => f.file + '=' + (f.bytes / 1048576).toFixed(2) + 'MiB').join(', '));
-  if (artFiles.length !== 21) fatalf('expected 21 art images in subpackage, found ' + artFiles.length);
+  if (artFiles.length !== 22) fatalf('expected 22 art images in subpackage, found ' + artFiles.length);
   if (!report.font) fatalf('fonts/mimi.ttf missing');
   if (!flags.allowOversize) {
     if (mainBytes > mainLimit) fatalf('main package exceeds 4 MiB: ' + report.mainMiB + ' MiB');

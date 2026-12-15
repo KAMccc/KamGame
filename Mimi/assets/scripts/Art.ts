@@ -20,6 +20,7 @@ export const artNames = [
   'atlas',
   'wash',
   'sunset',
+  'garden',
 ] as const;
 export type ArtKey = (typeof artNames)[number];
 export type Art = Record<ArtKey, HTMLImageElement>;

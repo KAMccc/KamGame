@@ -2,7 +2,7 @@
 """Verify the post-build art replacement in a WeChat build (and emit evidence).
 
 Checks
-  1. 21/21 art keys: mapping via assets/art/<key>.png.meta uuid -> <bundle>/native/<uuid>.<ext>.
+  1. 22/22 art keys: mapping via assets/art/<key>.png.meta uuid -> <bundle>/native/<uuid>.<ext>.
   2. Each build native file matches the expected optimized file (sha256) and has the same pixel
      dimensions as the source; pic may be kept as the original PNG or replaced by pic.jpg (fmt 1).
   3. Transparency: alpha coverage (transparent / semi / opaque %) and alpha error vs source.
@@ -38,6 +38,7 @@ BGS = {
 # Representative render specs taken from Game.ts / SunAndMoon.ts / BallAndBear.ts.
 # rect = source crop [x,y,w,h]; out = logical (520x1024) size; bg = background(s) used by the game.
 RENDERS = {
+    "garden": [("orchard", [0,0,780,672], [390,336], ["paper"]), ("flowers", [0,800,780,120], [390,60], ["paper"])],
     "atlas": [("magic5_cosmos", [1053, 557, 454, 411], [475, 430], ["cosmos", "dark"]),
               ("magic3_cosmos", [7, 545, 502, 451], [643, 578], ["cosmos"])],
     "ball": [("ball_finale", [0, 0, 256, 256], [371, 371], ["green", "dark"]),
@@ -235,8 +236,8 @@ def main():
     errors = []
     warnings = []
     report = {"build": build, "bundle": bundle, "source_dir": src_dir, "art_dir": art_dir, "keys": {}, "errors": errors, "warnings": warnings}
-    if len(keys) != 21:
-        errors.append(f"expected 21 source keys, found {len(keys)}")
+    if len(keys) != 22:
+        errors.append(f"expected 22 source keys, found {len(keys)}")
 
     def find_meta_uuid(key):
         m = read_json(os.path.join(src_dir, key + ".png.meta"))

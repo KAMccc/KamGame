@@ -1,0 +1,111 @@
+<!doctype html>
+<html lang="zh-CN">
+  <meta charset="utf-8" /><title>日光小憩 · B 批动作对照</title>
+  <style>
+    * {
+      box-sizing: border-box;
+    }
+    body {
+      width: 1024px;
+      margin: 0;
+      background: #f9f5eb;
+      color: #4b3826;
+      padding: 34px 38px;
+      font:
+        17px 'Microsoft YaHei',
+        sans-serif;
+    }
+    header,
+    footer,
+    main,
+    section {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+    }
+    h1 {
+      font: bold 34px KaiTi;
+      margin: 0;
+    }
+    header span {
+      color: #306a58;
+    }
+    main {
+      margin: 21px 0;
+      gap: 18px;
+    }
+    article {
+      background: #fffef8;
+      border-radius: 18px;
+      flex: 1;
+      display: grid;
+      justify-items: center;
+      padding: 14px 0;
+      gap: 9px;
+    }
+    b {
+      font-size: 20px;
+      color: #346657;
+      letter-spacing: 2px;
+    }
+    section {
+      border-radius: 18px;
+      overflow: hidden;
+      background: url(../../home-v2/courtyard.png) center 63% / cover;
+      justify-content: space-evenly;
+      height: 178px;
+    }
+    canvas {
+      display: block;
+    }
+    section canvas {
+      filter: drop-shadow(0 3px 2px #662e1130);
+    }
+    .face {
+      background: #f7edd8;
+      border-radius: 12px;
+    }
+    footer {
+      margin-top: 15px;
+      font-size: 16px;
+      color: #775635;
+    }
+  </style>
+  <header>
+    <h1>日光小憩 · 暹罗猫</h1>
+    <span>四猫小院　/　第一轮 B 批</span>
+  </header>
+  <main></main>
+  <section></section>
+  <footer><span>轻点，睁眼看一会儿，再慢慢睡着。</span><span>下排为小院朝向　165 px</span></footer>
+  <script src="nap.js"></script>
+  <script>
+    Nap.load().then(() => {
+      function picture(root, w, h, s, x, y, opts) {
+        const cv = document.createElement('canvas');
+        cv.width = 2 * w;
+        cv.height = 2 * h;
+        cv.style.width = w + 'px';
+        const c = cv.getContext('2d');
+        c.scale(s * 2, s * 2);
+        c.translate(-x, -y);
+        Nap.paint(c, opts);
+        root.append(cv);
+        return cv;
+      }
+      for (const [openness, name] of [
+        [0, '熟睡'],
+        [1, '半醒'],
+      ]) {
+        const card = document.createElement('article');
+        card.innerHTML = '<b>' + name + '</b>';
+        document.querySelector('main').append(card);
+        picture(card, 418, 178, 1.18, 414, 140, { openness }).className = 'face';
+        picture(card, 438, 219, 438 / 768, 0, 0, { openness });
+      }
+      for (const openness of [0, 1, 0])
+        picture(document.querySelector('section'), 165, 83, 165 / 768, 0, 0, { openness, mirror: true });
+      window.ready = true;
+    });
+  </script>
+</html>

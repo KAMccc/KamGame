@@ -1,8 +1,22 @@
 import { durations, marks, tierSizes } from './Catalog';
 import { pickCell } from './Grid';
 import { clearSounds } from './ClearFeedback';
-import { SIDE, ids, row, options, group, drop, fresh, which, damage, Board } from './Board';
+import {
+  SIDE,
+  ids,
+  row,
+  shuffle,
+  toolCells,
+  options,
+  group,
+  drop,
+  fresh,
+  which,
+  damage,
+  Board,
+} from './Board';
 import type { Tone } from './Sound';
+import type { LevelRun } from './Levels';
 
 interface Hit {
   t: number;
@@ -63,6 +77,8 @@ const opening = [
   .map(Number);
 
 export interface SessionOptions {
+  levels?: LevelRun;
+  garden?: boolean;
   sound?: boolean;
   playTone?: Tone;
   onSoundChange?: (on: boolean) => void;
@@ -73,8 +89,57 @@ export interface SessionOptions {
 // One source of truth for board state, input, skill timing and settlement.
 // No Canvas, Cocos or WeChat objects are needed to advance a match.
 export function createSession(opts: SessionOptions = {}) {
+  const levels = opts.levels;
   const trace = opts.trace;
   let active = 1;
+  let stock = [3, 3, 2, 2],
+    tool = -1,
+    target = -1,
+    won = false,
+    wonAt = 0,
+    shuffledAt = -5000;
+  let flowers = Array(10).fill(-5000);
+  function resetWave() {
+    stock = [3, 3, 2, 2];
+    tool = -1;
+    target = -1;
+    won = false;
+    wonAt = 0;
+    queue = -1;
+    shuffledAt = -5000;
+    flowers = Array(10).fill(-5000);
+  }
+  function nextWave() {
+    if (!won || levels) return;
+    resetWave();
+    s.round++;
+    s.hp = s.max;
+    if (!options(s).length) refill(s, true);
+    started = now;
+    badtime = -5000;
+    opts.onIdleReset?.();
+    tone(0, 660, 880, 0.15, 0.12);
+  }
+  function chooseTool(index: number) {
+    if (levels) return;
+    if (attack || over || won || showing || paused || !free || !stock[index]) return;
+    target = -1;
+    badtime = -5000;
+    started = now;
+    tool = tool === index ? -1 : index;
+    if (tool === 0) {
+      if (shuffle(s)) {
+        stock[0]--;
+        s.turn++;
+        shuffledAt = now;
+        tone(0, 290, 810, 0.17, 0.13);
+      }
+      tool = -1;
+    } else tone(0, 550, tool === -1 ? 330 : 720, 0.07, 0.07);
+  }
+  function aim(i: number) {
+    if (tool > 0 && !paused && !attack && !won) target = i;
+  }
   let now = 0,
     attack: Attack | null = null,
     s: Board,
@@ -91,7 +156,7 @@ export function createSession(opts: SessionOptions = {}) {
     stage = -1,
     showing = false;
   let selected = 1,
-    saved: { s: Board; active: number } | null = null;
+    saved: { s: Board; active: number; stock: number[]; flowers: number[] } | null = null;
   let free = true,
     swapNum = 0;
   function tone(
@@ -119,7 +184,8 @@ export function createSession(opts: SessionOptions = {}) {
     }
   }
   function init(sandbox = free) {
-    free = sandbox;
+    resetWave();
+    free = levels ? true : sandbox;
     saved = null;
     rate = 1;
     s = {
@@ -132,6 +198,7 @@ export function createSession(opts: SessionOptions = {}) {
       round: 1,
     };
     s.hp = s.max;
+    levels?.reset(s);
     if (!free) refill(s);
     active = free ? 2 : 1;
     selected = active;
@@ -151,12 +218,15 @@ export function createSession(opts: SessionOptions = {}) {
     init(free);
     if (old) {
       s = old.s;
+      stock = old.stock;
+      flowers = old.flowers;
       active = selected = old.active;
       opts.onIdleReset?.();
     }
   }
   function prepare(k: number, continuous = false, n = tierSizes[k], cat = selected) {
-    if (!showing) saved = { s, active };
+    if (!showing) saved = { s, active, stock, flowers };
+    tool = target = -1;
     stage = k;
     showing = true;
     auto = continuous;
@@ -178,6 +248,7 @@ export function createSession(opts: SessionOptions = {}) {
     };
   }
   function preview(k: number) {
+    if (levels) return;
     trace?.('preview', { k, attack: !!attack, paused, over });
     prepare(k);
     start(focus);
@@ -206,7 +277,9 @@ export function createSession(opts: SessionOptions = {}) {
       paused = false;
       return;
     }
+    if (won) return;
     if (over) {
+      if (levels) return;
       init();
       return;
     }
@@ -238,6 +311,7 @@ export function createSession(opts: SessionOptions = {}) {
       return;
     }
     if (y >= 944) {
+      if (levels) return;
       if (x >= 416) {
         toggleSound();
         return;
@@ -259,6 +333,14 @@ export function createSession(opts: SessionOptions = {}) {
     }
     const i = pickCell(x, y);
     if (i < 0) return;
+    if (levels && (!s.moves || !s.hp)) return;
+    if (!attack && tool > 0) {
+      const forced = toolCells(tool, i);
+      stock[tool]--;
+      tool = target = -1;
+      start(i, forced);
+      return;
+    }
     if (!attack) start(i);
     else if (now - attack.t >= 520 && queue === -1 && (free || (s.moves > 0 && attack.prev > attack.d))) {
       if (group(s.b, i).length >= 2) queue = i;
@@ -269,7 +351,7 @@ export function createSession(opts: SessionOptions = {}) {
     }
   }
 
-  function start(i: number) {
+  function start(i: number, forced?: number[]) {
     trace?.('start.begin', {
       i,
       attack: !!attack,
@@ -280,10 +362,21 @@ export function createSession(opts: SessionOptions = {}) {
       b: s.b.join(''),
       seed: s.seed,
     });
-    if (attack || paused || over) return;
-    const g = group(s.b, i);
+    if (attack || paused || over || won || (levels && (!s.moves || !s.hp || !ids.includes(i)))) return;
+    const plan = levels?.resolve(s, i);
+    if (levels && !plan) {
+      if (levels.selected >= 0 || s.b[i] < 0) return;
+      wrong = i;
+      badtime = now;
+      return;
+    }
+    if (plan) {
+      i = plan.i;
+      forced = plan.cells;
+    }
+    const g = forced || group(s.b, i);
     trace?.('start.group', { i, len: g.length });
-    if (g.length < 2) {
+    if (!forced && g.length < 2) {
       wrong = i;
       badtime = now;
       tone(0, 170, 90, 0.13, 0.085);
@@ -293,8 +386,8 @@ export function createSession(opts: SessionOptions = {}) {
       cat = old[i],
       before = active,
       delay = cat === before ? 0 : 288;
-    const k = which(g.length),
-      from = drop(s, g),
+    const k = Math.max(0, which(g.length)),
+      from = levels ? levels.drop(s, g) : drop(s, g),
       d = damage(g.length);
     active = cat;
     const times = marks[cat][k];
@@ -306,7 +399,7 @@ export function createSession(opts: SessionOptions = {}) {
     attack = { old, g, cat, before, delay, k, hits, i, from, t: now, d, prev: s.hp, slam: d >= 10 };
     trace?.('start.set', { i, k, delay, d, len: g.length, hits: hits.length });
     s.turn++;
-    if (!free) s.moves--;
+    if (!free || levels) s.moves--;
     badtime = -5000;
     clearSounds(-1, 0, k, g, tone);
   }
@@ -356,7 +449,12 @@ export function createSession(opts: SessionOptions = {}) {
         h.done = true;
         h.settledAt = t;
         h.hp0 = s.hp;
-        s.hp = Math.max(0, s.hp - h.d);
+        s.hp = levels ? levels.remaining(s, h.d, j === a.hits.length - 1) : Math.max(0, s.hp - h.d);
+        if (opts.garden && !showing && free) {
+          const a0 = Math.floor((10 * (s.max - h.hp0)) / s.max);
+          for (let n = a0; n < Math.floor((10 * (s.max - s.hp)) / s.max); n++)
+            flowers[n] = now + 45 * (n - a0);
+        }
         tone(0, active ? 217 : 142, 39, k === 4 ? 0.6 : 0.26, k === 4 ? 0.35 : 0.25);
         tone(0.008, active ? 947 + j * 120 : 548 + j * 35, active ? 306 : 97, 0.117, 0.12, 'triangle');
         if (active > 1) {
@@ -389,10 +487,25 @@ export function createSession(opts: SessionOptions = {}) {
         } else if (!showing) {
           if (free) {
             if (!s.hp) {
+              if (opts.garden || levels) {
+                won = true;
+                wonAt = now;
+                queue = -1;
+                [523, 659, 784, 1046].forEach((hz, i) => tone(0.085 * i, hz, hz, 0.24, 0.09));
+                return;
+              }
               s.round++;
               s.hp = s.max;
             }
-            if (!options(s).length) refill(s, true);
+            if (levels) {
+              if (!s.moves) {
+                over = '再试一次';
+                queue = -1;
+              } else {
+                levels.ensurePlayable(s);
+                if (levels.shuffled) queue = -1;
+              }
+            } else if (!options(s).length) refill(s, true);
           } else if (!s.hp || !s.moves) {
             over = s.hp ? '再试一次' : '庭院守住啦';
             queue = -1;
@@ -408,11 +521,39 @@ export function createSession(opts: SessionOptions = {}) {
     if (!attack && auto && !over && now >= next) start(focus);
   }
   function key(code: string) {
-    if (code === ' ' && !over) paused = !paused;
+    if (levels && code !== ' ' && code !== 'r') return;
+    if (code === 'p' && !paused && !won && !attack && !over && !showing) {
+      selected = active;
+      preview(1);
+      return;
+    }
+    if (code === 'c' && !attack && !paused && !showing) init(!free);
+    if (code === ' ' && !over && !won) paused = !paused;
     if (code === 'r') init();
     if (code === 's') rate = rate === 1 ? 0.5 : 1;
   }
   const state = {
+    get stock() {
+      return stock;
+    },
+    get tool() {
+      return tool;
+    },
+    get target() {
+      return target;
+    },
+    get won() {
+      return won;
+    },
+    get wonAt() {
+      return wonAt;
+    },
+    get flowers() {
+      return flowers;
+    },
+    get shuffledAt() {
+      return shuffledAt;
+    },
     get s() {
       return s;
     },
@@ -467,6 +608,10 @@ export function createSession(opts: SessionOptions = {}) {
   };
   return {
     state,
+    nextWave,
+    chooseTool,
+    aim,
+    toggleSound,
     init,
     tick,
     clickAt,

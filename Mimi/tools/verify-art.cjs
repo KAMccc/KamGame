@@ -4,7 +4,7 @@
  *
  *   node tools/verify-art.cjs --build E:\KamGame\Mimi\build\wechatgame
  *
- * Checks 21/21 keys, sha256 vs the optimized set, pixel dimensions, alpha coverage/error,
+ * Checks 22/22 keys, sha256 vs the optimized set, pixel dimensions, alpha coverage/error,
  * 1x/2x rendered PSNR/SSIM/edge metrics, budget and writes comparison sheets + JSON report.
  * Requires Python 3 + Pillow/numpy (auto-detected: MIMI_PYTHON, DSH bundled Python, python).
  * Options: --src <assets/art> --art <assets-wechat/art> --out <verify dir> --no-sheets --json <path>

@@ -1,0 +1,163 @@
+{
+  "startedAt": "2026-12-15T09:24:05.745Z",
+  "project": "E:\\KamGame\\Mimi\\build\\wechatgame",
+  "checks": [
+    {
+      "name": "WeChat DevTools logged in",
+      "ok": true,
+      "detail": "郑珂"
+    },
+    {
+      "name": "garden HUD clears capsule",
+      "ok": true,
+      "detail": 82
+    },
+    {
+      "name": "custom font loaded (LXGW subset)",
+      "ok": true,
+      "detail": "\"MimiKaiSubset\", KaiTi, STKaiti, \"Microsoft YaHei\", sans-serif"
+    },
+    {
+      "name": "font weight normal",
+      "ok": true,
+      "detail": "normal"
+    },
+    {
+      "name": "WeChat env develop + diagnostics",
+      "ok": true,
+      "detail": "develop"
+    },
+    {
+      "name": "safe area: content clears capsule",
+      "ok": true,
+      "detail": {
+        "content": {
+          "left": 9.6484375,
+          "top": 80,
+          "width": 370.703125,
+          "height": 730,
+          "scale": 0.712890625
+        },
+        "safe": {
+          "left": 0,
+          "top": 80,
+          "right": 390,
+          "bottom": 810,
+          "width": 390,
+          "height": 730
+        }
+      }
+    },
+    {
+      "name": "simulator screen 390x844",
+      "ok": true,
+      "detail": {
+        "w": 390,
+        "h": 844
+      }
+    },
+    {
+      "name": "shuffle keeps cat counts",
+      "ok": true,
+      "detail": [
+        2,
+        3,
+        2,
+        2
+      ]
+    },
+    {
+      "name": "booster 1 on cell 80",
+      "ok": true,
+      "detail": 59
+    },
+    {
+      "name": "booster 2 on cell 40",
+      "ok": true,
+      "detail": 41
+    },
+    {
+      "name": "booster 3 on cell 0",
+      "ok": true,
+      "detail": 23
+    },
+    {
+      "name": "booster 2 on cell 8",
+      "ok": true,
+      "detail": 5
+    },
+    {
+      "name": "booster 3 on cell 72",
+      "ok": true,
+      "detail": 0
+    },
+    {
+      "name": "full bloom wins",
+      "ok": true,
+      "detail": [
+        2,
+        2,
+        0,
+        0
+      ]
+    },
+    {
+      "name": "next wave restocks",
+      "ok": true,
+      "detail": [
+        3,
+        3,
+        2,
+        2
+      ]
+    },
+    {
+      "name": "pause button pauses",
+      "ok": true,
+      "detail": {}
+    },
+    {
+      "name": "tap resumes from pause",
+      "ok": true,
+      "detail": {}
+    },
+    {
+      "name": "no captured runtime errors",
+      "ok": true,
+      "detail": []
+    },
+    {
+      "name": "simulator console has no error lines",
+      "ok": true
+    }
+  ],
+  "shots": [
+    {
+      "file": "E:\\KamGame\\outputs\\Mimi\\wechat-test\\screens-2026-12-15T09-24-05-744Z\\01-home.jpg",
+      "width": 149,
+      "height": 321,
+      "sha256": "edd50fd5092f11628a69aab70415a3b233a9fbe8d61638fd94b018576acc0996"
+    },
+    {
+      "file": "E:\\KamGame\\outputs\\Mimi\\wechat-test\\screens-2026-12-15T09-24-05-744Z\\02-garden-mid.jpg",
+      "width": 149,
+      "height": 321,
+      "sha256": "330dfe945eab68249e12cb587c05e3039785b6c999c000705110b7b376a2ddaa"
+    },
+    {
+      "file": "E:\\KamGame\\outputs\\Mimi\\wechat-test\\screens-2026-12-15T09-24-05-744Z\\03-garden-win.jpg",
+      "width": 149,
+      "height": 321,
+      "sha256": "4d1c8c8eae4d4d7a887a8f92ff60d8d1d65f4d860435a68b36d3287ef70a8d58"
+    },
+    {
+      "file": "E:\\KamGame\\outputs\\Mimi\\wechat-test\\screens-2026-12-15T09-24-05-744Z\\04-paused.jpg",
+      "width": 149,
+      "height": 321,
+      "sha256": "ab4bdaf4614b01aeaf139ab76b3406942b2f14746efa21bf873bfa12c0ce9457"
+    }
+  ],
+  "perf": [],
+  "attacks": [],
+  "finishedAt": "2026-12-15T09:25:50.834Z"
+}

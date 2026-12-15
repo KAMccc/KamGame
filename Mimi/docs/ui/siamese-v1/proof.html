@@ -1,0 +1,116 @@
+<!doctype html>
+<html lang="zh-CN">
+  <meta charset="utf-8" /><title>暹罗猫 · 表情对照</title>
+  <style>
+    * {
+      box-sizing: border-box;
+    }
+    body {
+      margin: 0;
+      background: #f9f5eb;
+      color: #342d28;
+      width: 1024px;
+      font: 16px 'Microsoft YaHei';
+      padding: 32px 38px;
+    }
+    header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      margin-bottom: 18px;
+    }
+    h1 {
+      font: bold 34px KaiTi;
+      margin: 0;
+    }
+    header span {
+      font-size: 16px;
+      color: #307167;
+    }
+    main {
+      display: flex;
+      gap: 14px;
+    }
+    article {
+      flex: 1;
+      border-radius: 18px;
+      background: #fffdf8;
+      padding: 14px 0 20px;
+      display: grid;
+      justify-items: center;
+      position: relative;
+    }
+    article b {
+      font-size: 19px;
+      letter-spacing: 2px;
+      color: #206456;
+      margin-bottom: 12px;
+    }
+    canvas {
+      display: block;
+    }
+    .face {
+      background: #f6edde;
+      border-radius: 12px;
+    }
+    section {
+      display: flex;
+      align-items: end;
+      justify-content: space-evenly;
+      background: url('../home-v2/courtyard.png') center 60% / cover;
+      height: 188px;
+      margin-top: 22px;
+      border-radius: 16px;
+      padding-bottom: 26px;
+    }
+    section canvas {
+      filter: drop-shadow(0 3px 2px #69390d33);
+    }
+    footer {
+      margin-top: 14px;
+      color: #716251;
+      font-size: 15px;
+      display: flex;
+      justify-content: space-between;
+    }
+  </style>
+  <header>
+    <h1>暹罗猫 · 站姿表情</h1>
+    <span>四猫小院　/　第一轮 A 批</span>
+  </header>
+  <main></main>
+  <section></section>
+  <footer><span>上排为眼部放大与全身对照，下排为小院朝向。</span><span>小院显示宽度　165 px</span></footer>
+  <script src="../home-v2/poses.js"></script>
+  <script src="actor.js"></script>
+  <script>
+    Siamese.load().then(() => {
+      for (const [key, name] of [
+        ['open', '睁眼'],
+        ['half', '半闭眼'],
+        ['closed', '闭眼'],
+      ]) {
+        const row = document.createElement('article');
+        row.innerHTML = '<b>' + name + '</b>';
+        document.querySelector('main').append(row);
+        for (const [w, h, s, x, y] of [
+          [266, 209, 2.06, -155, -21],
+          [285, 232, 1, 0, 0],
+          [165, 134, 165 / 285, 0, 0],
+        ]) {
+          const cv = document.createElement('canvas');
+          cv.width = w * 2;
+          cv.height = h * 2;
+          cv.style.width = w + 'px';
+          const c = cv.getContext('2d');
+          c.scale(s * 2, s * 2);
+          c.translate(x, y);
+          Siamese.paint(c, key, w === 165);
+          if (w === 266) cv.className = 'face';
+          (w === 165 ? document.querySelector('section') : row).append(cv);
+        }
+      }
+      window.ready = true;
+    });
+  </script>
+</html>

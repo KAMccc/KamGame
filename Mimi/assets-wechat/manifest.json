@@ -6,12 +6,12 @@
   "pic_jpeg_q": 95,
   "pic_jpeg_444": true
  },
- "generated_at": "2026-12-14 21:40:03",
+ "generated_at": "2026-12-15 14:43:22",
  "source_dir": "E:\\KamGame\\Mimi\\assets\\art",
  "output_dir": "E:\\KamGame\\Mimi\\assets-wechat\\art",
- "source_total_bytes": 28866639,
- "total_bytes": 6940451,
- "total_mib": 6.619,
+ "source_total_bytes": 30149138,
+ "total_bytes": 7303394,
+ "total_mib": 6.965,
  "pic_note": "pic.jpg is generated for optional --with-pic-jpg; the applier keeps pic.png by default.",
  "keys": [
   "atlas",
@@ -21,6 +21,7 @@
   "down",
   "embrace",
   "finals",
+  "garden",
   "ginger",
   "hop",
   "hug",
@@ -99,6 +100,15 @@
    "sha256": "b0d603f5ce1beba7fcbdd45fb21207ed761d287ff3bd4053566f913748adb7c9",
    "source_sha256": "2b5ad640077dda623864141fc4b4d54d584e080d0c2d5ac1b08da8f1c3e277ea",
    "source_bytes": 1904993
+  },
+  "garden": {
+   "file": "garden.png",
+   "format": "png-palette",
+   "mask": null,
+   "bytes": 362943,
+   "sha256": "318c7319b70f7a63eb0eb2e312e2e4daf2b59d5926913e76a65ad16ce72d02b7",
+   "source_sha256": "265c702f83bc20e69c72eae1de75707fd3a2838c3ea023b90058a0a9bfe1d728",
+   "source_bytes": 1282499
   },
   "ginger": {
    "file": "ginger.png",

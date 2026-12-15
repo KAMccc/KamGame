@@ -1,0 +1,25 @@
+# 庭院五关 · 特殊棋子
+
+2026-12-15。仅用于[五关验证版](../../design/garden-levels.md)，[实装对照](../../../preview/levels/pieces.png)上排放大第五关棋格，下排对比同一开局的原版与新版。按 V 可以切换。
+
+- 纸箱用红封条和猫爪压印，深色方角区分橘猫。冰框保留透空中心，右下有雪花，仍可按猫脸和底色判断连通。
+- 金鱼干与向下的青绿牌分层，鱼干能独立浮动。掉落、收集飞行、目标栏和奖励飘字共用这一画法。
+- 白兔抱萝卜，紫猫头鹰额头嵌月牙。两者共用金边圆章和右上星芒。选中猫头鹰保留青色圈。没有新增可点击道具。
+- 参考[《开心消消乐》特效组合](https://game.xiaomi.com/viewpoint/64855802_1638970416099_13)与[冰块关卡](https://game.xiaomi.com/viewpoint/1359077112_1667785165803_9)中伙伴和障碍的不同用途。只参考功能分类。图像由内置 image_gen 按下方提示词全新生成，没有输入第三方图像、角色或游戏截图，也未引入外部素材包。原四猫只在运行时作为冰框下的底图。
+
+## 图集维护
+
+[透明源图](source.png)尺寸为 1536×1024。六个部件按可见边界配准。替换源图后先核对[裁切坐标](../../../tools/level-atlas.cjs)，在项目根目录运行 `node tools/level-atlas.cjs`，再运行 `npm run test:levels`。工具检查边缘留白和冰框透明窗口，输出 [480×320 图集](../../../tools/level-pieces.png)。每格 160×160，留两像素隔离边，实际宽高比由[视图](../../../tools/level-view.ts)还原。仅五关 HTML 内嵌此图，启动时解码一次。普通浏览器页和微信素材清单不变。
+
+## 生成提示词
+
+```text
+Create one original production-ready mobile puzzle game sprite atlas, transparent PNG landscape 1536 by 1024. Exactly six isolated separate game assets, centered with generous clear padding in a precise THREE columns x TWO rows invisible grid of equal square cells. Each asset fits 83% of the width and/or height of its own cell. Absolutely no overlaps, no lines between cells, no scene, no words, no letters, no numbers, no ground shadows, no glow outside. Transparent space around each piece.
+Art direction for all: exceptionally polished cozy magical cottage garden cat adventure, premium hand-painted 2.5D kawaii mobile match puzzle game, chunky compact rounded beveled volumes, clean deep plum-brown keylines, rich gradients, crisp glossy highlights from upper left, bright candy colors, luminous warm golden rim light, bold sculpted silhouettes readable even at 36px. Crafted luxury toy-like finish. No busy micro-details.
+Top left: A sealed caramel brown corrugated cardboard delivery box, front-facing square with slight view of top, thick bright scarlet red sealing tape strip across the top down over front lip with zigzag torn edge, big dark brown embossed CAT PAW print centered on front, tiny cream shipping label, reinforced corners, beautiful crisp folded edges. No bow.
+Top middle: a square hollow ICE FRAME viewed strictly straight on with rounded clipped corners. Rich saturated cyan, sapphire and white chunky faceted crystal ice rim, with a beautiful bright white six-point snowflake embedded in a blue jewel on lower right corner. Wide EMPTY SEE THROUGH TRANSPARENT CENTER cut out occupying 68 percent of width, to show a cat face in gameplay. No animal inside. 
+Top right: one plump shiny golden dried fish treat, orange-gold shaped whole fish with clear large forked tail, caramel fin, embossed scallop scales, large dark brown bead eye, tilting diagonally with head at lower left and tail at upper right. Only the golden fish, no plaque, no background.
+Bottom left: very cute expressive white bunny mascot head facing directly forward, two large upright pink-lined ears, sparkling big brown eyes, blush cheeks, joyous tiny open mouth and tiny white paws holding a bright orange carrot with green leaves under chin. No body, no backdrop. Compact as wide as tall. 
+Bottom middle: adorable round violet baby owl mascot facing directly forward, two HUGE sparkling midnight eyes with golden irises surrounded by cream heart-shaped facial ruff, golden beak, little violet wings and tiny golden feet, rich purple feather tufts, a bright golden crescent moon jewel on forehead. No backdrop. Same proportions as bunny. 
+Bottom right: one perfectly circular fancy magical medallion BACKPLATE viewed straight-on, thick polished yellow gold raised beveled ring with four tiny diamond sparkle inlays at cardinal points, inset deep rich royal purple enamel center with subtle radial sheen. Center completely plain dark purple, no symbol, no face. This round separate socket will be used under each mascot. Preserve blank spaces between all six assets.
+```

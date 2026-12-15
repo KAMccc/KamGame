@@ -16,7 +16,7 @@ const code = buildSync({
 }).outputFiles[0].text;
 
 class StubNode {
-  static EventType = {};
+  static EventType = { TOUCH_START: 'start', TOUCH_END: 'end', TOUCH_CANCEL: 'cancel', TOUCH_MOVE: 'move' };
   addChild() {}
   addComponent(C) {
     return new C();
@@ -76,6 +76,7 @@ function fixture(env) {
         calls.uploads++;
       }
     },
+    screen: { windowSize: { width: 1170, height: 2532 } },
     view: { setDesignResolutionSize() {} },
     ResolutionPolicy: {},
     assetManager: {
@@ -104,7 +105,7 @@ test('release waits for attacks and foreground, updates only on confirmation', a
   await host.start();
   const g = host.game;
   assert(!g.inspect && !g.debug && !g.key);
-  g.clickAt(55, 980);
+  g.clickAt(36, 421);
   calls.ready();
   assert.equal(calls.prompts.length, 0);
   step(12);
@@ -112,7 +113,7 @@ test('release waits for attacks and foreground, updates only on confirmation', a
   step(100);
   assert.equal(calls.prompts.length, 0);
   calls.show();
-  step(95);
+  step(155);
   assert.equal(calls.prompts.length, 1);
   calls.prompts[0].success({ confirm: false });
   assert.equal(calls.applied, 0);
@@ -152,7 +153,7 @@ test('pause uploads once, foreground/resize repaint, idle remains animated', asy
   await host.start();
   step();
   const reads = calls.reads;
-  host.game.clickAt(480, 47);
+  host.game.clickAt(46, 85);
   const before = calls.uploads;
   step();
   assert.equal(calls.uploads, before + 1);
@@ -195,29 +196,28 @@ test('mute disconnects already scheduled audio and does not replay it', async ()
   });
   await host.start();
   host.audio.unlock();
-  host.game.clickAt(55, 980);
+  host.game.clickAt(36, 421);
   assert(nodes.length > 1);
-  host.game.clickAt(452, 995);
+  host.game.clickAt(116, 85);
   assert(nodes.some((n) => n.disconnected));
-  host.game.clickAt(452, 995);
+  host.game.clickAt(116, 85);
   assert(nodes.some((n) => n.disconnected));
   host.onDestroy();
 });
 
-test('autoplay and pause defer the release prompt until the user is back on the board', async () => {
+test('pause during combat defers the release prompt until the user is back on the board', async () => {
   const { host, calls, step } = fixture('release');
   await host.start();
-  host.game.clickAt(55, 980);
-  host.game.clickAt(67, 995);
+  host.game.clickAt(36, 421);
   calls.ready();
   step(45);
   assert.equal(calls.prompts.length, 0);
-  host.game.clickAt(324, 995);
-  host.game.clickAt(480, 47);
+
+  host.game.clickAt(46, 85);
   step(60);
   assert.equal(calls.prompts.length, 0);
   host.game.clickAt(250, 500);
-  step();
+  step(165);
   assert.equal(calls.prompts.length, 1);
   host.onDestroy();
 });
@@ -264,7 +264,7 @@ test('Cocos reuses 81 sprites and hides them during attacks, hints, previews and
     }
   };
   check();
-  game.clickAt(36, 442);
+  game.clickAt(game.debug.cx(0), game.debug.cy(0));
   step();
   assert.equal(cats.root.active, false);
   step(165);
@@ -274,14 +274,48 @@ test('Cocos reuses 81 sprites and hides them during attacks, hints, previews and
   game.init();
   step();
   check();
-  game.clickAt(480, 47);
+  game.clickAt(46, 85);
   step();
   assert.equal(cats.root.active, false);
   game.clickAt(260, 500);
   step();
   check();
-  game.clickAt(64, 987);
+  game.key('p');
   step(200);
   assert.equal(cats.root.active, false);
+  host.onDestroy();
+});
+
+test('Cocos physical touch coordinates hit the garden controls, including a cancelled slide', async () => {
+  const { host, step } = fixture('develop');
+  await host.start();
+  const { game, panels } = host;
+  const send = (type, x, y) => host.onTouch({ type, getLocation: () => ({ x: x * 3, y: (844 - y) * 3 }) });
+  const button = (x, y) => {
+    send('start', x, y);
+    send('end', x, y);
+    step();
+  };
+  button(148, 760);
+  assert.equal(game.inspect().tool, 1);
+  send('start', 31, 345);
+  assert.equal(game.inspect().target, 0);
+  send('move', 359, 673);
+  assert.equal(game.inspect().target, 80);
+  send('cancel', 359, 673);
+  assert.equal(game.inspect().target, -1);
+  assert.equal(game.inspect().stock[1], 3);
+  button(359, 673);
+  assert.deepEqual(game.inspect().attack.g, [80]);
+  step(170);
+  assert.equal(game.inspect().s.hp, 59);
+  const rev = panels.revision;
+  step(3);
+  assert.equal(panels.revision, rev);
+  button(35, 70);
+  assert.equal(game.isPaused(), true);
+  assert(panels.nodes.every((n) => !n.active));
+  button(190, 422);
+  assert(panels.nodes.every((n) => n.active));
   host.onDestroy();
 });

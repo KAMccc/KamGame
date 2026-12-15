@@ -6,7 +6,13 @@ require('./run.cjs')(async (p, url) => {
     await p.touchscreen.tap(b.x + (x * b.width) / 520, b.y + (y * b.height) / 1024);
   };
   const step = (ms) => evaluate('tick(' + ms + ');render()');
-  const input = async (i) => tap(36 + (i % 9) * 56, 442 + Math.floor(i / 9) * 56);
+  const g = await evaluate('mimi.inspect().layout');
+  const hud = (x, y) => tap(g.x + x * g.sx, y * g.sy);
+  const legacy = (x, y) => tap(g.preview.x + x * g.preview.sx, g.preview.y + y * g.preview.sy);
+  const input = async (i) => {
+    const [x, y, live] = await p.evaluate((i) => [cx(i), cy(i), free], i);
+    return live ? tap(x, y) : legacy(x, y);
+  };
   console.log(
     await p.evaluate(() => {
       let count = 0;
@@ -64,34 +70,87 @@ require('./run.cjs')(async (p, url) => {
   }
   console.log('opening touch OK');
   await evaluate('init();render()');
+  const use = (i) => hud(54 + 94 * i, g.tools + 30);
+  const faces = () => evaluate('s.b.slice().sort().join("")');
+  const before = await faces();
+  for (let j = 0; j < 3; j++) {
+    await use(0);
+    assert.equal(await faces(), before);
+    assert(await evaluate('options(s).length>0'));
+    await step(350);
+  }
+  const empty = await evaluate('JSON.stringify(s)');
+  await use(0);
+  assert.equal(await evaluate('JSON.stringify(s)'), empty);
+  await use(1);
+  await use(1);
+  assert.equal(await evaluate('mimi.inspect().tool'), -1);
+  await use(1);
+  await evaluate('mimi.press(cx(0),cy(0));mimi.aim(cx(80),cy(80));render();mimi.cancelAim()');
+  assert.deepEqual(await evaluate('[mimi.inspect().target,mimi.inspect().stock[1],attack]'), [-1, 3, null]);
+  await input(80);
+  assert.deepEqual(await evaluate('attack.g'), [80]);
+  await step(90);
+  await step(3000);
+  await use(2);
+  await input(40);
+  assert.deepEqual(await evaluate('attack.g'), [36, 37, 38, 39, 40, 41, 42, 43, 44]);
+  await step(3100);
+  await use(3);
+  await input(0);
+  assert.deepEqual(await evaluate('attack.g'), [0, 9, 18, 27, 36, 45, 54, 63, 72]);
+  await step(3100);
+  assert.deepEqual(await evaluate('[s.hp,mimi.inspect().stock]'), [23, [0, 2, 1, 1]]);
+  await use(2);
+  await input(80);
+  await step(3100);
+  await use(3);
+  await input(80);
+  await step(3100);
+  assert.deepEqual(
+    await evaluate('[s.hp,mimi.inspect().won,mimi.inspect().flowers.filter(v=>v>=0).length]'),
+    [0, true, 10]
+  );
+  await input(40);
+  await use(1);
+  assert(await evaluate('mimi.inspect().won&&!attack&&mimi.inspect().tool===-1'));
+  await hud(284, g.ground - (30 * g.battleScale) / 0.82);
+  assert.deepEqual(await evaluate('[s.round,s.hp,mimi.inspect().stock,mimi.inspect().won]'), [
+    2,
+    60,
+    [3, 3, 2, 2],
+    false,
+  ]);
+  console.log('Garden tools, cancellation, full bloom and next wave OK');
+  await evaluate('init();render()');
   const saved = await evaluate('JSON.stringify(s)');
-  await tap(64, 987);
+  await p.keyboard.press('p');
   assert(await evaluate('showing'));
   await step(1800);
   for (let id = 0; id < 4; id++) {
-    await tap(69 + id * 127, 878);
+    await legacy(69 + id * 127, 878);
     for (let k = 0; k < 5; k++) {
-      await tap(58 + 101 * k, 928);
+      await legacy(58 + 101 * k, 928);
       assert.deepEqual(await evaluate('[active,attack.k,attack.g.length]'), [id, k, [3, 5, 7, 9, 12][k]]);
       await evaluate('for(let j=0;j<61;j++){tick(42);render()}');
       assert(await evaluate('!attack'));
     }
   }
-  await tap(190, 990);
+  await legacy(190, 990);
   assert(await evaluate('rate===.5'));
-  await tap(66, 990);
+  await legacy(66, 990);
   await step(100);
   assert(await evaluate('auto&&attack.k===0'));
-  await tap(320, 990);
+  await legacy(320, 990);
   assert.equal(await evaluate('JSON.stringify(s)'), saved);
   assert(await evaluate('!showing&&rate===1&&active===2'));
-  await tap(480, 47);
+  await hud(34, g.hud + 21);
   assert(await evaluate('paused'));
   await tap(440, 547);
   assert(await evaluate('!paused'));
-  await tap(215, 985);
+  await hud(54, g.tools + 30);
   assert.notEqual(await evaluate('JSON.stringify(s)'), saved);
-  await tap(324, 985);
+  await p.keyboard.press('c');
   assert(await evaluate('!free&&s.moves===6&&s.hp===24'));
   for (let i = 0; i < 6; i++) {
     const target = await evaluate('options(s)[0].i');
@@ -105,6 +164,11 @@ require('./run.cjs')(async (p, url) => {
     await p.evaluate(() => {
       init(true);
       for (let i = 0; i < 500; i++) {
+        if (mimi.inspect().won) {
+          const g = mimi.inspect().layout;
+          clickAt(g.x + 284 * g.sx, (g.ground - (30 * g.battleScale) / 0.82) * g.sy);
+          if (mimi.inspect().won) throw Error('next wave');
+        }
         let choice = options(s)[0];
         if (!choice) throw Error('dead');
         start(choice.i);

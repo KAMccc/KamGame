@@ -1,0 +1,216 @@
+<!doctype html>
+<html lang="zh-CN">
+  <meta charset="utf-8" /><meta name="viewport" content="width=device-width,initial-scale=1" />
+  <title>暹罗猫 · 第一轮 A 批</title>
+  <style>
+    * {
+      box-sizing: border-box;
+    }
+    body {
+      margin: 0;
+      display: grid;
+      place-items: center;
+      min-height: 100svh;
+      background: #efeade;
+      font:
+        15px 'Microsoft YaHei',
+        sans-serif;
+      color: #403527;
+    }
+    main {
+      width: min(100%, 462px);
+      background: #fffcf3;
+      box-shadow: 0 4px 35px #64513216;
+      overflow: hidden;
+      border-radius: 22px;
+    }
+    header,
+    footer {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 18px 20px;
+    }
+    h1 {
+      font:
+        bold 28px KaiTi,
+        serif;
+      margin: 0;
+    }
+    small,
+    a {
+      color: #306a58;
+    }
+    section {
+      position: relative;
+      aspect-ratio: 1.1;
+      background: url(../home-v2/courtyard.png) center 33%/100% auto;
+      display: flex;
+      align-items: end;
+      justify-content: center;
+      padding-bottom: 7%;
+    }
+    section:after {
+      content: '';
+      position: absolute;
+      background: radial-gradient(ellipse, #74320a4d, transparent 70%);
+      width: 55%;
+      height: 8%;
+      bottom: 5.2%;
+      pointer-events: none;
+    }
+    canvas {
+      position: relative;
+      display: block;
+      width: 75%;
+      max-width: 100%;
+      z-index: 1;
+      touch-action: none;
+      cursor: grab;
+    }
+    section.small canvas {
+      width: 165px;
+    }
+    section.small:after {
+      width: 129px;
+      height: 19px;
+      bottom: 6%;
+    }
+    p {
+      text-align: center;
+      margin: 18px auto;
+      font-size: 14px;
+      color: #62543e;
+    }
+    nav {
+      display: flex;
+      gap: 7px;
+      padding: 0 16px 10px;
+    }
+    button {
+      flex: 1;
+      background: #f2ecdb;
+      border: 0;
+      color: inherit;
+      font: inherit;
+      border-radius: 13px;
+      min-height: 44px;
+      touch-action: manipulation;
+      padding: 2px;
+    }
+    button[aria-pressed='true'] {
+      background: #2d6a59;
+      color: #fff;
+    }
+    footer {
+      font-size: 13px;
+      padding-top: 5px;
+    }
+    output {
+      color: #976229;
+    }
+    @media (max-width: 465px) {
+      main {
+        border-radius: 0;
+      }
+    }
+    @media (max-height: 630px) {
+      section {
+        aspect-ratio: 1.28;
+      }
+    }
+  </style>
+  <main>
+    <header>
+      <h1>暹罗猫</h1>
+      <small>站姿表情　/　01 A</small>
+    </header>
+    <section><canvas width="855" height="696" aria-label="触摸头顶，松开后睁眼"></canvas></section>
+    <p>轻触或按住头顶，看看它的回应</p>
+    <nav>
+      <button data-mode="auto">自动</button><button data-mode="open">睁眼</button
+      ><button data-mode="half">半闭眼</button><button data-mode="closed">闭眼</button>
+    </nav>
+    <nav>
+      <button id="pet">摸摸头</button><button id="blink">眨眼</button><button id="flip">换朝向</button
+      ><button id="size">小院大小</button>
+    </nav>
+    <footer><output></output><a href="sleep/index.html">睡姿互动</a><a href="proof.html">查看原画对照</a></footer>
+  </main>
+  <script src="../home-v2/poses.js"></script>
+  <script src="actor.js"></script>
+  <script>
+    const cv = document.querySelector('canvas'),
+      ctx = cv.getContext('2d'),
+      out = document.querySelector('output');
+    ctx.scale(3, 3);
+    const track = Siamese.track(),
+      modes = document.querySelectorAll('[data-mode]');
+    let mode = 'auto',
+      mirror = true,
+      old = '',
+      pointer = null;
+    function choose(value) {
+      mode = value;
+      for (const el of modes) el.setAttribute('aria-pressed', el.dataset.mode === value);
+    }
+    function start(what, held = false) {
+      choose('auto');
+      track.trigger(performance.now(), what, held);
+    }
+    function frame(t) {
+      const eye = mode === 'auto' ? track.sample(t) : mode;
+      if (old !== eye) {
+        ctx.clearRect(0, 0, 285, 232);
+        Siamese.paint(ctx, eye, mirror);
+        out.textContent =
+          { open: '睁眼', half: '半闭眼', closed: '闭眼' }[eye] + ' · ' + (mirror ? '朝左' : '朝右');
+        cv.dataset.eye = old = eye;
+      }
+      requestAnimationFrame(frame);
+    }
+    Siamese.load().then(() => {
+      for (const el of modes) el.onclick = () => choose(el.dataset.mode);
+      document.querySelector('#pet').onclick = () => start('pet');
+      document.querySelector('#blink').onclick = () => start('blink');
+      document.querySelector('#flip').onclick = () => {
+        mirror = !mirror;
+        old = '';
+      };
+      document.querySelector('#size').onclick = (e) => {
+        e.target.textContent = cv.parentElement.classList.toggle('small') ? '放大查看' : '小院大小';
+      };
+      cv.onpointerdown = (e) => {
+        if (!e.isPrimary || e.button !== 0) return;
+        const b = cv.getBoundingClientRect();
+        if (
+          !Siamese.headHit(
+            ((e.clientX - b.left) * 285) / b.width,
+            ((e.clientY - b.top) * 232) / b.height,
+            mirror
+          )
+        )
+          return;
+        pointer = e.pointerId;
+        cv.setPointerCapture(pointer);
+        start('pet', true);
+      };
+      cv.onpointerup =
+        cv.onpointercancel =
+        cv.onlostpointercapture =
+          (e) => {
+            if (pointer === e.pointerId) {
+              pointer = null;
+              track.up(performance.now());
+            }
+          };
+      window.onblur = () => {
+        pointer = null;
+        track.up(performance.now());
+      };
+      choose('auto');
+      frame(performance.now());
+      window.ready = true;
+    });
+  </script>
+</html>

@@ -35,7 +35,7 @@ export function options(s: Board) {
   }
   return a.sort((x, y) => y.g.length - x.g.length);
 }
-function randomCat(s: Board) {
+export function randomCat(s: Board) {
   s.seed = (Math.imul(s.seed, 1664525) + 1013904223) >>> 0;
   return Math.floor((s.seed / 4294967296) * 4);
 }
@@ -63,4 +63,29 @@ export function drop(s: Board, g: number[]) {
     }
   }
   return from;
+}
+
+// A shuffle preserves the four face counts, including on a near-dead board.
+export function shuffle(s: Board) {
+  const old = s.b;
+  for (let trial = 0; trial < 32; trial++) {
+    const b = old.slice();
+    for (let i = b.length - 1; i > 0; i--) {
+      s.seed = (Math.imul(s.seed, 1664525) + 1013904223) >>> 0;
+      const j = Math.floor((s.seed / 4294967296) * (i + 1));
+      [b[i], b[j]] = [b[j], b[i]];
+    }
+    if (b.some((id, i) => old[i] !== id) && options({ ...s, b }).length) {
+      s.b = b;
+      return true;
+    }
+  }
+  return false;
+}
+export function toolCells(tool: number, i: number) {
+  if (i < 0 || i >= CELL_COUNT) return [];
+  if (tool === 1) return [i];
+  if (tool === 2) return ids.filter((j) => row(i) === row(j));
+  if (tool === 3) return ids.filter((j) => col(i) === col(j));
+  return [];
 }

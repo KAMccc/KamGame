@@ -1,0 +1,95 @@
+<!doctype html>
+<html lang="zh-CN">
+  <meta charset="utf-8" /><meta name="viewport" content="width=device-width,initial-scale=1" />
+  <title>四猫小院 · 中景选稿</title>
+  <style>
+    * {
+      box-sizing: border-box;
+    }
+    body {
+      margin: 0;
+      background: #f6f4ed;
+      color: #413e35;
+      font:
+        15px system-ui,
+        sans-serif;
+      text-align: center;
+    }
+    header,
+    section {
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      gap: 16px;
+    }
+    header {
+      padding: 14px;
+      flex-wrap: wrap;
+    }
+    h1 {
+      font-size: 18px;
+      margin: 0;
+    }
+    select {
+      padding: 7px 16px;
+      background: #fff;
+      border: 1px solid #d6d4c7;
+      color: #3b594a;
+      border-radius: 12px;
+      font: inherit;
+    }
+    section {
+      align-items: flex-start;
+      flex-wrap: wrap;
+    }
+    figure {
+      margin: 0;
+    }
+    figcaption {
+      padding: 9px 0 13px;
+      font-weight: 600;
+    }
+    iframe {
+      width: min(31vw, 390px, calc((100dvh - 122px) * 390 / 844));
+      aspect-ratio: 390/844;
+      display: block;
+      border: 0;
+      border-radius: 16px;
+      box-shadow: 0 4px 18px #604e2914;
+    }
+    @media (max-width: 800px) {
+      iframe {
+        width: min(94vw, 390px);
+      }
+    }
+  </style>
+  <header>
+    <h1>四猫小院 · 中景对比</h1>
+    <select aria-label="同组对比">
+      <option value="12">暹罗猫 ＋ 奶牛猫</option>
+      <option value="03">橘猫 ＋ 布偶猫</option>
+      <option value="01">橘猫 ＋ 暹罗猫</option>
+      <option value="02">橘猫 ＋ 奶牛猫</option>
+      <option value="13">暹罗猫 ＋ 布偶猫</option>
+      <option value="23">奶牛猫 ＋ 布偶猫</option>
+      <option value="mix">各看一组</option>
+    </select>
+  </header>
+  <section></section>
+  <script>
+    function refresh() {
+      const option = document.querySelector('select').value;
+      document.querySelector('section').replaceChildren(
+        ...['A　月门小院', 'B　树下秋千', 'C　暖阳门廊'].map((label, i) => {
+          const f = document.createElement('figure');
+          const url = 'scene.html#' + 'abc'[i] + '-' + (option === 'mix' ? ['12', '03', '23'][i] : option);
+          f.innerHTML =
+            '<iframe title="' + label + '" src="' + url + '"></iframe><figcaption>' + label + '</figcaption>';
+          return f;
+        })
+      );
+    }
+    document.querySelector('select').onchange = refresh;
+    refresh();
+  </script>
+</html>

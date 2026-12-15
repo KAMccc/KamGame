@@ -42,16 +42,20 @@
 - 动态纹理：保留 `wx.createCanvas()` 离屏 2D + `Texture2D.uploadData(canvas)`，全屏 Sprite 显示，静止棋子另用共享图集。默认 1x（520×1024，每帧 2.13 MB 上传）；1.5x/2x 的带宽与风险见性能报告，未经真机数据不要默认提高。
 - 字体：`wx.loadFont('fonts/mimi.ttf')`，由构建脚本复制 `assets-wechat/fonts/mimi-kai-medium-subset.ttf` 与 OFL 许可；子集覆盖当前 274 字符，**新增文案必须重新跑 `assets-wechat/fonts/tools/subset-fonts.py` 并检查缺字**，否则回退系统字体。
 - 文件白名单：本地包不能放 WebP（官方白名单不含 webp），只用 PNG/JPEG/TTF 等；`--with-pic-jpg` 可再省约 1.7 MiB，但需改 native 扩展名与 import `fmt`，启用前先在模拟器/真机验证。
-- 安全区：`Layout.ts` 把 520×1024 内容整体 fit 到 `safeArea` 并让顶部避开胶囊（`capsule.bottom+4`）。390×844 下内容 370.7×730 @ (9.6, 80)。改 UI 时保持内容在安全区内；`screenTop` 归一化已实现，Android/PC 真机需再核对。
+- 安全区由 `GardenLayout.ts` 分区处理。背景铺到屏幕边缘，功能区避开安全边距和微信胶囊。主界面诊断读 `mimi.diag.garden`，开发预览继续用 `Layout.ts` 的整体适配。触摸从物理屏幕像素换算，避免上下偏移。
 
 ## 代码与测试约定
 
+- 五关棋盘用 `tools/level-view.ts` 缓存普通猫头像，显示目标标志和伙伴动效。特殊棋子见[源图、提示词和打图集流程](docs/ui/level-pieces/README.md)，仅五关页面内嵌 `tools/level-pieces.png`。保留冰框透空区域与伙伴圆章分层。切换显示不应改变棋局。测试 `tests/level-readability.cjs` 包含第五关五种棋子同盘对比、6/7 纸箱盘面、灰度、近似色觉模拟与减少动态效果检查，随 `npm run test:levels` 执行。
+
+- [庭院五关验证版](docs/design/garden-levels.md)单独用 `npm run preview:levels` 与 `npm run test:levels`。关卡规则在 Levels.ts，普通庭院不传 LevelView。特殊格包含负数 ID，不可直接当作四猫图集索引。当前使用本地预览视图，尚未在微信启用。怪物仅负责表现，[并行制作约定](docs/design/monster-brief.md)列出独立目录与接入边界。
+
 - 迭代[棋盘消除手感升级](docs/ui/clear-feedback.md)时，先看 ClearFeedback.ts 的时序和五档参数、ClearDrawing.ts 的粒子与数量。保持棋盘时间独立于换猫延迟。用 `npm run preview:clear` 对比关键帧，`npm run test:clear` 检查声音与画面，改动后同步参数说明和验收记录。
 
-- 2026-12-15 起棋盘为 9×9。详见[可玩棋盘](docs/ui/board.png)，候选设计见本地 docs/ui/README.md。静止棋子由 NativeBoard.ts 显示，攻击、提示和遮罩交给 Canvas。对局与输入共用 Board.ts、Grid.ts 和 Session.ts。切换时防止精灵穿过遮罩或出现双层猫头。三版设计待选。
+- 2026-12-15 已选定并接入[庭院主界面](docs/ui/README.md)。9×9 静止棋子和上下操作栏由 NativeBoard.ts 内的原生节点显示，攻击、提示、遮罩由 Canvas 合成。保持 Board、Grid、GardenLayout、Session 的绘制和输入坐标一致。用 `npm run preview:garden` 检查道具与胜利。
 
 - 浏览器预览与微信共用 `Session.ts`（对局、输入、预览和命中，不依赖绘制）与 `Game.ts`（Canvas 画面和待机）；`tools/browser.ts` 走 esbuild，不经过 Cocos；`FourPaws.ts` 管理 Cocos/wx 宿主和原生棋盘，游戏核心不依赖 DOM/wx。
-- 开发/体验环境（`envVersion` develop/trial）才暴露 `__MIMI__` 与 `mimi.diag` 诊断通道、轮询 `mimi.cmd`；**release 环境不暴露、不轮询**。`createGame({dev:false})` 只返回 `clickAt/tick/render/init/setSound/isPaused/canPromptUpdate`，不返回 `inspect/debug/key/currentAttack`。正式版更新必须通过 canPromptUpdate 判断并等待玩家确认。暂停遮罩只画一次，恢复前台和布局变化时重绘。
+- 开发/体验环境（`envVersion` develop/trial）才暴露 `__MIMI__` 与 `mimi.diag` 诊断通道、轮询 `mimi.cmd`；**release 环境不暴露、不轮询**。`createGame({dev:false})` 只返回 `clickAt/press/aim/release/cancelAim/resize/tick/render/init/setSound/isPaused/canPromptUpdate`，不返回 `inspect/debug/key/currentAttack`。正式版更新必须通过 canPromptUpdate 判断并等待玩家确认。暂停遮罩只画一次，恢复前台和布局变化时重绘。
 - 诊断存储键（仅开发/体验）：`mimi.diag`（布局/字体/性能/状态/错误）、`mimi.errors`、`mimi.trace`、`mimi.cmd`/`mimi.cmdResult`；用户设置：`mimi.sound`。
 - 诊断注意：**`mimi.trace` 的 storage 写入在模拟器里可能只保留首条，请读 `mimi.diag.trace`**（内存最近 10 条；`click`/`start.begin` 现含 `board` 与 `seed` 便于核对）。攻击后 `mimi.diag.state.board` 可能滞后于棋盘/补充，`inspect` 命令的 `extra.board` 是当前值；自动化测试做待机打断前先 `command('init', {free:true})` 取得稳定棋盘，不要用攻击刚结束的 diag board 选点。这些是诊断通道现象，不是玩法状态错误。
 - 改动画/绘制后必须 `npm test`；改动影响浏览器渲染的需 `npm run test:archive` 29/29（比对战斗、血条与操作区，排除新棋盘和预览中共用图集的两张小头像；浏览器端不要切换字体/Path2D/颜色）。

@@ -1,0 +1,212 @@
+<!doctype html>
+<html lang="zh-CN">
+  <meta charset="utf-8" /><meta name="viewport" content="width=device-width,initial-scale=1" />
+  <title>庭院小怪 · 四猫出击</title>
+  <style>
+    * {
+      box-sizing: border-box;
+    }
+    body {
+      margin: 0;
+      background: radial-gradient(ellipse at 20% 0, #fffdf0, #f9e8c9 80%);
+      color: #553625;
+      font:
+        16px/1.55 'Microsoft YaHei',
+        sans-serif;
+    }
+    main {
+      max-width: 1010px;
+      margin: auto;
+      min-height: 100vh;
+      display: grid;
+      grid-template-columns: minmax(0, 1.38fr) minmax(0, 1fr);
+      align-items: center;
+      gap: 36px;
+      padding: 30px;
+    }
+    aside {
+      padding: 24px;
+      border-radius: 25px;
+      background: #fffbefdd;
+      border: 1px solid #e9cba6;
+      box-shadow: 0 9px 32px #99602412;
+    }
+    h1 {
+      font:
+        bold 32px/1.2 KaiTi,
+        serif;
+      margin: 4px 0 22px;
+    }
+    small,
+    footer {
+      color: #966239;
+      font-size: 13px;
+    }
+    b {
+      font-size: 14px;
+    }
+    button,
+    select {
+      font: inherit;
+      color: inherit;
+      background: #fff3d8;
+      border: 1px solid #e3be90;
+      cursor: pointer;
+      border-radius: 12px;
+      min-height: 40px;
+      padding: 6px 9px;
+      min-width: 0;
+    }
+    button:hover {
+      border-color: #ae622b;
+    }
+    button.on,
+    #play {
+      background: #387359;
+      color: #fff;
+      border-color: #296046;
+    }
+    button:active {
+      transform: translateY(1px);
+    }
+    .row {
+      display: flex;
+      gap: 7px;
+      margin: 8px 0 16px;
+      align-items: center;
+    }
+    .row > * {
+      flex: 1;
+    }
+    #time {
+      text-align: right;
+      white-space: nowrap;
+      font: 14px monospace;
+    }
+    #stage {
+      display: grid;
+      justify-items: center;
+      gap: 16px;
+    }
+    canvas {
+      display: block;
+      width: 100%;
+      border-radius: 22px;
+      border: 3px solid #fffaf0;
+      box-shadow: 0 9px 26px #8e521d24;
+    }
+    #full {
+      max-height: 86vh;
+      width: auto;
+      max-width: 100%;
+      display: none;
+    }
+    #stage.all #full {
+      display: block;
+    }
+    #stage.all #zoom {
+      display: none;
+    }
+    input {
+      width: 100%;
+      accent-color: #427758;
+      margin: 5px 0 9px;
+    }
+    footer {
+      min-height: 42px;
+    }
+    #status {
+      text-align: center;
+      color: #815735;
+    }
+    @media (max-width: 760px) {
+      main {
+        display: flex;
+        flex-direction: column;
+        padding: 14px;
+        gap: 12px;
+      }
+      aside,
+      #stage {
+        width: 100%;
+        max-width: 530px;
+      }
+      aside {
+        padding: 16px;
+      }
+      h1 {
+        font-size: 25px;
+        margin-bottom: 12px;
+      }
+      #full {
+        max-height: 64vh;
+      }
+      .row {
+        margin-bottom: 10px;
+      }
+      button,
+      select {
+        font-size: 14px;
+      }
+    }
+    select {
+      font-size: 14px;
+      padding: 6px 3px;
+    }
+    #size {
+      flex: 1.4;
+    }
+    #marks {
+      flex: 2;
+    }
+    button:disabled {
+      opacity: 0.58;
+      cursor: default;
+    }
+  </style>
+  <main>
+    <div id="stage">
+      <canvas id="full" width="1040" height="2048"></canvas><canvas id="zoom" width="936"></canvas>
+      <div id="status">正在载入庭院…</div>
+    </div>
+    <aside>
+      <small>喵了个咪　/　四猫出击</small>
+      <h1>庭院里的小怪物</h1>
+      <div class="row">
+        <button id="gray">灰毛团</button><button id="parcel" class="on">纸箱精</button>
+      </div>
+      <b>动作</b>
+      <div class="row">
+        <button id="idle" class="on">待机</button><button id="hit">受击</button
+        ><button id="exit">退场</button><button id="hug">抱起</button>
+      </div>
+      <div class="row">
+        <select id="cat" aria-label="出场猫"></select
+        ><select id="move" aria-label="招式"></select>
+      </div>
+      <div class="row">
+        <select id="wear" aria-label="初始进度">
+          <option value="60">完整</option>
+          <option value="39">轻损</option>
+          <option value="19">重损</option></select
+        ><select id="size" aria-label="屏幕比例">
+          <option value="390">390 × 844</option>
+          <option value="320">320 × 568</option>
+          <option value="360">360 × 640</option></select
+        ><button id="view">看全屏</button>
+      </div>
+      <div class="row"><b id="marks">待机循环</b><output id="time"></output></div>
+      <input id="seek" aria-label="时间轴" type="range" min="0" max="3700" step="1" value="0" />
+      <div class="row">
+        <button id="play">暂停</button><button id="replay">重播</button><button id="slow">半速</button
+        ><button id="next">下一击</button>
+      </div>
+      <footer>
+        拖动时间轴可定格。选招会自动演示受击，退场使用低剩余目标值。抱起会定格在巨熊合掌时。
+      </footer>
+    </aside>
+  </main>
+  <script>
+    /*BUNDLE*/
+  </script>
+</html>

@@ -1,0 +1,5 @@
+{
+  "extends": "../tsconfig.check.json",
+  "compilerOptions": { "noEmit": true },
+  "include": ["runtime/**/*.ts", "studio.ts"]
+}

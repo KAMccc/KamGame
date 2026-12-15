@@ -1,4 +1,5 @@
-import { NativeBoard } from './NativeBoard';
+import { gardenLayout, GardenLayout } from './GardenLayout';
+import { NativePanels, NativeBoard } from './NativeBoard';
 import {
   _decorator,
   assetManager,
@@ -10,7 +11,7 @@ import {
   SpriteFrame,
   Texture2D,
   UITransform,
-  Vec3,
+  screen,
   view,
   ResolutionPolicy,
   Label,
@@ -52,6 +53,8 @@ export class FourPaws extends Component {
   private board?: UITransform;
   private layer?: Node;
   private cats?: NativeBoard;
+  private panels?: NativePanels;
+  private garden?: GardenLayout;
   private art: ImageAsset[] = [];
   private audio = new Sound(Platform.createAudioContext);
   private closed = false;
@@ -187,9 +190,21 @@ export class FourPaws extends Component {
   private applyLayout() {
     this.pausePainted = false;
     this.layout = Platform.layout();
-    if (this.layer && this.layout) {
-      this.layer.setPosition(this.layout.boardX, this.layout.boardY, 0);
-      this.layer.setScale(this.layout.boardScale, this.layout.boardScale, 1);
+    const metrics = Platform.getMetrics();
+    const g = (this.garden = gardenLayout(metrics));
+    if (this.layer) {
+      // Fit the complete screen, including the space behind the system capsule.
+      const ratio = g.h / g.w;
+      view.setDesignResolutionSize(
+        520,
+        1024,
+        ratio >= 1024 / 520 ? ResolutionPolicy.FIXED_WIDTH : ResolutionPolicy.FIXED_HEIGHT
+      );
+      const scale = this.layout.viewScale;
+      this.layer.setPosition(0, 0, 0);
+      this.layer.setScale(g.w / 520 / scale, g.h / 1024 / scale, 1);
+      this.cats?.place(g);
+      this.game?.resize?.(g);
     }
   }
 
@@ -247,6 +262,7 @@ export class FourPaws extends Component {
       renderScale: Platform.isWechat ? WECHAT_RENDER_SCALE : 2,
       bootMs: this.bootMs,
       layout: this.layout,
+      garden: this.garden,
       perf: this.perf.snapshot(),
       audio: this.audio.state(),
       lastMove: this.moves.last,
@@ -263,6 +279,9 @@ export class FourPaws extends Component {
             }
           : null,
         showing: s.showing,
+        won: s.won,
+        tool: s.tool,
+        stock: s.stock?.slice(),
         paused: s.paused,
         sound: s.sound,
         free: s.free,
@@ -270,7 +289,7 @@ export class FourPaws extends Component {
         now: s.now,
         rest: s.rest,
         stage: s.stage,
-        board: s.s?.b,
+        board: s.s?.b?.slice(),
         hp: s.s?.hp,
         max: s.s?.max,
       },
@@ -446,8 +465,12 @@ export class FourPaws extends Component {
       const sprite = layer.addComponent(Sprite);
       sprite.sizeMode = Sprite.SizeMode.CUSTOM;
       this.cats = new NativeBoard(layer, images, surface);
+      this.panels = new NativePanels(layer);
+      this.applyLayout();
       this.game = createGame(cv, images, surface, this.audio.play, {
         boardLayer: this.cats,
+        panels: this.panels,
+        garden: this.garden,
         dev: Platform.diagnosticsEnabled(),
         sound: Platform.loadSoundSetting(),
         fontFamily: this.fontFamily,
@@ -466,8 +489,10 @@ export class FourPaws extends Component {
       frame.packable = false;
       sprite.spriteFrame = frame;
       this.board.setContentSize(520, 1024);
-      this.applyLayout();
-      this.node.on(Node.EventType.TOUCH_START, this.onTouch, this);
+      layer.on(Node.EventType.TOUCH_START, this.onTouch, this);
+      layer.on(Node.EventType.TOUCH_MOVE, this.onTouch, this);
+      layer.on(Node.EventType.TOUCH_CANCEL, this.onTouch, this);
+      layer.on(Node.EventType.TOUCH_END, this.onTouch, this);
       status.destroy();
       this.bootMs = Math.round(nowMs() - this.bootAt);
       if (Platform.diagnosticsEnabled()) this.exposeDiagnostics();
@@ -482,14 +507,29 @@ export class FourPaws extends Component {
 
   private onTouch(event: EventTouch) {
     if (!this.game || !this.board) return;
-    const point = event.getUILocation();
-    const local = this.board.convertToNodeSpaceAR(new Vec3(point.x, point.y, 0));
-    const x = local.x + 260,
-      y = 512 - local.y;
+    // Cocos mini-game events and screen.windowSize share physical pixels.
+    // The design-space origin can shift when the viewport grows beyond 1024.
+    const point = event.getLocation();
+    const { width, height } = screen.windowSize;
+    if (!width || !height) return;
+    const x = (520 * point.x) / width,
+      y = 1024 * (1 - point.y / height);
+    if (event.type === Node.EventType.TOUCH_CANCEL) {
+      this.game.cancelAim?.();
+      return;
+    }
+    if (event.type === Node.EventType.TOUCH_MOVE) {
+      this.game.aim?.(x, y);
+      return;
+    }
+    if (event.type === Node.EventType.TOUCH_END) {
+      this.game.release?.(x, y);
+      return;
+    }
     if (x < 0 || y < 0 || x >= 520 || y >= 1024) return;
     this.audio.unlock();
     try {
-      this.game.clickAt(x, y);
+      this.game.press(x, y);
     } catch (error) {
       Platform.logError('click', error);
     }
@@ -547,7 +587,14 @@ export class FourPaws extends Component {
 
   protected onDestroy() {
     this.closed = true;
-    this.node.off(Node.EventType.TOUCH_START, this.onTouch, this);
+    for (const name of [
+      Node.EventType.TOUCH_START,
+      Node.EventType.TOUCH_MOVE,
+      Node.EventType.TOUCH_CANCEL,
+      Node.EventType.TOUCH_END,
+    ])
+      this.layer?.off(name, this.onTouch, this);
+    this.panels?.destroy();
     this.unbindLifecycle?.();
     this.unbindLifecycle = undefined;
     if (typeof globalThis !== 'undefined' && (globalThis as any).__MIMI__) {

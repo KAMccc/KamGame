@@ -1,7 +1,7 @@
 import { Node, Sprite, SpriteFrame, Texture2D, UITransform, Rect } from 'cc';
 import { ids } from './Board';
-import { CELL, cx, cy, paintTile } from './Grid';
-import { roundRect } from './Drawing';
+import { CELL, cx, cy } from './Grid';
+import type { GardenLayout } from './GardenLayout';
 import type { Art } from './Art';
 
 // Fixed positions in FourPaws' centered UI space. One upload for all four faces.
@@ -19,12 +19,7 @@ export class NativeBoard {
     c.scale(2, 2);
     for (let id = 0; id < 4; id++) {
       const x = (id * pitch) / 2 + 1;
-      c.save();
-      c.beginPath();
-      roundRect(c, x, 1, size, size, 13);
-      c.clip();
-      paintTile(c, art, id, x, 1, size, size);
-      c.restore();
+      c.drawImage(art.garden, (10 + 80 * id) * 2, 1636, 128, 128, x, 1, size, size);
     }
     this.texture.reset({ width: sheet.width, height: sheet.height });
     this.texture.uploadData(sheet);
@@ -48,6 +43,11 @@ export class NativeBoard {
       this.cells.push(sprite);
     }
   }
+  place(g: GardenLayout) {
+    const r = g.board;
+    this.root.setPosition(r.x + 260 * r.sx - 260, 512 - r.y - 512 * r.sy, 0);
+    this.root.setScale(r.sx, r.sy, 1);
+  }
   sync(board: number[] | null) {
     this.root.active = !!board;
     if (!board) return;
@@ -58,6 +58,58 @@ export class NativeBoard {
   }
   destroy() {
     this.root.destroy();
+    for (const frame of this.frames) frame.destroy();
+    this.texture.destroy();
+  }
+}
+
+// Two Cocos panels share a small, change-driven texture; no per-frame uploads.
+export class NativePanels {
+  private texture = new Texture2D();
+  private frames: SpriteFrame[] = [];
+  private nodes: Node[] = [];
+  private revision = -1;
+  private positioned?: GardenLayout;
+  constructor(parent: Node) {
+    this.texture.reset({ width: 780, height: 360 });
+    for (const [name, y, w, h] of [
+      ['Wave', 0, 267, 54],
+      ['Boosters', 56, 390, 124],
+    ] as const) {
+      const n = new Node(name);
+      n.layer = parent.layer;
+      parent.addChild(n);
+      const frame = new SpriteFrame();
+      frame.texture = this.texture;
+      frame.rect = new Rect(0, y * 2, w * 2, h * 2);
+      frame.packable = false;
+      n.addComponent(UITransform).setContentSize(w, h);
+      const s = n.addComponent(Sprite);
+      s.sizeMode = Sprite.SizeMode.CUSTOM;
+      s.spriteFrame = frame;
+      this.nodes.push(n);
+      this.frames.push(frame);
+    }
+  }
+  show(sheet: HTMLCanvasElement, g: GardenLayout, revision: number) {
+    if (this.revision !== revision) {
+      this.texture.uploadData(sheet);
+      this.revision = revision;
+    }
+    if (this.positioned !== g) {
+      this.positioned = g;
+      this.nodes[0].setPosition(g.x + 133.5 * g.sx - 260, 512 - (g.hud + 22) * g.sy, 0);
+      this.nodes[0].setScale(g.sx, g.sy, 1);
+      this.nodes[1].setPosition(g.x + 195 * g.sx - 260, 512 - (g.tools + 36 * g.footScale) * g.sy, 0);
+      this.nodes[1].setScale(g.sx, g.sy * g.footScale, 1);
+    }
+    for (const n of this.nodes) n.active = true;
+  }
+  hide() {
+    for (const n of this.nodes) n.active = false;
+  }
+  destroy() {
+    for (const n of this.nodes) n.destroy();
     for (const frame of this.frames) frame.destroy();
     this.texture.destroy();
   }

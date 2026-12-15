@@ -1,0 +1,111 @@
+<!doctype html>
+<html lang="zh-CN">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>四猫出击 · 庭院血条提案</title>
+    <style>
+      * {
+        box-sizing: border-box;
+      }
+      body {
+        background: #f3ebdb;
+        color: #543929;
+        font-family: 'Microsoft YaHei', sans-serif;
+        margin: 0;
+      }
+      main {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 22px;
+        justify-content: center;
+        margin: auto;
+        padding: 18px 0;
+        width: min(100%, 1264px);
+      }
+      article {
+        width: min(390px, 100vw);
+      }
+      h2 {
+        display: flex;
+        align-items: center;
+        gap: 10px;
+        font-size: 20px;
+        letter-spacing: 1px;
+        line-height: 32px;
+        margin: 0 6px 12px;
+      }
+      b {
+        font: 700 18px/30px Georgia;
+        text-align: center;
+        letter-spacing: 0;
+        width: 30px;
+        height: 30px;
+        border-radius: 50%;
+        background: #497558;
+        color: #fff9e1;
+      }
+      article:nth-child(2) b {
+        background: #b6554e;
+      }
+      article:nth-child(3) b {
+        background: #98603c;
+      }
+      small {
+        font-size: 13px;
+        font-weight: 500;
+        letter-spacing: 0;
+        color: #84654d;
+        margin-left: auto;
+      }
+      section {
+        border-radius: 24px;
+        overflow: hidden;
+        box-shadow:
+          0 2px 0 #c4a985,
+          0 8px 15px #9d65321f;
+      }
+      iframe {
+        width: 100%;
+        height: auto;
+        aspect-ratio: 390/844;
+        display: block;
+        border: none;
+      }
+      footer {
+        text-align: center;
+        padding: 4px 12px 22px;
+        color: #79644d;
+        font-size: 14px;
+      }
+      .crop section {
+        height: 290px;
+        border-radius: 18px;
+        pointer-events: none;
+      }
+      .crop iframe {
+        margin-top: -98px;
+      }
+      .crop footer {
+        display: none;
+      }
+    </style>
+  </head>
+  <body>
+    <main>
+      <article>
+        <h2><b>A</b>花藤木槽<small>嵌进庭院木框</small></h2>
+        <section><iframe title="花藤木槽" src="garden.html?meter=a"></iframe></section>
+      </article>
+      <article>
+        <h2><b>B</b>一枝春桃<small>花色随血量褪去</small></h2>
+        <section><iframe title="一枝春桃" src="garden.html?meter=b"></iframe></section>
+      </article>
+      <article>
+        <h2><b>C</b>怪物缎带<small>血线沿棋盘延伸</small></h2>
+        <section><iframe title="怪物缎带" src="garden.html?meter=c"></iframe></section>
+      </article>
+    </main>
+    <footer>点击怪物或血条，切换 36、12、60 点血量。点击下方道具可以预览选中效果。</footer>
+  </body>
+</html>

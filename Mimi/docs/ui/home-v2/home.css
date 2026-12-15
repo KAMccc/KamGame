@@ -1,0 +1,217 @@
+* {
+  box-sizing: border-box;
+}
+body {
+  margin: 0;
+  height: 100svh;
+  display: grid;
+  place-items: center;
+  background: #f5efdf;
+  font: 600 16px 'Microsoft YaHei';
+  color: #5e422d;
+  user-select: none;
+}
+main {
+  position: relative;
+  width: 390px;
+  height: 844px;
+  overflow: hidden;
+  background: url('courtyard.png') center/cover;
+}
+main > * {
+  position: absolute;
+}
+button {
+  border: 0;
+  background: none;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  color: inherit;
+  cursor: pointer;
+  touch-action: manipulation;
+  padding: 0;
+  font: inherit;
+  -webkit-tap-highlight-color: transparent;
+}
+button:active {
+  scale: 0.96;
+}
+canvas {
+  display: block;
+  pointer-events: none;
+}
+.capsule {
+  right: 10px;
+  top: 11px;
+  color: white;
+  border: 1px solid #fffd;
+  background: #25362947;
+  border-radius: 22px;
+  font: bold 16px/29px Arial;
+  letter-spacing: 2px;
+  text-align: center;
+  width: 87px;
+}
+.capsule span {
+  letter-spacing: 0;
+  border-left: 1px solid #fffa;
+  padding-left: 11px;
+  margin-left: 4px;
+}
+header {
+  top: 55px;
+  left: 15px;
+  right: 15px;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+}
+section,
+#settings,
+nav {
+  background: linear-gradient(165deg, #fffcf3fa, #fff8e8ed);
+  border: 1.5px solid #fffefa;
+  box-shadow:
+    0 2px 0 #b5875344,
+    0 4px 10px #89552320;
+}
+section {
+  border-radius: 24px;
+  height: 39px;
+  width: 305px;
+  display: flex;
+  align-items: center;
+  justify-content: space-evenly;
+}
+section button {
+  height: 44px;
+  gap: 6px;
+  font:
+    bold 16px 'Trebuchet MS',
+    Arial;
+  position: relative;
+  flex: 1.1;
+}
+section button:last-child {
+  flex: 0.9;
+}
+section button + button:before {
+  content: '';
+  background: #d8bd934f;
+  width: 1px;
+  height: 17px;
+  position: absolute;
+  left: 0;
+}
+#settings {
+  width: 39px;
+  height: 39px;
+  border-radius: 50%;
+  color: #865d39;
+}
+svg {
+  width: 24px;
+}
+#gift {
+  top: 108px;
+  right: 13px;
+  width: 44px;
+  height: 44px;
+  filter: drop-shadow(0 2px 1px #76371242);
+}
+.cats {
+  inset: 0;
+  pointer-events: none;
+}
+.cat {
+  pointer-events: auto;
+  position: absolute;
+  translate: -50% -100%;
+}
+.cat:before {
+  position: absolute;
+  content: '';
+  width: 93%;
+  height: 15%;
+  bottom: -6%;
+  background: radial-gradient(ellipse, #7d3b1266, transparent 71%);
+}
+.cat:first-child:before {
+  height: 32%;
+  bottom: 0;
+}
+.cat canvas {
+  position: absolute;
+  bottom: 0;
+  filter: drop-shadow(0 1px 1px #6a37151f);
+}
+#play {
+  top: 650px;
+  left: 91px;
+  width: 208px;
+  height: 60px;
+  border-radius: 35px;
+  background: linear-gradient(#77c597, #479f79 70%, #3b926d);
+  border: 2px solid #ffedbc;
+  color: #ffffee;
+  box-shadow:
+    0 1px 0 1px #34775e,
+    0 5px #307654,
+    0 9px 14px #80450936,
+    inset 0 2px 0 #daf9cfba;
+  font:
+    bold 29px KaiTi,
+    STKaiti,
+    serif;
+  letter-spacing: 2px;
+  text-shadow: 0 2px 2px #216349;
+}
+#play:before,
+#play:after {
+  content: '';
+  width: 7px;
+  height: 7px;
+  border-radius: 65% 5%;
+  transform: rotate(45deg);
+  background: #e3f4b0;
+  position: absolute;
+  left: 23px;
+}
+#play:after {
+  left: auto;
+  right: 23px;
+}
+nav {
+  bottom: 20px;
+  left: 17px;
+  width: 356px;
+  height: 77px;
+  border-radius: 29px;
+  display: flex;
+  align-items: center;
+  background: linear-gradient(#fffdf1f2, #fff9e7ed);
+}
+nav button {
+  flex: 1;
+  flex-direction: column;
+  gap: 4px;
+  font: 600 14px 'Microsoft YaHei';
+  letter-spacing: 1px;
+  height: 74px;
+}
+nav canvas {
+  filter: saturate(0.82);
+}
+output {
+  top: 190px;
+  left: 50%;
+  translate: -50% 0;
+  background: #fff9ebf5;
+  border-radius: 26px;
+  box-shadow: 0 3px 13px #8451122e;
+  text-align: center;
+  white-space: nowrap;
+  padding: 11px 17px;
+  font-size: 14px;
+}

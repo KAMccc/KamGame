@@ -1,7 +1,7 @@
 const { chromium } = require('playwright-core');
 const fs = require('node:fs');
 const path = require('node:path');
-module.exports = async (fn) => {
+module.exports = async (fn, preview = 'FourPaws.html') => {
   const exe = [
     process.env.CHROME_PATH,
     'C:/Program Files/Google/Chrome/Application/chrome.exe',
@@ -22,7 +22,7 @@ module.exports = async (fn) => {
       console.error(e);
     });
     p.setDefaultTimeout(12000);
-    const url = require('node:url').pathToFileURL(path.resolve('preview/FourPaws.html')).href;
+    const url = require('node:url').pathToFileURL(path.resolve('preview', preview)).href;
     await p.addInitScript(() => {
       for (const name of [
         's',

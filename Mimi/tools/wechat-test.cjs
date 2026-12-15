@@ -2,6 +2,7 @@
 // Automated WeChat DevTools simulator regression for Mimi.
 //
 //   node tools/wechat-test.cjs
+//   node tools/wechat-test.cjs --garden-only   (HUD, boosters, victory, next wave)
 //
 // It uses the local `wechatide` CLI (already logged in) to open
 // build/wechatgame, drives real canvas touches through the simulator, reads the
@@ -225,6 +226,12 @@ function check(name, ok, detail) {
   );
   await storageRemove(['mimi.cmd', 'mimi.cmdResult', 'mimi.trace', 'mimi.errors']);
   const layout = first.layout;
+  const g=first.garden;
+  const toLegacy=(x,y)=>[(x-layout.content.left)/layout.content.scale,(y-layout.content.top)/layout.content.scale];
+  const hudPoint=(x,y)=>toLegacy(g.x0+x*g.u,y*g.u);
+  const gridPoint=i=>toLegacy((g.board.x+(36+i%9*56)*g.board.sx)*g.w/520,(g.board.y+(442+Math.floor(i/9)*56)*g.board.sy)*g.h/1024);
+  const openPreview=async()=>{await command('key',{code:'p'});return waitDiag('preview mode',d=>d.state.showing===true,5000)};
+  check('garden HUD clears capsule',!g.capsule||g.hud*g.u>=g.capsule.bottom,g.hud);
   check('custom font loaded (LXGW subset)', /MimiKaiSubset/.test(first.font), first.font);
   check('font weight normal', first.fontWeight === 'normal', first.fontWeight);
   check('WeChat env develop + diagnostics', first.env === 'develop', first.env);
@@ -259,7 +266,7 @@ function check(name, ok, detail) {
     // ---- Dedicated mid-attack captures for the four full-screen ultimates ----
     for (let cat = 0; cat < 4; cat++) {
       if (!(await diag()).state.showing) {
-        await tapRetry(55, 980, 'preview mode for captures', (d) => d.state.showing === true);
+        await openPreview();
       }
       await tapRetry(68 + 127 * cat, 878, 'select capture cat', (d) => d.state.active === cat);
       await command('holdUltimate', {cat});
@@ -277,11 +284,51 @@ function check(name, ok, detail) {
   async function checkPause() {
     // ---- Pause / resume ----
     await command('snapshot');
-    const paused = await tapRetry(478, 42, 'pause', (d) => d.state.paused === true, 4000);
+    const paused = await tapRetry(...hudPoint(34,g.hud+20), 'pause', (d) => d.state.paused === true, 4000);
     check('pause button pauses', paused.state.paused === true, {});
     results.shots.push(await shot('paused'));
     const resumed = await tapRetry(260, 500, 'resume', (d) => d.state.paused === false, 4000);
     check('tap resumes from pause', resumed.state.paused === false, {});
+  }
+  async function checkGarden(){
+    // Real board controls. Wait for the stock change even if a short attack
+    // has already ended by the time the DevTools bridge reports the tap.
+    await command('init',{free:true});
+    const initial=await diag();
+    const before=initial.state.board.slice().sort().join();
+    const useTool=(i,predicate)=>tapRetry(...hudPoint(54+94*i,g.tools+30),'tool '+i,predicate);
+    const shuffled=await useTool(0,d=>d.state.stock[0]===2);
+    check('shuffle keeps cat counts',shuffled.state.board.slice().sort().join()===before,shuffled.state.stock);
+    let remaining=60;
+    for(const [tool,cell] of [[1,80],[2,40],[3,0],[2,8],[3,72]]){
+      const selected=await useTool(tool,d=>d.state.tool===tool);
+      const count=selected.state.stock[tool];
+      await tapRetry(...gridPoint(cell),'use booster '+tool,d=>d.state.stock[tool]===count-1);
+      const result=await waitDiag('resolve booster',d=>!d.state.attack);
+      remaining=Math.max(0,remaining-(tool===1?1:18));
+      check('booster '+tool+' on cell '+cell,result.state.hp===remaining&&result.state.tool===-1,result.state.hp);
+      if(remaining===23)results.shots.push(await shot('garden-mid'));
+    }
+    const win=await waitDiag('garden win',d=>d.state.won);
+    check('full bloom wins',win.state.hp===0,win.state.stock);
+    results.shots.push(await shot('garden-win'));
+    const next=await tapRetry(...hudPoint(284,g.ground-30*g.battleScale/.82),'next wave',d=>!d.state.won&&d.state.hp===60);
+    check('next wave restocks',next.state.stock.join()==='3,3,2,2',next.state.stock);
+  }
+  if(process.argv.includes('--garden-only')){
+    await command('init',{free:true});
+    results.shots.push(await shot('home'));
+    await checkGarden();
+    await checkPause();
+    const latest=await diag();
+    check('no captured runtime errors',latest.errors.length===0,latest.errors);
+    const consoleRes=tool('get_simulator_console',['--project',project,'--command','grep -in error']);
+    check('simulator console has no error lines',consoleRes.json?.ok===true&&!/error/i.test(String(consoleRes.json?.result||'')));
+    results.finishedAt=new Date().toISOString();
+    fs.writeFileSync(reportFile,JSON.stringify(results,null,2)+'\n');
+    console.log('garden report:',reportFile);
+    if(results.failures)process.exitCode=1;
+    return;
   }
   if (capturesOnly) {
     await command('init',{free:true});
@@ -298,8 +345,8 @@ function check(name, ok, detail) {
   results.shots.push(await shot('home'));
 
   // ---- Preview mode: 4 cats x 5 tiers through real touches ----
-  const preview = await tapRetry(55, 980, 'preview mode', (d) => d.state.showing === true);
-  check('preview button opens 招式预览', preview.state.showing === true, { stage: preview.state.stage });
+  const preview = await openPreview();
+  check('development hotkey opens 招式预览', preview.state.showing === true, { stage: preview.state.stage });
 
   for (let cat = 0; cat < 4; cat++) {
     // Selecting a cat in preview re-runs the current tier. Wait for that attack to settle first.
@@ -375,8 +422,7 @@ function check(name, ok, detail) {
   for (let i = 0; i < 81; i++) if (groupOf(board, i).length >= 2) { startIndex = i; break; }
   check('board has a valid group', startIndex >= 0, { index: startIndex });
   const normal = await tapRetry(
-    36 + (startIndex % 9) * 56,
-    442 + Math.floor(startIndex / 9) * 56,
+    ...gridPoint(startIndex),
     'normal board attack',
     (d) => d.state.attack && d.state.attack.cat === board[startIndex],
     5000
@@ -415,7 +461,7 @@ function check(name, ok, detail) {
         await sleep(1500);
         continue;
       }
-      tapDesign(36 + (liveIndex % 9) * 56, 442 + Math.floor(liveIndex / 9) * 56);
+      tapDesign(...gridPoint(liveIndex));
       await sleep(420);
       const after = await diag();
       if (after.state.attack) {
@@ -442,12 +488,14 @@ function check(name, ok, detail) {
   await command('snapshot');
   let d = await diag();
   const beforeSound = d.state.sound;
-  const muted = await tapRetry(452, 995, 'mute', (x) => x.state.sound === !beforeSound, 4000);
+  const muted = await tapRetry(...hudPoint(87,g.hud+20), 'mute', (x) => x.state.sound === !beforeSound, 4000);
   const stored = storageGet('mimi.sound');
   check('mute button toggles sound', muted.state.sound === !beforeSound, { before: beforeSound, after: muted.state.sound });
   check('mute setting persisted to storage', stored === !beforeSound, { stored });
-  const unmuted = await tapRetry(452, 995, 'unmute', (x) => x.state.sound === beforeSound, 4000);
+  const unmuted = await tapRetry(...hudPoint(87,g.hud+20), 'unmute', (x) => x.state.sound === beforeSound, 4000);
   check('sound toggle restores', unmuted.state.sound === beforeSound, { sound: unmuted.state.sound });
+
+  await checkGarden();
 
   // ---- Audio + errors ----
   d = await command('snapshot').then(() => diag());

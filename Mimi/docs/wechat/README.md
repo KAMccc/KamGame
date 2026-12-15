@@ -8,7 +8,7 @@
 | [release-runbook.md](release-runbook.md) | 上线准备总流程：构建/测试/体验版/真机验收/提审发布清单/调试功能处理/标题与启动页缺口 | 当前执行依据 |
 | [performance-report.md](performance-report.md) | 浏览器/开发者工具模拟器/真机三层性能数据与评估；Canvas 2D+动态纹理结论与降级方案 | 模拟器与浏览器已实测；真机待用户扫码 |
 | [wechat-test-report.md](wechat-test-report.md) | 微信模拟器自动化回归结果、覆盖矩阵、问题与修复、证据路径 | 已运行 |
-| [asset-pipeline.md](asset-pipeline.md) | 21 张素材压缩方案 A/B/C/WebP 实测、质量指标、分包预算、工具与复现命令 | 采用 B 方案 |
+| [asset-pipeline.md](asset-pipeline.md) | 素材压缩方案 A/B/C/WebP 实测、质量指标、分包预算、工具与复现命令（0.4.0 共 22 张，含庭院图集） | 采用 B 方案 |
 | [compliance-and-release.md](compliance-and-release.md) | 2026-12 微信小游戏官方规则：包体、备案、类目/主体、版号/软著、隐私、审核、发布流程（含官方链接与日期） | 法规研究 |
 | [materials-request.md](materials-request.md) | 需用户提供/确认的 P0/P1/P2 清单、回复模板；AppID/名称/主体/备案/资质等 | **待用户确认** |
 | [release-assets-and-copy-drafts.md](release-assets-and-copy-drafts.md) | 图标/截图规格、简介与内容介绍草案、自审报告草案、拍摄脚本 | 草案，待用户定稿 |
@@ -19,7 +19,7 @@
 
 ## 一句话现状
 
-0.3.0 开发包使用 Cocos Creator 3.8.8，包含 9×9 棋盘和[消除手感升级](../ui/clear-feedback.md)。**主包 1.84 MiB / art 分包 8.30 MiB / 总包 10.14 MiB**（微信限制主包 ≤4 MiB、总包 ≤30 MiB）。微信开发者工具模拟器（390×844，基础库 3.18.2）中四猫、20 招、伤害同步、待机打断、暂停、静音、安全区/胶囊、中文字体、WebAudio 均通过。第一阶段本地回归 108 项通过，另做截图复核，逐招帧记录见 [性能报告](performance-report.md)。**此前上传的开发体验版 0.2.0 尚不含第一阶段修改**，手机预览已推送；真机体验与性能需用户打开体验版/扫码后确认。正式提审/公开发布尚未执行，需先完成 [materials-request.md](materials-request.md) 中的确认项。
+0.4.0 开发版使用 Cocos Creator 3.8.8，包含[庭院主界面](../ui/README.md)、9×9 棋盘、四种道具、满花胜利和[消除手感升级](../ui/clear-feedback.md)。**主包 1.85 MiB / art 分包 8.65 MiB（22 张）/ 总包 10.50 MiB**（微信限制主包 ≤4 MiB、总包 ≤30 MiB）。浏览器 `npm test`、`npm run test:levels`、`npm run test:archive` 通过；微信开发者工具模拟器（390×844，基础库 3.18.2）全量回归 118/120（2 项仅截图缓存重复；功能全过），`--garden-only` 19/19 并补拍满花/暂停；20 招 50–56 FPS、每招 1 次长帧，逐招数据见 [性能报告](performance-report.md)。**0.4.0 已于 2026-12-15 17:29 上传开发版**（管理员确认）；五关验证版与怪物原型未进微信包，仅本地/浏览器。真机体验与性能待用户确认；正式提审/公开发布尚未执行，需先完成 [materials-request.md](materials-request.md) 中的确认项。
 
 ## 已实测的关键工程问题（防止回归）
 

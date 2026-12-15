@@ -18,7 +18,8 @@ export function drawSelection(
   c: Ctx,
   a: Attack,
   t: number,
-  tile: (id: number, x: number, y: number, w: number, h: number) => void
+  tile: (id: number, x: number, y: number, w: number, h: number) => void,
+  mixed = false
 ) {
   const z = tileScale(t, a.k);
   const w = (CELL - 2) * z.x,
@@ -31,7 +32,7 @@ export function drawSelection(
     c.beginPath();
     roundRect(c, x, y, w, h, 13 * Math.min(z.x, z.y));
     c.clip();
-    tile(a.cat, x, y, w, h);
+    tile(mixed ? a.old[i] : a.cat, x, y, w, h);
     c.globalAlpha = rim;
     c.lineWidth = 5;
     c.strokeStyle = '#fff6ba';

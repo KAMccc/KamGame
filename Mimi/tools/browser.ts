@@ -1,7 +1,16 @@
+import { gardenLayout } from '../assets/scripts/GardenLayout';
 import { createGame } from '../assets/scripts/Game';
 import { Art, ArtKey, artNames } from '../assets/scripts/Art';
 import { Sound } from '../assets/scripts/Sound';
-declare const images: Record<ArtKey, string>;
+import { createLevelView } from './level-view';
+declare const LEVEL_PREVIEW: boolean;
+declare const images: Record<ArtKey | 'levelPieces', string>;
+async function loadImage(name: keyof typeof images) {
+  const image = new Image();
+  image.src = images[name];
+  await image.decode();
+  return image;
+}
 function canvas(w: number, h: number) {
   const cv = document.createElement('canvas');
   cv.width = w;
@@ -13,21 +22,62 @@ async function boot() {
   const A = {} as Art;
   await Promise.all(
     artNames.map(async (name) => {
-      const image = new Image();
-      image.src = images[name];
-      await image.decode();
-      A[name] = image;
+      A[name] = await loadImage(name);
     })
   );
   const audio = new Sound(() => new AudioContext());
-  const game = createGame(cv, A, canvas, audio.play, { onSoundChange: (on) => audio.setMuted(!on) });
+  const archive = location.hash.includes('archive');
+  function metrics() {
+    const { width, height } = cv.getBoundingClientRect();
+    const style = getComputedStyle(document.body);
+    const inset = (side: string) => parseFloat(style.getPropertyValue('--' + side)) || 0;
+    return gardenLayout({
+      width,
+      height,
+      safeArea: {
+        left: inset('left'),
+        top: inset('top'),
+        right: width - inset('right'),
+        bottom: height - inset('bottom'),
+      },
+    });
+  }
+  const levels = LEVEL_PREVIEW && !archive ? createLevelView(A, await loadImage('levelPieces')) : undefined;
+  const game = createGame(cv, A, canvas, audio.play, {
+    levels,
+    garden: archive ? undefined : metrics(),
+    onSoundChange: (on) => audio.setMuted(!on),
+  });
+  if (!archive)
+    window.addEventListener('resize', () => {
+      game.resize(metrics());
+      game.render();
+    });
+  function point(e: PointerEvent): [number, number] {
+    const r = cv.getBoundingClientRect();
+    return [((e.clientX - r.left) * 520) / r.width, ((e.clientY - r.top) * 1024) / r.height];
+  }
   cv.addEventListener('pointerdown', (e) => {
     if (!e.isPrimary || e.button !== 0) return;
     audio.unlock();
-    const r = cv.getBoundingClientRect();
-    game.clickAt(((e.clientX - r.left) * 520) / r.width, ((e.clientY - r.top) * 1024) / r.height);
+    cv.setPointerCapture(e.pointerId);
+    game.press(...point(e));
   });
-  window.addEventListener('keydown', (e) => game.key?.(e.key));
+  cv.addEventListener('pointermove', (e) => {
+    if (e.isPrimary) game.aim(...point(e));
+  });
+  cv.addEventListener('pointerup', (e) => {
+    if (e.isPrimary) game.release(...point(e));
+  });
+  cv.addEventListener('pointercancel', (e) => {
+    if (e.isPrimary) game.cancelAim();
+  });
+  window.addEventListener('keydown', (e) => {
+    if (levels && e.key.toLowerCase() === 'v' && !e.ctrlKey && !e.metaKey && !e.altKey) {
+      if (!e.repeat) levels.toggle();
+      game.render();
+    } else game.key?.(e.key);
+  });
   let wasPaused = false;
   let last: number | undefined;
   function frame(t: number) {

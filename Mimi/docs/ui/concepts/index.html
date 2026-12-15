@@ -1,0 +1,941 @@
+<!doctype html>
+<html lang="zh-CN">
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>喵了个咪 · 四猫出击 | 主玩法设计</title>
+  <style>
+    * {
+      box-sizing: border-box;
+    }
+    body {
+      margin: 0;
+      background: #ece8df;
+      color: #352f2b;
+      font-family: 'Microsoft YaHei', sans-serif;
+    }
+    main {
+      display: flex;
+      justify-content: center;
+      gap: 26px;
+      width: max-content;
+      margin: auto;
+      padding: 26px 32px 34px;
+    }
+    article {
+      width: 390px;
+    }
+    header {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      margin: 0 2px 16px;
+    }
+    header > b {
+      border-radius: 50%;
+      background: #276957;
+      color: #fff;
+      font: bold 20px Georgia;
+      text-align: center;
+      width: 34px;
+      line-height: 34px;
+    }
+    header strong {
+      font-size: 22px;
+      letter-spacing: 2px;
+    }
+    header small {
+      margin-left: auto;
+      font-weight: bold;
+      font-size: 14px;
+      letter-spacing: 1px;
+      color: #756e66;
+    }
+    article:nth-child(2) header > b {
+      background: #2078a8;
+    }
+    article:nth-child(3) header > b {
+      background: #544783;
+    }
+    .phone {
+      height: 844px;
+      width: 390px;
+      position: relative;
+      isolation: isolate;
+      border-radius: 34px;
+      overflow: hidden;
+      box-shadow:
+        0 15px 24px -12px #40352766,
+        0 0 0 1px #43351929;
+      font-weight: 900;
+      text-align: center;
+      user-select: none;
+    }
+    .phone > * {
+      position: absolute;
+    }
+    .a {
+      background: radial-gradient(ellipse at bottom, #fff5cf 10%, #efce91 70%);
+      color: #684223;
+      font-family: KaiTi, 'Microsoft YaHei', sans-serif;
+    }
+    .b {
+      background: radial-gradient(ellipse at bottom, #3abde0, #0273af 55%, #16447c);
+      color: white;
+    }
+    .c {
+      background: radial-gradient(ellipse at bottom, #353075, #171940 60%);
+      color: #ffecb3;
+    }
+    .sky {
+      inset: 0 0 auto;
+      height: 374px;
+      background: url(landscapes.png) center top / 494px 300%;
+    }
+    .b .sky {
+      height: 328px;
+      background-size: 454px 300%;
+      background-position: left center;
+    }
+    .c .sky {
+      height: 346px;
+      background-position: 28% bottom;
+      background-size: 493px 300%;
+    }
+    .sky:after {
+      content: '';
+      position: absolute;
+      inset: 0;
+      background: linear-gradient(#fff7d833, transparent 45%, #ffeebb0a 71%, #f6d9a4);
+    }
+    .b .sky:after {
+      background: linear-gradient(#70d9ff11, transparent 62%, #ffddba22);
+    }
+    .c .sky:after {
+      background: linear-gradient(#1d1a5411, transparent 67%, #16133ee8 95%, #151839);
+    }
+    .pattern {
+      inset: 383px 0 0;
+      opacity: 0.13;
+      background: repeating-linear-gradient(
+        128deg,
+        transparent 0 14px,
+        #fff7c8 14px 16px,
+        transparent 16px 25px
+      );
+    }
+    .c .pattern {
+      opacity: 0.42;
+      background:
+        radial-gradient(circle, #fff3b3 0 1px, transparent 1.5px) 0 0/56px 72px,
+        radial-gradient(circle, #b8c9ff 0 1px, transparent 1.4px) 10px 20px/40px 44px;
+    }
+    .notch {
+      top: 0;
+      left: 98px;
+      width: 194px;
+      height: 30px;
+      background: #16161a;
+      border-radius: 0 0 19px 19px;
+    }
+    .home {
+      bottom: 9px;
+      left: 130px;
+      width: 130px;
+      height: 5px;
+      background: #392613ab;
+      border-radius: 10px;
+    }
+    .b .home,
+    .c .home {
+      background: #ffffffba;
+    }
+    .wx {
+      top: 47px;
+      right: 10px;
+      width: 87px;
+      height: 32px;
+      background: #10131a9c;
+      border: 1px solid #ffffff52;
+      border-radius: 22px;
+      display: flex;
+      align-items: center;
+      justify-content: space-evenly;
+    }
+    .wx:before {
+      content: '';
+      background: white;
+      box-shadow:
+        7px 0 #fff,
+        -7px 0 #fff;
+      width: 4px;
+      height: 4px;
+      border-radius: 50%;
+      margin: 0 6px;
+    }
+    .wx:after {
+      content: '';
+      border: 2px solid white;
+      border-radius: 50%;
+      width: 13px;
+      height: 13px;
+      background: radial-gradient(circle, white 0 3px, transparent 3px);
+    }
+    .wx i {
+      width: 1px;
+      background: #ffffff6b;
+      height: 17px;
+    }
+    svg {
+      width: 28px;
+      height: 28px;
+      overflow: visible;
+      flex: none;
+      vertical-align: middle;
+    }
+    .hero,
+    .foe {
+      position: absolute;
+      transform: translateX(-50%);
+      filter: drop-shadow(0 2px 1px #48230429);
+      z-index: 2;
+    }
+    .hero {
+      width: 202px;
+      left: 92px;
+      top: 117px;
+    }
+    .foe {
+      width: 125px;
+      left: 297px;
+      top: 186px;
+    }
+    .shadow {
+      width: 125px;
+      height: 18px;
+      top: 291px;
+      left: 29px;
+      background: #76391047;
+      border-radius: 50%;
+      filter: blur(2px);
+    }
+    .shadow.right {
+      left: 239px;
+      width: 112px;
+    }
+    .b .hero {
+      width: 188px;
+      top: 78px;
+      left: 90px;
+    }
+    .b .foe {
+      top: 134px;
+      width: 122px;
+    }
+    .b .shadow {
+      top: 238px;
+    }
+    .c .hero {
+      top: 105px;
+      width: 178px;
+    }
+    .c .foe {
+      top: 158px;
+      width: 117px;
+    }
+    .c .shadow {
+      top: 259px;
+      background: #1b113c70;
+      height: 14px;
+    }
+    .c .hero,
+    .c .foe {
+      filter: drop-shadow(0 0 7px #fff5ce9c);
+    }
+    .wave,
+    .round,
+    .tag,
+    .hint,
+    .rank,
+    .buttons,
+    .hp,
+    .action,
+    .bubble {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+    .wave {
+      gap: 6px;
+      font-size: 20px;
+      white-space: nowrap;
+    }
+    .a .wave {
+      left: 19px;
+      top: 52px;
+      width: 128px;
+      height: 33px;
+      background: linear-gradient(#579774, #226151);
+      border: 2px solid #ffedae;
+      border-radius: 20px;
+      color: #fffae3;
+      box-shadow:
+        0 2px 0 #64472c,
+        0 3px 6px #5933164d;
+      padding-left: 27px;
+      text-shadow: 0 2px #195140;
+    }
+    .a .wave svg {
+      position: absolute;
+      width: 42px;
+      height: 42px;
+      left: -10px;
+      transform: rotate(-18deg);
+    }
+    .round {
+      width: 44px;
+      height: 44px;
+      border-radius: 50%;
+      border: 2px solid #fffbdd;
+      background: linear-gradient(#fffae6, #fdd28f);
+      box-shadow:
+        inset 0 -3px #df9b53,
+        0 0 0 1.5px #a56631,
+        0 4px 4px #67351950;
+    }
+    .a .round {
+      top: 96px;
+      left: 15px;
+    }
+    .round svg {
+      width: 23px;
+      height: 23px;
+    }
+    .hp {
+      height: 28px;
+      border: 3px solid #fff4c9;
+      border-radius: 22px;
+      background: #602f29;
+      box-shadow:
+        0 0 0 2px #8b572f,
+        0 4px 6px #64361054;
+      font:
+        bold 16px 'Trebuchet MS',
+        Arial;
+      color: white;
+      letter-spacing: 0.5px;
+      text-shadow:
+        0 1px 2px #a72e0a,
+        1px 0 #b34922,
+        -1px 0 #b34922;
+    }
+    .hp:before {
+      position: absolute;
+      content: '';
+      inset: 1px;
+      border-radius: 18px;
+      background: linear-gradient(#ffaf76 0%, #ff7553 40%, #ed4735 51%, #eb5a39 88%, #ffc164);
+    }
+    .hp span {
+      position: relative;
+    }
+    .hp svg {
+      position: absolute;
+      left: -15px;
+      width: 41px;
+      height: 41px;
+      filter: drop-shadow(0 2px 1px #85381a66);
+    }
+    .a .hp {
+      top: 104px;
+      right: 17px;
+      width: 274px;
+    }
+    .hint {
+      gap: 9px;
+      font-size: 18px;
+    }
+    .a .hint {
+      left: 61px;
+      top: 317px;
+      width: 268px;
+      height: 37px;
+      border-radius: 50% 50% 17px 17px/9px 9px 12px 12px;
+      background: linear-gradient(#fffcef, #ffebc1);
+      box-shadow:
+        inset 0 0 0 2px #fff7e4,
+        0 0 0 2px #c18d47,
+        0 3px 3px #61381361;
+      color: #7f4829;
+      z-index: 3;
+    }
+    .a .hint:before,
+    .a .hint:after {
+      content: '';
+      position: absolute;
+      top: 10px;
+      width: 33px;
+      height: 29px;
+      background: #e4a25e;
+      z-index: -1;
+    }
+    .a .hint:before {
+      left: -30px;
+      clip-path: polygon(0 10%, 100% 0, 100% 100%, 0 90%, 24% 50%);
+    }
+    .a .hint:after {
+      right: -30px;
+      clip-path: polygon(0 0, 100% 10%, 76% 50%, 100% 90%, 0% 100%);
+    }
+    .hint em {
+      font-style: normal;
+      color: #267054;
+    }
+    .hint svg {
+      width: 20px;
+      height: 20px;
+    }
+    .tray {
+      width: 378px;
+      height: 378px;
+      left: 6px;
+      top: 348px;
+      padding: 7px;
+      display: grid;
+      grid-template-columns: repeat(9, 1fr);
+      grid-template-rows: repeat(9, 1fr);
+      gap: 1.6px;
+      border-radius: 23px;
+      background: #885936;
+      box-shadow:
+        0 0 0 2px #ffefaf,
+        0 0 0 4px #ac6837,
+        0 5px 0 3px #854b2b,
+        0 10px 9px #54341b55,
+        inset 0 0 0 3px #dca562,
+        inset 0 0 8px 3px #4a2816;
+    }
+    .cell {
+      position: relative;
+      background: var(--face);
+      border-radius: 28%;
+      box-shadow: 0 1px 2px #19051e70;
+      overflow: hidden;
+    }
+    .cell:after {
+      content: '';
+      position: absolute;
+      inset: 0;
+      box-shadow:
+        inset 0 1.5px 0 0 #ffffffa3,
+        inset 0 -2px #4720162e,
+        inset 0 0 0 1px #ffffff42;
+      border-radius: inherit;
+    }
+    .cell canvas {
+      display: block;
+      position: absolute;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+    }
+    .buttons {
+      left: 14px;
+      right: 14px;
+      bottom: 39px;
+      height: 60px;
+      gap: 11px;
+    }
+    .action {
+      position: relative;
+      gap: 3px;
+      flex: 1;
+      height: 100%;
+      font-size: 16px;
+      border-radius: 18px;
+      background: linear-gradient(#fffbed, #ffeab7);
+      border: 2px solid #fffae4;
+      box-shadow:
+        0 0 0 2px #b5763f,
+        0 5px 0 1px #95522c,
+        0 8px 5px #61351d38,
+        inset 0 -3px #efbb70;
+      padding-top: 23px;
+      white-space: nowrap;
+    }
+    .action svg {
+      position: absolute;
+      width: 39px;
+      height: 39px;
+      top: -11px;
+      filter: drop-shadow(0 2px 1px #4424183b);
+    }
+    .a .action:nth-child(3) {
+      background: linear-gradient(#78b670, #257969);
+      border-color: #ffe6a7;
+      box-shadow:
+        0 0 0 2px #785333,
+        0 5px 0 1px #4f4929,
+        inset 0 -3px #195742;
+      color: #fffbe5;
+      text-shadow: 0 1px #274b28;
+    }
+    .b .round {
+      top: 49px;
+      left: 13px;
+      width: 42px;
+      height: 42px;
+      color: #095581;
+      background: linear-gradient(#f8ffff, #91e0f9);
+      border-color: white;
+      box-shadow:
+        0 3px #075499,
+        0 0 0 2px #2076a8,
+        inset 0 -3px #54b3e3;
+    }
+    .b .audio {
+      left: 64px;
+    }
+    .b .wave {
+      left: 119px;
+      top: 51px;
+      width: 128px;
+      height: 36px;
+      border-radius: 18px;
+      background: #134e85db;
+      box-shadow: inset 0 0 0 2px #c4f5ff;
+      color: white;
+      font-size: 17px;
+      text-shadow: 0 2px #10477b;
+      gap: 5px;
+    }
+    .b .tag {
+      top: 255px;
+      left: 28px;
+      width: 129px;
+      height: 30px;
+      gap: 6px;
+      border: 2px solid white;
+      background: linear-gradient(#55c6ab, #198467);
+      box-shadow: 0 2px 0 1px #14557980;
+      font-size: 15px;
+      border-radius: 18px;
+      text-shadow: 0 1px #075374;
+    }
+    .b .hp {
+      top: 259px;
+      right: 16px;
+      width: 150px;
+      height: 25px;
+      font-size: 15px;
+      border-color: #fff;
+      box-shadow: 0 2px 0 2px #933e29;
+    }
+    .b .hp svg {
+      width: 35px;
+      height: 35px;
+    }
+    .b .tray {
+      top: 302px;
+      left: 3px;
+      width: 384px;
+      height: 384px;
+      background: #0a416f;
+      box-shadow:
+        0 0 0 2px #bcf7ff,
+        0 5px #064982,
+        0 8px 10px #1839698f,
+        inset 0 0 0 3px #339fe2,
+        inset 0 3px 10px #0b2049;
+      gap: 1px;
+      padding: 5px;
+      border-radius: 19px;
+    }
+    .b .cell {
+      border-radius: 23%;
+    }
+    .b .hint {
+      top: 697px;
+      left: 0;
+      right: 0;
+      height: 34px;
+      font-size: 16px;
+      color: white;
+      text-shadow: 0 2px #025483;
+    }
+    .b .hint b {
+      color: #ffef83;
+    }
+    .b .buttons {
+      height: 61px;
+      gap: 10px;
+      bottom: 39px;
+    }
+    .b .action {
+      background: linear-gradient(#fff, #aae6ff);
+      color: #105887;
+      box-shadow:
+        0 0 0 2px #0769ac,
+        0 6px 0 #064982,
+        inset 0 -4px #6bc7ef;
+      border-color: #f6ffff;
+      font-size: 15px;
+    }
+    .b .action:last-child {
+      flex: 2.1;
+      gap: 6px;
+      background: linear-gradient(#fff180, #ff9a21);
+      border-color: #fff3a3;
+      box-shadow:
+        0 0 0 2px #af5123,
+        0 6px 0 #9f532b,
+        inset 0 -5px #f08023;
+      color: #843918;
+      padding: 0;
+      font-size: 21px;
+      text-shadow: 0 1px #fff0ab;
+    }
+    .b .action:last-child svg {
+      position: static;
+      width: 43px;
+      height: 43px;
+    }
+    .c .round {
+      top: 49px;
+      left: 14px;
+      color: #ffedae;
+      border-color: #ffe7a1;
+      background: linear-gradient(#6568a8, #343564);
+      box-shadow:
+        0 3px #1d1b40,
+        inset 0 -3px #211b4b;
+    }
+    .c .wave {
+      top: 53px;
+      left: 78px;
+      width: 177px;
+      font: 900 21px KaiTi;
+      color: #ffe9a5;
+      text-shadow:
+        0 1px 3px #241138,
+        0 0 3px #2e2058,
+        1px 1px 1px #251946;
+      letter-spacing: 2px;
+    }
+    .c .wave:before,
+    .c .wave:after {
+      content: '';
+      width: 25px;
+      height: 1px;
+      background: #ffe5ab;
+    }
+    .c .wave svg {
+      width: 17px;
+      height: 17px;
+      filter: drop-shadow(0 0 5px #ffc953);
+    }
+    .c .hp {
+      top: 94px;
+      left: 88px;
+      width: 233px;
+      height: 22px;
+      background: #261851;
+      border: 2px solid #ffdc84;
+      box-shadow:
+        0 0 0 2px #2d184c,
+        0 0 11px #ffb15c4d;
+      font-size: 14px;
+    }
+    .c .hp svg {
+      width: 34px;
+      height: 34px;
+    }
+    .c .hp:before {
+      background: linear-gradient(#ffb398, #ff7191 42%, #e63475 65%, #ce3076);
+    }
+    .c .bubble {
+      top: 281px;
+      left: 23px;
+      width: 344px;
+      height: 34px;
+      color: #fff3cd;
+      gap: 10px;
+      background: linear-gradient(90deg, transparent, #211448cf 12%, #211448cf 88%, transparent);
+      font-size: 17px;
+      text-shadow: 0 2px #2e1852;
+    }
+    .c .bubble svg {
+      height: 22px;
+      width: 22px;
+    }
+    .c .bubble b {
+      color: #ffde75;
+    }
+    .c .bubble span {
+      font: 900 19px Arial;
+      color: #ffae99;
+    }
+    .rank {
+      left: 26px;
+      right: 26px;
+      height: 36px;
+      top: 312px;
+      gap: 16px;
+    }
+    .rank:before {
+      content: '';
+      position: absolute;
+      left: 20px;
+      right: 20px;
+      height: 3px;
+      box-shadow: 0 0 7px #f79c56;
+      background: #ffdb80;
+    }
+    .rank b {
+      position: relative;
+      flex: 1;
+      line-height: 23px;
+      font: bold 14px/22px Arial;
+      border-radius: 16px;
+      background: #544583;
+      border: 1.5px solid #e9c584;
+      color: #fff5c3;
+    }
+    .rank b:last-child {
+      background: linear-gradient(#fffddc, #ffb946);
+      color: #813715;
+      border: 2px solid #fff5c0;
+      box-shadow: 0 0 13px #ffc83e;
+      font-size: 17px;
+      line-height: 25px;
+    }
+    .c .tray {
+      top: 357px;
+      background: #272145;
+      border-radius: 20px;
+      box-shadow:
+        0 0 0 1px #ffc778,
+        0 4px 0 2px #151733,
+        0 0 16px #9d8affbb,
+        inset 0 0 0 3px #725691,
+        inset 0 0 8px #150e3c;
+    }
+    .c .cell {
+      filter: saturate(0.82) brightness(0.9);
+    }
+    .c .cell.hot {
+      z-index: 1;
+      filter: none;
+      box-shadow:
+        0 0 0 1.5px #ffffc6,
+        0 0 0 3px #ffbd24,
+        0 0 12px 4px #ffcd39c4;
+    }
+    .c .buttons {
+      bottom: 38px;
+      gap: 12px;
+      height: 51px;
+    }
+    .c .action {
+      background: linear-gradient(#7061ae, #3b3374);
+      color: #fff3ce;
+      border: 1.5px solid #ffdc91;
+      box-shadow:
+        0 4px #151634,
+        inset 0 -3px #2a215c,
+        inset 0 2px #a391d9;
+      font-size: 14px;
+      padding: 0 4px;
+      gap: 4px;
+    }
+    .c .action svg {
+      position: static;
+      width: 26px;
+      height: 26px;
+    }
+    .c .action:last-child {
+      flex: 0 0 49px;
+      border-radius: 50%;
+    }
+    .c .action:first-child {
+      flex: 1.18;
+      background: linear-gradient(#fff5c4, #ffc25b);
+      color: #67421c;
+      box-shadow:
+        0 4px #ba7037,
+        inset 0 -3px #e19a3d;
+    }
+    .single main {
+      padding: 0;
+    }
+    .single header {
+      display: none;
+    }
+    .single .phone {
+      border-radius: 0;
+    }
+    @media (max-width: 850px) {
+      main {
+        flex-direction: column;
+        padding: 16px 0;
+      }
+    }
+  </style>
+  <main></main>
+  <script>
+    const art = '../../../assets/art/';
+    const shapes = {
+      heart:
+        '<path fill="#f94939" stroke="#8a3a30" d="M24 42C20 39 3 28 3 16A11 11 0 0 1 24 12A11 11 0 0 1 45 16Q45 28 24 42Z"/><path d="M8 17Q9 9 16 11M32 10Q39 9 40 16" fill="none" stroke="#ffcdb9" stroke-width="4"/>',
+      paw: '<g fill="#fff5cd" stroke="none"><ellipse cx="10" cy="20" rx="5" ry="6" transform="rotate(-25 10 20)"/><ellipse cx="19" cy="12" rx="4.7" ry="6"/><ellipse cx="30" cy="12" rx="4.7" ry="6"/><ellipse cx="39" cy="20" rx="5" ry="6" transform="rotate(25 39 20)"/><path d="M12 32Q24 12 36 32C40 46 28 38 24 38S8 46 12 32Z"/></g>',
+      pause:
+        '<g fill="currentColor" stroke="none"><rect x="8" y="6" width="12" height="36" rx="5"/><rect x="28" y="6" width="12" height="36" rx="5"/></g>',
+      book: '<path d="M3 10Q14 6 24 12Q32 6 45 10V40Q32 37 24 43Q15 37 3 40Z" fill="#cf5836"/><path d="M6 6Q16 4 24 10Q32 4 42 6V35Q34 33 24 39Q17 33 6 35Z" fill="#fff2bd"/><path d="M24 10V38M11 16L19 18M11 22L19 24M11 28L17 29" stroke="#ae6c35" fill="none"/><path fill="#4ab6a1" d="M29 8L36 6V25L32 22L29 26Z"/>',
+      shuffle:
+        '<g stroke="#245888"><path d="M5 10H11C22 10 26 31 32 31H35V24L46 35L35 45V39H31C19 39 16 18 10 18H5Z" fill="#61d9e9"/><path d="M5 39H11C22 39 26 18 32 18H35V24L46 14L35 3V10H31C19 10 16 31 10 31H5Z" fill="#4fd5ee"/><path d="M8 34Q16 35 21 25M27 16L32 14" fill="none" stroke="#edfeff"/></g>',
+      flag: '<path d="M13 6L6 43L11 44L18 6Z" fill="#f8c345"/><path d="M15 7C26 0 33 16 46 9L39 19L42 29C27 34 26 20 12 27Z" fill="#ff6149"/><path d="M16 9Q21 5 30 10" stroke="#ffce85" fill="none"/><path d="M26 10L28 15L34 16L29 19L30 24L25 21L21 23L22 18L19 14L24 15Z" fill="#fff2a3" stroke="none"/><circle cx="16" cy="5" r="4" fill="#ffcd47"/>',
+      sound:
+        '<path d="M4 18H12L25 7V41L12 30H4Z" fill="#ffb840"/><path d="M12 19V29M20 16V30" stroke="#ffe984"/><path d="M31 17Q38 24 31 31M37 11Q49 24 37 37" fill="none" stroke-width="4" stroke="#92552c"/>',
+      star: '<path d="M24 1L30 17L46 24L30 30L24 47L18 30L2 24L18 17Z" fill="#ffcf54" stroke="#fff5c8"/>',
+    };
+    shapes.seal =
+      '<circle cx="24" cy="24" r="23" fill="#f5bb5e"/><circle cx="24" cy="24" r="19" fill="#d98739" stroke="#ffeeab"/><g transform="translate(5 5) scale(.8)">' +
+      shapes.paw +
+      '</g>';
+    function icon(k) {
+      return (
+        '<svg viewBox="0 0 48 48" stroke="#773f22" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">' +
+        shapes[k] +
+        '</svg>'
+      );
+    }
+    const boards = [
+      '223311023',
+      '203001213',
+      '223011332',
+      '123331021',
+      '222013312',
+      '320133203',
+      '010221301',
+      '313020122',
+      '100332010',
+    ].join('');
+    const ids = ['a', 'b', 'c'];
+    const variants = [
+      [
+        '春日庭院',
+        '突出战斗演出',
+        icon('seal') + '第 1 波',
+        '<div class="hint">' +
+          icon('star') +
+          '<span>点<em>相连的同种猫咪</em>出击</span>' +
+          icon('star') +
+          '</div>',
+      ],
+      [
+        '晴海码头',
+        '棋盘优先',
+        icon('paw') + '第 1 波',
+        '<div class="tag">' +
+          icon('paw') +
+          '奶牛猫</div><div class="round audio">' +
+          icon('sound') +
+          '</div><div class="hint">' +
+          icon('star') +
+          '<span>点相连的同种猫咪，<b>10 只</b>放大招！</span>' +
+          icon('star') +
+          '</div>',
+      ],
+      [
+        '星灯森林',
+        '预告连消招式',
+        icon('star') + '第 1 波' + icon('star'),
+        '<div class="bubble">' +
+          icon('star') +
+          '<b>10 连消</b>超级世界波<span>−20</span>' +
+          icon('star') +
+          '</div><div class="rank">' +
+          ['2–3', '4–5', '6–7', '8–9', '10+'].map((v) => '<b>' + v + '</b>').join('') +
+          '</div>',
+      ],
+    ];
+    const selected = location.hash.slice(1).toLowerCase();
+    if (ids.includes(selected)) document.body.className = 'single';
+    const tiles = Array.from(
+      boards,
+      (v, i) =>
+        '<div class="cell ' +
+        ([0, 1, 9, 18, 19, 28, 36, 37, 38, 46].includes(i) ? 'hot' : '') +
+        '" style="--face:' +
+        ['#ffba58', '#80c5eb', '#b7cd53', '#ff94ad'][v] +
+        '"><canvas width="130" height="130" data-face="' +
+        v +
+        '"></canvas></div>'
+    ).join('');
+    for (let i = 0; i < 3; i++) {
+      if (document.body.className && selected !== ids[i]) continue;
+      const [title, desc, wave, special] = variants[i];
+      const actions = ['招式预览', '换棋盘', '限步闯关', i === 2 ? '' : '静音']
+        .slice(0, i === 1 ? 3 : 4)
+        .map((s, k) => '<div class="action">' + icon(['book', 'shuffle', 'flag', 'sound'][k]) + s + '</div>')
+        .join('');
+      document
+        .querySelector('main')
+        .insertAdjacentHTML(
+          'beforeend',
+          '<article><header><b>' +
+            ids[i].toUpperCase() +
+            '</b><strong>' +
+            title +
+            '</strong><small>' +
+            desc +
+            '</small></header><div class="phone ' +
+            ids[i] +
+            '"><div class="sky"></div><div class="pattern"></div><div class="shadow"></div><div class="shadow right"></div><img class="hero" src="' +
+            art +
+            'idle.png"><canvas class="foe" width="420" height="414"></canvas><div class="wave">' +
+            wave +
+            '</div><div class="round">' +
+            icon('pause') +
+            '</div><div class="hp">' +
+            icon('heart') +
+            '<span>60 / 60</span></div>' +
+            special +
+            '<div class="tray">' +
+            tiles +
+            '</div><div class="buttons">' +
+            actions +
+            '</div><div class="notch"></div><div class="wx"><i></i></div><div class="home"></div></div></article>'
+        );
+    }
+    async function load(name) {
+      const image = new Image();
+      image.src = art + name + '.png';
+      await image.decode();
+      return image;
+    }
+    Promise.all([load('pic'), load('icons'), ...Array.from(document.images).map((i) => i.decode())]).then(
+      ([pic, faces]) => {
+        for (const el of document.querySelectorAll('.foe')) {
+          const c = el.getContext('2d');
+          c.scale(3, 3);
+          c.translate(-350, -210);
+          c.clip(
+            new Path2D(
+              'M363 318L356 302L363 279L372 263L384 264L376 251L391 247L397 231L410 235L435 221L426 233L447 231L441 242L464 237L462 251L478 266L474 272L482 287L470 309L450 333L415 342L384 337L375 323Z'
+            )
+          );
+          c.drawImage(pic, 0, 0);
+        }
+        for (const el of document.querySelectorAll('.cell canvas')) {
+          const id = Number(el.dataset.face),
+            c = el.getContext('2d'),
+            w = faces.width / 2;
+          c.imageSmoothingQuality = 'high';
+          if (id < 2) c.drawImage(pic, 18, id ? 501 : 414, 81, id ? 82 : 83, 0, 0, 130, 130);
+          else c.drawImage(faces, w * (id - 2) + 11, 19, w - 25, faces.height - 28, 0, 0, 130, 130);
+        }
+        window.ready = true;
+      }
+    );
+  </script>
+</html>

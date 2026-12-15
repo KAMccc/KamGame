@@ -1,0 +1,177 @@
+<!doctype html>
+<html lang="zh-CN">
+  <meta charset="utf-8" /><title>暹罗猫 · 小院动作拆解</title>
+  <style>
+    * {
+      box-sizing: border-box;
+    }
+    body {
+      margin: 0;
+      background: #f8f4e8;
+      color: #453224;
+      font: 17px 'Microsoft YaHei';
+      width: 1000px;
+      padding: 38px 42px;
+    }
+    h1 {
+      font: bold 38px KaiTi;
+      margin: 0 0 8px;
+    }
+    small {
+      color: #886444;
+      font-size: 16px;
+    }
+    h2 {
+      font-size: 21px;
+      margin: 26px 0 12px;
+      color: #266a5b;
+    }
+    .grid {
+      display: grid;
+      grid-template-columns: repeat(5, 1fr);
+      gap: 10px;
+    }
+    figure {
+      background: #fffcf4;
+      margin: 0;
+      padding: 12px 0;
+      text-align: center;
+      border-radius: 16px;
+    }
+    figure div {
+      height: 125px;
+      display: grid;
+      place-items: center;
+    }
+    b {
+      display: block;
+      margin: 7px auto 4px;
+    }
+    canvas {
+      display: block;
+      max-height: 122px;
+      max-width: 150px;
+    }
+    section {
+      display: flex;
+      gap: 25px;
+      background: #ebefdf;
+      border-radius: 20px;
+      margin-top: 24px;
+      padding: 18px 12px;
+      align-items: center;
+    }
+    section div {
+      width: 405px;
+      display: grid;
+      place-items: center;
+    }
+    section canvas {
+      max-width: 382px;
+      max-height: 300px;
+    }
+    ol {
+      margin: 0;
+      padding-left: 20px;
+      line-height: 1.55;
+    }
+    li {
+      padding: 7px 0;
+    }
+    li::marker {
+      font-weight: bold;
+      color: #39765c;
+    }
+    li b {
+      display: inline;
+      color: #275e4d;
+    }
+    footer {
+      font-size: 16px;
+      color: #765234;
+      margin-top: 17px;
+      border-top: 1px solid #e5d9c5;
+      padding-top: 12px;
+    }
+  </style>
+  <h1>暹罗猫 · 小院动作拆解</h1>
+  <small>四猫小院　/　现有原画采样与分层建议　/　图中姿势均取自工程</small>
+  <section>
+    <div></div>
+    <ol>
+      <li><b>眼睛与耳朵</b>　先为站姿补半闭眼、闭眼两层。<br />耳朵需要独立转动时，再补耳根后面的毛。</li>
+      <li><b>尾巴</b>　沿用尾尖摆动与伏低时的分段控制。<br />尾根藏在身后，摆幅过大需要补全根部。</li>
+      <li><b>蓝披风与金扣</b>　保留领口与前胸的连接。<br />移动帧重画衣摆，避免星星和缝线被拉长。</li>
+      <li><b>四爪</b>　分别记录着地位置。跑步时保留完整<br />轮廓，按脚掌接触地面的时刻推进位移。</li>
+    </ol>
+  </section>
+  <h2>01　可以先用的互动素材</h2>
+  <div class="grid"></div>
+  <h2>02　短动作与过渡候选</h2>
+  <div class="grid"></div>
+  <footer>先试站立、伏低与纸鱼环游。闭眼收身只用于短暂回应。持续睡眠和奔跑需要新姿势。</footer>
+  <script src="poses.js"></script>
+  <script>
+    async function paint() {
+      const images = {};
+      await Promise.all(
+        ['pic', 'atlas'].map((k) => {
+          const i = (images[k] = new Image());
+          i.src = '../../../assets/art/' + k + '.png';
+          return i.decode();
+        })
+      );
+      const boxes = [
+        [548, 161, 285, 232],
+        [879, 193, 292, 201],
+        [1210, 80, 305, 313],
+        [527, 568, 351, 236],
+        [840, 506, 312, 346],
+        [1180, 610, 337, 252],
+      ];
+      const other = [
+        [18, 90, 486, 377],
+        [539, 60, 431, 419],
+        [1033, 40, 487, 416],
+        null,
+        [540, 602, 463, 332],
+      ];
+      function draw(n) {
+        const [x, y, w, h] = n < 6 ? boxes[n] : other[n - 6],
+          cv = document.createElement('canvas');
+        cv.width = w;
+        cv.height = h;
+        const ctx = cv.getContext('2d');
+        ctx.translate(-x, -y);
+        if (n < 6) ctx.clip(new Path2D(masks[n]));
+        ctx.drawImage(n < 6 ? images.pic : images.atlas, 0, 0);
+        return cv;
+      }
+      document.querySelector('section div').append(draw(0));
+      [
+        [0, '站立观察'],
+        [1, '伏低蓄势'],
+        [5, '闭眼收身'],
+        [7, '召唤纸鱼'],
+        [10, '独立纸鱼'],
+        [2, '向上跃起'],
+        [3, '向前飞扑'],
+        [4, '俯身落地'],
+        [6, '前爪挥击'],
+        [8, '空中姿势'],
+      ].forEach(([n, name], i) => {
+        const f = document.createElement('figure');
+        f.innerHTML =
+          '<div></div><b>' +
+          name +
+          '</b><small>' +
+          (n < 6 ? 'pic · ' + n : 'atlas · ' + (n - 6)) +
+          '</small>';
+        f.firstChild.append(draw(n));
+        document.querySelectorAll('.grid')[Math.floor(i / 5)].append(f);
+      });
+      window.ready = true;
+    }
+    paint();
+  </script>
+</html>
