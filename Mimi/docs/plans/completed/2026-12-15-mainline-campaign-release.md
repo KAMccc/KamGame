@@ -18,5 +18,5 @@
 - 0.5.0 发布提交：`660151b Release Mimi 0.5.0: 20-level campaign mainline`，已推送 `KAMccc/KamGame` `main`。
 - 浏览器：`npm test` 全过；`npm run test:levels`（40 项规则/进度 + 20 条真实触摸路线）全过；`npm run test:archive` 29/29；`npm run art:verify` 27 张通过（仅有 alpha 量化警告）。
 - 微信主线专项 `npm run test:wechat -- --garden-only`：30 项 0 失败、2 条截图缓存警告；覆盖首页→选关/锁关→第 1 关四道具→真实路线通关→结算→解锁/自动下一关→存档→暂停回小院→重进当前关。
-- 微信完整 `npm run test:wechat`：121 项 0 失败、3 条截图缓存警告；四猫×20 招 51–56 FPS，最慢单帧 107 ms。证据见 [mainline-sim-2026-12-15](../wechat/evidence/mainline-sim-2026-12-15/README.md)，报告见 [wechat-test-report.md](../wechat/wechat-test-report.md)。
+- 微信完整 `npm run test:wechat`：121 项 0 失败、3 条截图缓存警告；四猫×20 招 51–56 FPS，最慢单帧 107 ms。证据见 [mainline-sim-2026-12-15](../../wechat/evidence/mainline-sim-2026-12-15/README.md)，报告见 [wechat-test-report.md](../../wechat/wechat-test-report.md)。
 - 补测只加固了开发/测试通道（关卡重置命令、10+ 定格保持时长、诊断字段、模拟器测试容错）；玩家可见逻辑与已上传 0.5.0 一致，未重新上传。真机性能/手感与后 19 关的微信逐关通关仍待验收。
