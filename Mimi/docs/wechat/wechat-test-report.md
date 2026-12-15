@@ -1,17 +1,24 @@
 # 微信开发者工具模拟器自动化回归报告
 
+## 0.4.2 完整回归与开发版上传 · 2026-12-15 18:33–18:41
+
+- 构建：`npm run release:wechat`（Cocos Creator 3.8.8），版本 0.4.2；主包 1.86 MiB / art 分包 8.65 MiB（22 张）/ 总包 10.51 MiB；静态审计 21 项通过。
+- 浏览器：`npm test` 全过（19 项 Node 用例、320 组档位/伤害、81 格触摸、四道具/满花、四猫头像、技能背景、8 种布局）；`npm run test:levels` 33 项 + 20 条路线通过；`npm run test:archive` 29/29。
+- 微信模拟器：完整 `npm run test:wechat` **0 失败**（四猫×20 招、20 次真实触摸攻击、伤害时序、4 个终极截图、待机打断、暂停/恢复、静音与持久化、道具与满花/下一波、安全区/字体/WebAudio、无运行时错误、9 张截图）；20 招 51–56 FPS、每招 1 次长帧（最慢「星河神爪」maxFrameMs=107）。报告：`outputs/Mimi/wechat-test/report-2026-12-15T10-34-33-282Z.json`。
+- **0.4.2 已于 2026-12-15 18:41 上传微信开发版**（管理员确认，`execution_success`；taskId `confirmation_upload_3e0cfcf9-58fe-40ed-bbf7-59b0b088b245`；回执 `outputs/Mimi/upload/upload-0.4.2.json`；上传体积 11,009,929 B：主包 1,941,284 B / art 9,068,645 B）。未设置体验版、未提审、未公开发布。二十关验证版与怪物原型仍未进入微信包。
+
 ## 猫爪锤九宫格 · 2026-12-15
 
 - 用户要求：猫爪锤从只敲目标一格改为敲掉九宫格。
 - 改法：`Board.ts` 的 `toolCells(1, i)` 返回目标格周围 3×3 的格子，棋盘边缘按现有格子裁剪；目标格猫咪照常出招，清除格数沿用现有强制出招规则计算档位和伤害（中心 9 格为 8–9 档、18 点，角上 4 格为 4–5 档、4 点）。道具次数不变，瞄准高亮与落下结算共用该函数。
 - 回归：`npm test` 全过（19 项 Node 用例，含新增九宫格与边缘裁剪断言；320 组档位/伤害、81 格触摸、四道具/满花等）；`npm run test:archive` 29/29；`npm run build:wechat && npm run test:build` 静态审计 21 项通过（主包 1.86 MiB / art 8.65 MiB / 总包 10.51 MiB）；`npm run test:wechat -- --garden-only` 功能项全部通过：锤击右下角 4 格使进度 60→56，随后行/列/行/列依次为 56→38→20→2→0，满花与下一波正常。唯一失败项 `fresh screenshot paused` 是 DevTools 截图缓存返回 `garden-win` 重复帧（历史已知现象），不是玩法或运行时错误。
-- 本次改动仅在本地开发与验证；本会话未执行上传、提审或公开发布。
+- 本次改动已并入 0.4.2；最终完整回归与开发版上传见上节。
 
-## 普通猫头像可读性实装 · 本地 0.4.2（未上传） · 2026-12-15 17:50–18:20
+## 普通猫头像可读性实装 · 0.4.2 · 2026-12-15 17:50–18:20
 
 - 用户设计：普通猫头像缩小约 16%、降低明暗反差、增加颜色留白（对照图见 [design-comparison.png](evidence/cat-faces/design-comparison.png)）。改法：共享 [FaceCache.ts](../../assets/scripts/FaceCache.ts) 生成 512×128 图集（每猫 128，头像 108、alpha 0.87、圆角身份底色 `#ffbc60/#8ecdee/#bbd76f/#ff9db8`）；主界面 Canvas（`Game.ts` 的 `ownFaces`）、微信原生棋盘（`NativeBoard.ts`）与二十关页（`tools/level-view.ts`）共用；旧预览/归档与关卡「原版」保留全脸。只改普通猫头像，棋局/输入/时序/特殊棋子/20 招不变。
 - 浏览器：新增 [tests/cat-faces.cjs](../../tests/cat-faces.cjs)（随 `npm test`）校验图集与主界面四猫渲染像素；`npm test` 全过（含锤九宫格、头像、技能背景、19 项 Node 用例）、`npm run test:levels` 33 项 + 20 条路线、`npm run test:archive` 29/29；构建审计 21 项（主包 1.86 MiB / art 8.65 MiB / 总包 10.51 MiB）。
-- 微信 0.4.2：主界面实拍 [wechat-main.jpg](evidence/cat-faces/wechat-main.jpg) 可见原生棋盘已换成 108/128 小头像与更宽身份色带；攻击与道具抽验正常。18:03–18:13 两次全量回归均在预览阶段被并行会话的外部棋盘点击/重新构建打断（`mimi.diag.trace` 可见外部点击与项目窗口关闭），未取得完整结果，**不记作 0.4.2 全量通过**；最近完整结果为 0.4.1 的 118/120。并行会话的 0.4.2 `--garden-only` 功能项通过（仅 paused 截图缓存重拍失败，见上一节）。本地 0.4.2 尚未上传；上传前应重跑完整模拟器回归。
+- 微信 0.4.2：主界面实拍 [wechat-main.jpg](evidence/cat-faces/wechat-main.jpg) 可见原生棋盘已换成 108/128 小头像与更宽身份色带；攻击与道具抽验正常。18:03–18:13 两次全量回归均在预览阶段被并行会话的外部棋盘点击/重新构建打断（`mimi.diag.trace` 可见外部点击与项目窗口关闭），未取得完整结果，**不记作 0.4.2 全量通过**；最近完整结果为 0.4.1 的 118/120。并行会话的 0.4.2 `--garden-only` 功能项通过（仅 paused 截图缓存重拍失败，见上一节）。后续 18:33–18:40 重跑完整微信回归 0 失败，18:41 上传 0.4.2 开发版，见上节。
 - 文档与证据：[cat-faces.md](../ui/cat-faces.md)、[evidence/cat-faces/](evidence/cat-faces/)（设计对照、修复前后棋盘、浏览器与微信实拍）。
 
 ## 技能大背景全幅覆盖修复 · 0.4.1 · 2026-12-15 17:35–17:44

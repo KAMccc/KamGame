@@ -1,6 +1,6 @@
 # 庭院二十关验证版
 
-2026-12-15，本地独立试玩。运行 `npm run preview:levels` 后打开[庭院二十关](../../preview/GardenLevels.html)。[普通庭院](../../preview/FourPaws.html)仍是自由玩法，已随 **0.4.1 微信开发版**上传；二十关未启用微信入口。前 5 关沿用原五关验证版的数据和种子，6–20 关为新增；逐关目标、盘面、种子和设计取舍见[庭院 20 关设计与实装记录](garden-20-level-plan.md)。此前[旧二十关草案](garden-chapter-01.md)的怪物减伤、面具与追灯规则已搁置。
+2026-12-15，本地独立试玩。运行 `npm run preview:levels` 后打开[庭院二十关](../../preview/GardenLevels.html)。[普通庭院](../../preview/FourPaws.html)仍是自由玩法，已随 **0.4.2 微信开发版**上传；二十关未启用微信入口。前 5 关沿用原五关验证版的数据和种子，6–20 关为新增；逐关目标、盘面、种子和设计取舍见[庭院 20 关设计与实装记录](garden-20-level-plan.md)。此前[旧二十关草案](garden-chapter-01.md)的怪物减伤、面具与追灯规则已搁置。
 
 ## 棋盘辨识度对比
 

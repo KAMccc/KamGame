@@ -2,7 +2,7 @@
 
 更新：2026-12-15。本文是**执行手册**；法规依据与官方链接见 [compliance-and-release.md](compliance-and-release.md)，需用户确认/提供的资料见 [materials-request.md](materials-request.md)。
 
-> 当前状态（2026-12-15 18:20）：线上开发版仍为 **0.4.1**（含 3/4 技能背景全幅覆盖修复）；本地 **0.4.2**（普通猫可读头像、猫爪锤九宫格、二十关验证版）已构建与浏览器回归，**未上传**；二十关验证版与怪物原型仍在本地独立目录。**未执行**：正式提交审核、公开发布、微信认证、备案、任何付费/账号主体变更。这些必须先得到用户明确同意。
+> 当前状态（2026-12-15 18:45）：线上开发版为 **0.4.2**（普通猫可读头像、猫爪锤九宫格、3/4 技能背景全幅覆盖修复）；上传前完整微信模拟器回归 0 失败。二十关验证版与怪物原型仍在本地独立目录。**未执行**：正式提交审核、公开发布、微信认证、备案、任何付费/账号主体变更。这些必须先得到用户明确同意。
 
 ## 1. 当前状态与硬指标
 
@@ -18,8 +18,8 @@
 | 素材 | 原始 22 张 PNG（新增 1.28 MiB 庭院图集）→ B 方案分包 8.65 MiB + `pic` 原图 2.35 MiB；质量 1x PSNR≥41.8 dB / SSIM≥0.994 | [asset-pipeline.md](asset-pipeline.md) |
 | 字体 | LXGW WenKai Medium 子集 133 KB，OFL 1.1，274 字符全覆盖 | `assets-wechat/fonts/`、`docs/wechat/evidence/font-specimen.png` |
 | 浏览器回归 | `npm test`（19 Node 用例 + 320 组档位/伤害 + 81 格触摸 + 猫头像像素 + 锤九宫格 + 道具/满花等）通过；`test:levels` 二十关 33 项 + 20 条路线通过；`test:archive` 29/29；布局 8 种机型通过 | `outputs/Mimi/logs/` |
-| 微信模拟器 | 0.4.0 全量 120 项中 118 项通过（2 项仅截图缓存重复；功能全过）+ `--garden-only` 19/19：四猫×20 招、9×9、道具、满花、下一波、待机打断、暂停、静音、安全区/胶囊、字体、WebAudio、无错误；0.4.1 另冻结实拍 k=2/k=3 全幅背景；0.4.2 `--garden-only` 功能项通过（仅 paused 截图缓存重复），全量因模拟器被并行会话同时操作/重建中断，未记作完整通过 | [wechat-test-report.md](wechat-test-report.md)、[evidence/garden-0.4.0/](evidence/garden-0.4.0/)、[evidence/skill-backdrop/](evidence/skill-backdrop/)、[evidence/cat-faces/](evidence/cat-faces/) |
-| 本地 0.4.2（未上传） | 构建 1.86 MiB 主包 / 10.51 MiB 总包，审计 21 项通过；新增普通猫可读头像、猫爪锤九宫格、二十关验证版；未上传、未提审、未上线 | `outputs/Mimi/reports/build-latest.json`、[cat-faces.md](../ui/cat-faces.md) |
+| 微信模拟器 | **0.4.2 全量回归 0 失败**（四猫×20 招、9×9、四道具含猫爪锤九宫格、满花、下一波、待机打断、暂停、静音、安全区/胶囊、字体、WebAudio、无错误、9 张截图；20 招 51–56 FPS、每招 1 次长帧）；0.4.1 另冻结实拍 k=2/k=3 全幅背景；0.4.0 为 118/120（2 项仅截图缓存重复） | [wechat-test-report.md](wechat-test-report.md)、[evidence/garden-0.4.0/](evidence/garden-0.4.0/)、[evidence/skill-backdrop/](evidence/skill-backdrop/)、[evidence/cat-faces/](evidence/cat-faces/) |
+| 0.4.2 开发版 | **已上传成功**（2026-12-15 18:41，管理员确认；`execution_success`；1,941,284 / 9,068,645 / 11,009,929 B）。含普通猫可读头像、猫爪锤九宫格（3/4 技能背景修复自 0.4.1）；未设置体验版、提审或上线 | `outputs/Mimi/upload/upload-0.4.2.json`、`outputs/Mimi/reports/build-latest.json`、[cat-faces.md](../ui/cat-faces.md) |
 | 0.4.1 开发版 | **已上传成功**（2026-12-15 17:44，管理员确认；`execution_success`；1,938,319 / 9,068,645 / 11,006,964 B）。含 3/4 技能背景全幅修复；未设置体验版、提审或上线 | `outputs/Mimi/upload/upload-0.4.1.json` |
 | 历史开发版 | 0.4.0 于 17:29 上传（`upload-0.4.0.json`）；0.3.0 于 12:04 上传（`upload-0.3.0.json`）；0.2.0 于 10:30 上传（`upload-0.2.0.json`） | 均仅开发版 |
 | 手机预览 | 可按需推送 `auto_preview` / 生成二维码（`outputs/Mimi/preview/mimi-preview-qr.png`，约 25 分钟有效） | `npm run preview:phone` / `preview:qr` |
@@ -68,7 +68,7 @@ npm run upload:experience   # 上传开发体验版（版本号取 package.json�
 ```
 
 - `upload:experience` 只上传**开发体验版**，不等于提审或发布。上传后可在 MP 后台设为体验版（体验成员 15/30/60/90 人，按主体；体验版二维码约 7 天有效）。
-- 2026-12-15 实测：`npm run upload:experience` 返回 `pending` + taskId，管理员在微信/开发者工具确认后 `polling_task_result` 返回 `status=success / execution_success`。0.4.1 上传体积 11,006,964 B（主包 1,938,319 B、art 分包 9,068,645 B）；0.4.0/0.3.0/0.2.0 历史回执见 `outputs/Mimi/upload/`；本地 0.4.2 **未上传**。如后台仍需「设为体验版」，由管理员在 MP 版本管理中点选。
+- 2026-12-15 实测：`npm run upload:experience` 返回 `pending` + taskId，管理员在微信/开发者工具确认后 `polling_task_result` 返回 `status=success / execution_success`。0.4.2 上传体积 11,009,929 B（主包 1,941,284 B、art 分包 9,068,645 B）；0.4.1/0.4.0/0.3.0/0.2.0 历史回执见 `outputs/Mimi/upload/`。如后台仍需「设为体验版」，由管理员在 MP 版本管理中点选。
 - 如上传返回 `pending + taskId`，需管理员在微信/开发者工具确认；`tools/wechat-upload.cjs --poll` 可等待结果。`outputs/Mimi/upload/` 保存回执。
 - 手机预览/体验版给用户扫码是当前交付目标；扫码/确认必须用户本人完成。
 

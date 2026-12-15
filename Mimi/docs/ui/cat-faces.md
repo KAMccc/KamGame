@@ -23,7 +23,7 @@
 - 新增 [tests/cat-faces.cjs](../../tests/cat-faces.cjs)（随 `npm test`）：校验 512×128 图集四猫的身份底色/头像区域，并把主界面 9×9 棋盘上四只猫的渲染像素与图集对应位置比对（身份色带、中心像素）。
 - `npm test` 通过（含 18 个 Node 用例、320 组档位/伤害、81 格触摸、70 帧消除、道具/满花、猫头像、技能背景、8 种布局）；`npm run test:archive` 29/29；`npm run test:levels` 通过（33 条规则用例 + 二十关浏览器触摸/切关/原版 V 切换）。
 - 证据：修复前主界面见 `docs/wechat/evidence/garden-0.4.0/browser-start.png`；修复后见 [after-main-board.png](../wechat/evidence/cat-faces/after-main-board.png)、[before-after-board.png](../wechat/evidence/cat-faces/before-after-board.png)、[after-main-mid.png](../wechat/evidence/cat-faces/after-main-mid.png)；设计对照 [design-comparison.png](../wechat/evidence/cat-faces/design-comparison.png)。
-- 微信模拟器实拍：[wechat-main.jpg](../wechat/evidence/cat-faces/wechat-main.jpg)（149×321 模拟器窗口）；原生棋盘与浏览器均显示 108/128 可读头像。真机持续可读性/触控仍待用户确认。0.4.2 全量回归在本轮因模拟器被并行会话同时操作/重建而中断，未完整重跑；主界面实拍与 `--garden-only` 抽验通过。**本地 0.4.2 未上传**（最新上传开发版为 0.4.1）。
+- 微信模拟器实拍：[wechat-main.jpg](../wechat/evidence/cat-faces/wechat-main.jpg)（149×321 模拟器窗口）；原生棋盘与浏览器均显示 108/128 可读头像。真机持续可读性/触控仍待用户确认。0.4.2 上传前已重跑完整微信模拟器回归，0 失败；**0.4.2 已于 2026-12-15 18:41 上传为微信开发版**（管理员确认，回执 `outputs/Mimi/upload/upload-0.4.2.json`）。
 
 ## 边界与注意
 
