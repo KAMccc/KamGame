@@ -2,7 +2,7 @@
 
 更新：2026-12-15。本文是**执行手册**；法规依据与官方链接见 [compliance-and-release.md](compliance-and-release.md)，需用户确认/提供的资料见 [materials-request.md](materials-request.md)。
 
-> 当前状态（2026-12-15 18:45）：线上开发版为 **0.4.2**（普通猫可读头像、猫爪锤九宫格、3/4 技能背景全幅覆盖修复）；上传前完整微信模拟器回归 0 失败。二十关验证版与怪物原型仍在本地独立目录。**未执行**：正式提交审核、公开发布、微信认证、备案、任何付费/账号主体变更。这些必须先得到用户明确同意。
+> 当前状态（2026-12-15 20:05）：线上开发版为 **0.4.3**（猫啃糖圆体、普通猫可读头像、猫爪锤九宫格、暹罗猫 4–5 背景全幅覆盖、动画收招/待机缩放 P0、3/4 技能背景全幅覆盖修复）；上传前完整微信模拟器回归 0 失败。二十关验证版与怪物原型仍在本地独立目录。**未执行**：正式提交审核、公开发布、微信认证、备案、任何付费/账号主体变更。这些必须先得到用户明确同意。
 
 ## 1. 当前状态与硬指标
 
@@ -11,15 +11,16 @@
 | Cocos Creator | 3.8.8 官方包安装于 `E:\CocosCreator\3.8.8`，CLI 构建成功 | `outputs/Mimi/logs/wechat-build-*.log` |
 | 微信开发者工具 | 2.02.2608070，已登录（郑珂），基础库 3.18.2，390×844 模拟器 | `outputs/Mimi/wechat-test/` |
 | AppID | `wx66cd1cd31cf399f8`（旧名「喵了个喵咪呀」，旧 Godot 工程所用；账号可管理） | `wechatide get_user_appids` |
-| 主包 | **1.86 MiB**（限制 4 MiB） | `outputs/Mimi/reports/build-latest.json` |
-| art 分包 | **8.65 MiB**（22 张，限制：总包 ≤30 MiB） | 同上 |
-| 总包 | **10.51 MiB**（限制 30 MiB） | 同上 |
+| 主包 | **1.81 MiB**（限制 4 MiB） | `outputs/Mimi/reports/build-latest.json` |
+| art 分包 | **8.64 MiB**（22 张，限制：总包 ≤30 MiB） | 同上 |
+| 总包 | **10.46 MiB**（限制 30 MiB） | 同上 |
 | 引擎 | 2D 裁剪后 `cocos-js` 1.28 MiB（原 7.21 MiB） | `settings/v2/packages/engine.json` |
 | 素材 | 原始 22 张 PNG（新增 1.28 MiB 庭院图集）→ B 方案分包 8.65 MiB + `pic` 原图 2.35 MiB；质量 1x PSNR≥41.8 dB / SSIM≥0.994 | [asset-pipeline.md](asset-pipeline.md) |
-| 字体 | LXGW WenKai Medium 子集 133 KB，OFL 1.1，274 字符全覆盖 | `assets-wechat/fonts/`、`docs/wechat/evidence/font-specimen.png` |
-| 浏览器回归 | `npm test`（19 Node 用例 + 320 组档位/伤害 + 81 格触摸 + 猫头像像素 + 锤九宫格 + 道具/满花等）通过；`test:levels` 二十关 33 项 + 20 条路线通过；`test:archive` 29/29；布局 8 种机型通过 | `outputs/Mimi/logs/` |
-| 微信模拟器 | **0.4.2 全量回归 0 失败**（四猫×20 招、9×9、四道具含猫爪锤九宫格、满花、下一波、待机打断、暂停、静音、安全区/胶囊、字体、WebAudio、无错误、9 张截图；20 招 51–56 FPS、每招 1 次长帧）；0.4.1 另冻结实拍 k=2/k=3 全幅背景；0.4.0 为 118/120（2 项仅截图缓存重复） | [wechat-test-report.md](wechat-test-report.md)、[evidence/garden-0.4.0/](evidence/garden-0.4.0/)、[evidence/skill-backdrop/](evidence/skill-backdrop/)、[evidence/cat-faces/](evidence/cat-faces/) |
-| 0.4.2 开发版 | **已上传成功**（2026-12-15 18:41，管理员确认；`execution_success`；1,941,284 / 9,068,645 / 11,009,929 B）。含普通猫可读头像、猫爪锤九宫格（3/4 技能背景修复自 0.4.1）；未设置体验版、提审或上线 | `outputs/Mimi/upload/upload-0.4.2.json`、`outputs/Mimi/reports/build-latest.json`、[cat-faces.md](../ui/cat-faces.md) |
+| 字体 | MaoKen TangYuan 子集 74,020 B（`MimiRoundedSubset`，normal），280/280（含烘焙图集 6 字）；缺的 `· ½ −` 由 LXGW 子集补齐，两份 OFL 1.1 许可随包 | `assets-wechat/fonts/`、`docs/wechat/evidence/font-specimen.png` |
+| 浏览器回归 | `npm test`（20 Node 用例 + 320 组档位/伤害 + 81 格触摸 + 猫头像像素 + 锤九宫格 + 道具/满花等）通过；`test:levels` 二十关 33 项 + 20 条路线通过；`test:archive` 29/29；布局 8 种机型通过 | `outputs/Mimi/logs/` |
+| 微信模拟器 | **0.4.3 全量回归 0 失败**（四猫×20 招、9×9、四道具含猫爪锤九宫格、满花、下一波、待机打断、暂停、静音、安全区/胶囊、字体、WebAudio、无错误、9 张截图；20 招 50–56 FPS、每招 1 次长帧）；0.4.2/0.4.1 历史结果见测试报告 | [wechat-test-report.md](wechat-test-report.md)、[evidence/garden-0.4.0/](evidence/garden-0.4.0/)、[evidence/skill-backdrop/](evidence/skill-backdrop/)、[evidence/cat-faces/](evidence/cat-faces/) |
+| 0.4.3 开发版 | **已上传成功**（2026-12-15 20:05，管理员确认；`execution_success`；1,896,084 / 9,067,206 / 10,963,290 B）。含猫啃糖圆体、普通猫可读头像、猫爪锤九宫格、暹罗 4–5 背景全幅覆盖与动画 P0；未设置体验版、提审或上线 | `outputs/Mimi/upload/upload-0.4.3.json`、`outputs/Mimi/reports/build-latest.json`、[animation-continuity.md](../ui/animation-continuity.md) |
+| 0.4.2 开发版 | **已上传成功**（2026-12-15 18:41，管理员确认；`execution_success`；1,941,284 / 9,068,645 / 11,009,929 B）。含普通猫可读头像、猫爪锤九宫格（3/4 技能背景修复自 0.4.1）；未设置体验版、提审或上线 | `outputs/Mimi/upload/upload-0.4.2.json`、[cat-faces.md](../ui/cat-faces.md) |
 | 0.4.1 开发版 | **已上传成功**（2026-12-15 17:44，管理员确认；`execution_success`；1,938,319 / 9,068,645 / 11,006,964 B）。含 3/4 技能背景全幅修复；未设置体验版、提审或上线 | `outputs/Mimi/upload/upload-0.4.1.json` |
 | 历史开发版 | 0.4.0 于 17:29 上传（`upload-0.4.0.json`）；0.3.0 于 12:04 上传（`upload-0.3.0.json`）；0.2.0 于 10:30 上传（`upload-0.2.0.json`） | 均仅开发版 |
 | 手机预览 | 可按需推送 `auto_preview` / 生成二维码（`outputs/Mimi/preview/mimi-preview-qr.png`，约 25 分钟有效） | `npm run preview:phone` / `preview:qr` |
@@ -48,14 +49,14 @@ npm run test:wechat         # 微信模拟器自动化回归（约 5–10 分钟
 构建流程（`tools/build-wechat.cjs`）：
 1. 尝试关闭微信开发者工具中的旧项目窗口；清空 `build/wechatgame`。
 2. 调用 `CocosCreator.exe --project E:\KamGame\Mimi --build "configPath=E:/KamGame/Mimi/config/wechatgame.build.json"`（自动清除 `ELECTRON_RUN_AS_NODE`）。
-3. 复制字体与 OFL 许可到 `fonts/`。
+3. 复制字体与两份 OFL 许可（`LICENSE-MaoKenTangYuan.txt`、`OFL-LXGWWenKai.txt`）到 `fonts/`。
 4. 运行 `tools/optimize-art.cjs` 用 `assets-wechat/art` 的 B 方案替换 `subpackages/art/native/<uuid>.png`（`pic` 保留原图；源图不动）。
 5. 规范化 `project.config.json` / `game.json`，核对 21 张图、字体、主包/总包限制，写 `outputs/Mimi/reports/build-*.json`。
 
 产物：`build/wechatgame/`（不提交 Git）。关键文件：
 - `game.json`：`deviceOrientation: portrait`、`subpackages: [{name:"art", root:"subpackages/art/"}]`。
 - `project.config.json`：`compileType: game`、`appid: wx66cd1cd31cf399f8`、`libVersion: widelyUsed`。
-- `subpackages/art/`：21 张优化图；`assets/` 仅主包（internal/main）；`cocos-js/cc.js`；`fonts/mimi.ttf` + `OFL-LXGWWenKai.txt`。
+- `subpackages/art/`：22 张优化图；`assets/` 仅主包（internal/main）；`cocos-js/cc.js`；`fonts/mimi.ttf` + `LICENSE-MaoKenTangYuan.txt` + `OFL-LXGWWenKai.txt`。
 - 发布构建（`envVersion=release`）不暴露 `inspect/debug/key/__MIMI__`，不轮询测试命令；开发/体验环境启用诊断。
 
 ## 4. 手机预览与体验版
@@ -68,7 +69,7 @@ npm run upload:experience   # 上传开发体验版（版本号取 package.json�
 ```
 
 - `upload:experience` 只上传**开发体验版**，不等于提审或发布。上传后可在 MP 后台设为体验版（体验成员 15/30/60/90 人，按主体；体验版二维码约 7 天有效）。
-- 2026-12-15 实测：`npm run upload:experience` 返回 `pending` + taskId，管理员在微信/开发者工具确认后 `polling_task_result` 返回 `status=success / execution_success`。0.4.2 上传体积 11,009,929 B（主包 1,941,284 B、art 分包 9,068,645 B）；0.4.1/0.4.0/0.3.0/0.2.0 历史回执见 `outputs/Mimi/upload/`。如后台仍需「设为体验版」，由管理员在 MP 版本管理中点选。
+- 2026-12-15 实测：`npm run upload:experience` 返回 `pending` + taskId，管理员在微信/开发者工具确认后 `polling_task_result` 返回 `status=success / execution_success`。0.4.3 上传体积 10,963,290 B（主包 1,896,084 B、art 分包 9,067,206 B）；0.4.2/0.4.1/0.4.0/0.3.0/0.2.0 历史回执见 `outputs/Mimi/upload/`。如后台仍需「设为体验版」，由管理员在 MP 版本管理中点选。
 - 如上传返回 `pending + taskId`，需管理员在微信/开发者工具确认；`tools/wechat-upload.cjs --poll` 可等待结果。`outputs/Mimi/upload/` 保存回执。
 - 手机预览/体验版给用户扫码是当前交付目标；扫码/确认必须用户本人完成。
 
@@ -84,7 +85,7 @@ npm run upload:experience   # 上传开发体验版（版本号取 package.json�
 6. 暂停/继续、切后台再回来（不跳帧、不卡死、不自动解除用户暂停）。
 7. 连续多局（自由试玩 + 限步闯关）稳定，无内存持续增长/崩溃；注意低端机 `onMemoryWarning`（已接 `wx.triggerGC` 与日志）。
 8. 真实 FPS/上传耗时/内存：体验版（`envVersion=trial`）已开启诊断。可通过微信开发者工具「真机调试」查看 console/storage（`mimi.diag`），或把机型与体感反馈给开发；**不得用模拟器/桌面数据代替真机结论**。
-9. 字体显示：全部 274 字符无缺字/方块；「·」「−」「½」「…」正常；与设计风格一致。
+9. 字体显示：全部 280 字符无缺字/方块（含图集工具名「重新打乱/猫爪锤/消一行/消一列」）；「·」「−」「½」「…」正常；与设计风格一致。
 10. 版本更新提示（`wx.getUpdateManager`）与冷启动加载进度。
 11. 网络异常/弱网下分包下载失败提示与重试（当前 art 分包 8.3 MiB；首次进入需下载）。
 12. 隐私/合规：无隐私 API 调用、无广告/分享/登录/支付；正式版只持久化游戏设置 `mimi.sound`，错误记录留在内存；开发和体验环境另写本地诊断。
@@ -147,7 +148,7 @@ npm run upload:experience   # 上传开发体验版（版本号取 package.json�
 | 构建 8 秒结束但无 `subpackages/art` | 检查 `assets/art.meta` 是否带 BOM/被重置为 `{}`；检查 `settings/v2/packages/builder.json` 与构建日志 `Num of bundles`/`Invalid Bundle config ID` |
 | 构建时删不掉 `build/wechatgame` | 先关闭微信开发者工具项目窗口（`wechatide ... close_project_window`），再重跑 |
 | 浏览器正常、微信里所有消除/攻击失效 | 检查 `Board.ts` 是否又把 Set 展开写成 `[...s]`（Babel 会编译为 `[].concat`）；`npm run test:build` 有守卫 |
-| 微信里中文变系统字体/方块 | 检查 `build/wechatgame/fonts/mimi.ttf` 与 OFL 文件；`mimi.diag.font` 是否含 `MimiKaiSubset`；新增文案重跑子集脚本 |
+| 微信里中文变系统字体/方块 | 检查 `build/wechatgame/fonts/mimi.ttf` 与两份 OFL 文件；`mimi.diag.font` 是否含 `MimiRoundedSubset`；新增文案重跑子集脚本 |
 | 手机顶部被胶囊遮挡 | 检查 `Layout.ts` 与 `mimi.diag.layout`：`content.top` 应 ≥ `capsule.bottom+4`；Android 需确认 `screenTop` |
 | 模拟器自动化超时/黑屏 | 冷启动需 20–30 秒；等加载完成后再 `automation_*`；`wechatide` 改参数通过环境变量传避免 cmd 引号问题 |
 | 素材替换后体积没降 | 确认在 Cocos 构建后运行 `optimize-art.cjs`；`npm run art:verify` 看是否为 B 版本；源图不会变 |

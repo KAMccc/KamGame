@@ -232,7 +232,7 @@ function check(name, ok, detail) {
   const gridPoint=i=>toLegacy((g.board.x+(36+i%9*56)*g.board.sx)*g.w/520,(g.board.y+(442+Math.floor(i/9)*56)*g.board.sy)*g.h/1024);
   const openPreview=async()=>{await command('key',{code:'p'});return waitDiag('preview mode',d=>d.state.showing===true,5000)};
   check('garden HUD clears capsule',!g.capsule||g.hud*g.u>=g.capsule.bottom,g.hud);
-  check('custom font loaded (LXGW subset)', /MimiKaiSubset/.test(first.font), first.font);
+  check('custom font loaded (TangYuan subset)', /MimiRoundedSubset/.test(first.font), first.font);
   check('font weight normal', first.fontWeight === 'normal', first.fontWeight);
   check('WeChat env develop + diagnostics', first.env === 'develop', first.env);
   check(

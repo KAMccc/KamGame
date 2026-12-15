@@ -1,0 +1,299 @@
+@font-face {
+  font-family: Garden;
+  src: url('../../../assets-wechat/fonts/mimi-rounded-subset.ttf');
+}
+@font-face {
+  font-family: GardenMenu;
+  src: url('../courtyard-kit/labels.ttf');
+}
+body {
+  --chinese: Garden, GardenMenu, KaiTi, 'Microsoft YaHei', sans-serif;
+  --brown: #673618;
+  --cream: linear-gradient(#fff8cf, #fffcec 40%, #ffe8ad);
+  --round: inset 0 -4px #eaa253, 0 0 0 1.5px #915735, 0 4px 4px #6735195c;
+  --key:
+    inset 0 -4px #e6ad62, inset 0 3px #ffedb0, 0 0 0 1.75px #b47740, 0 5px 0 1px #924e28, 0 9px 6px #79451b42;
+  --shade: drop-shadow(0 2px 1px #6639154d);
+}
+body main:not(.dressed) {
+  opacity: 0;
+}
+body .quiet section,
+body .quiet #play,
+body .quiet nav,
+body .quiet #settings {
+  filter: none;
+  background: none;
+  border: 0;
+  box-shadow: none;
+}
+body .quiet section button,
+body .quiet nav button,
+body .quiet nav button:first-of-type {
+  color: var(--brown);
+  text-shadow: 0 1px #fffcde;
+}
+body .quiet nav button:first-of-type:before {
+  display: none;
+}
+body .quiet .token {
+  filter: var(--shade);
+  position: absolute;
+}
+body .quiet section button {
+  font:
+    700 16px 'Trebuchet MS',
+    Arial,
+    sans-serif;
+  gap: 5px;
+  letter-spacing: -0.3px;
+  isolation: isolate;
+}
+body .quiet section button .token {
+  position: static;
+  filter: drop-shadow(0 1px 0.5px #602e144d);
+}
+body .quiet #settings {
+  border-radius: 50%;
+  border: 2px solid #fffbe4;
+  background: linear-gradient(#fffcec, #ffdd92);
+  box-shadow: var(--round);
+  padding-bottom: 1px;
+}
+body #gift {
+  filter: none;
+}
+#gift .token {
+  rotate: 6deg;
+}
+body .quiet #play {
+  font: normal 30px/1 var(--chinese);
+  letter-spacing: 2px;
+  color: #ffffed;
+  -webkit-text-stroke: 0.7px;
+  white-space: pre;
+  text-shadow:
+    0 2px 0 #85381a,
+    0 1px 4px #a64b18;
+}
+body .quiet nav button {
+  font: normal 17px/1 var(--chinese);
+  height: 74px;
+  letter-spacing: 1px;
+  -webkit-text-stroke: 0.35px;
+  isolation: isolate;
+  justify-content: flex-end;
+  padding-bottom: 10px;
+}
+body .quiet nav .token {
+  top: -9px;
+  left: 50%;
+  translate: -50% 0;
+}
+body .quiet output {
+  background: #fff7ddfa;
+  color: #6b3418;
+  border: 1px solid #ad6936;
+  box-shadow: 0 2px 6px #582e1c46;
+  border-radius: 22px;
+}
+.backing,
+.trim {
+  position: absolute;
+  pointer-events: none;
+}
+.backing {
+  z-index: -1;
+  left: 50%;
+  top: 50%;
+  translate: -50% -50%;
+}
+button > .trim {
+  filter: var(--shade);
+}
+nav .trim {
+  width: 11px;
+  height: 14px;
+}
+nav button .trim:nth-last-child(1) {
+  top: 23px;
+  left: 9px;
+}
+nav button .trim:nth-last-child(2) {
+  top: 4px;
+  right: 6px;
+  scale: 0.75;
+}
+body .quiet #play:active,
+body .quiet nav button:active {
+  translate: 0 2px;
+}
+body .quiet #play .backing,
+body .quiet nav .backing {
+  filter: drop-shadow(0 4px 3px #491d1b5c);
+}
+/* D. Identical button edges and bevels to concepts/garden.html .tool and .wave. */
+body .D section {
+  background: var(--cream);
+  border: 2px solid #fffde6;
+  border-radius: 24px;
+  box-shadow: var(--round);
+}
+body .D section button + button:before {
+  display: block;
+  background: linear-gradient(transparent, #b8733caa 40% 60%, transparent);
+  height: 24px;
+}
+body .D nav {
+  gap: 13px;
+}
+body .D nav button {
+  border-radius: 25px;
+  background: var(--cream);
+  border: 2px solid #fffde6;
+  box-shadow: var(--key);
+  padding-bottom: 8px;
+}
+body .D #play {
+  background: linear-gradient(#ffab56, #e46926 64%, #ce471e);
+  border: 2.5px solid #fff4bf;
+  box-shadow:
+    0 0 0 1.5px #855532,
+    0 4px 0 1px #744628,
+    inset 0 -3px #ab431e,
+    0 7px 7px #89592070;
+  border-radius: 35px;
+  padding-left: 39px;
+}
+.D .badge {
+  position: absolute;
+  left: -9px;
+  top: -4px;
+  filter: drop-shadow(0 2px 1px #65200048);
+}
+/* E. A single scroll carries the navigation. */
+body .E section {
+  gap: 8px;
+}
+body .E section button {
+  height: 35px;
+  border-radius: 22px;
+  border: 1.7px solid #fffde6;
+  background: linear-gradient(#fff9e1, #ffe7af);
+  box-shadow: var(--round);
+  padding-left: 24px;
+  flex: 1.1;
+}
+body .E section button:last-child {
+  flex: 0.92;
+}
+body .E section button .token {
+  position: absolute;
+  left: -5px;
+  top: 0;
+}
+body .E #play {
+  padding-left: 21px;
+  color: #733319;
+  text-shadow:
+    0 1px #fff4b9,
+    0 2px #ffdd7a;
+}
+body .E nav button {
+  padding-bottom: 13px;
+}
+body .E nav button:first-of-type {
+  padding-left: 12px;
+}
+body .E nav button:last-of-type {
+  padding-right: 12px;
+}
+.E nav button:first-of-type .token {
+  margin-left: 6px;
+}
+.E nav button:last-of-type .token {
+  margin-left: -6px;
+}
+/* F. Enamel and ivory. */
+body .F section {
+  gap: 8px;
+}
+body .F section button {
+  height: 33px;
+  border-radius: 22px;
+  box-shadow:
+    0 0 0 1.4px #805238,
+    0 3px #77442b,
+    inset 0 -2.5px #204775;
+  border: 1.8px solid #fff3c9;
+  background: linear-gradient(#629bba, #335684);
+  color: #fff9e1;
+  text-shadow: 0 1px 1px #192a54;
+}
+body .F section button .token {
+  margin-left: -5px;
+}
+body .F #play {
+  text-shadow:
+    0 2px 0 #164b84,
+    0 1px 4px #08537e;
+  padding-bottom: 4px;
+}
+body .F nav button {
+  color: #fff4cf;
+  text-shadow:
+    0 1px 2px #592916,
+    0 1.5px #6b2c16;
+  padding-bottom: 0;
+}
+.F nav button:after {
+  content: '';
+  position: absolute;
+  top: -8px;
+  left: 50%;
+  translate: -50% 0;
+  width: 55px;
+  height: 55px;
+  border-radius: 50%;
+  border: 2px solid #fffbe4;
+  box-shadow: var(--round);
+  background: var(--cream);
+  z-index: -1;
+}
+body .F nav button .token {
+  top: -10px;
+}
+
+.D .badge {
+  width: 63px;
+  top: -4px;
+  left: -7px;
+  rotate: -15deg;
+  overflow: visible;
+}
+body .E nav button {
+  padding-bottom: 20px;
+}
+body .E nav button .token {
+  top: -17px;
+}
+body .E nav button:is(:first-of-type, :last-of-type) {
+  padding-bottom: 16px;
+}
+body .E nav button:is(:first-of-type, :last-of-type) .token {
+  top: -13px;
+}
+body .E nav .backing {
+  top: 56%;
+}
+body .F nav button,
+body .F nav button:first-of-type {
+  color: #fff4cf;
+  text-shadow:
+    0 1px 2px #592916,
+    0 1.5px #6b2c16;
+  padding-bottom: 0;
+}
+body .F nav button .token {
+  top: -6px;
+}

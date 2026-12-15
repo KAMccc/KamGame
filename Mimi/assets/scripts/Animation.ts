@@ -4,7 +4,8 @@ export interface Stage {
   A: Art;
   readonly now: number;
   readonly active: number;
-  readonly attack: { g: number[]; hits: { t: number }[] } | null;
+  readonly attack: { g: number[]; hits: { t: number }[]; k: number; cat: number } | null;
+  readonly gardenMain: boolean;
   readonly auto: boolean;
   readonly over: string;
   tau: number;

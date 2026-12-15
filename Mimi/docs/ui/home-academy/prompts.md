@@ -1,0 +1,48 @@
+# 星纹学院美术生成记录
+
+内置 imagegen 生成两份原始图集。[场景](scenes.png)与[透明图标](icons.png)分别由共用说明和对应段落组合生成。两次均使用 [hug.png](../../../assets/art/hug.png) 与 [idle.png](../../../assets/art/idle.png) 作为笔触和配色参考。成品中的四猫由原画独立渲染。
+
+## 共用说明
+
+Visual development for one original mobile cat game. The supplied two art files are reference swatches ONLY to match their texture, hand-rendered edges and color styling. Do NOT reproduce the characters or toys. Art direction: an old European wizard-school children's storybook, colored pencil on slightly grainy parchment, angular hand-inked contours in dark warm umber, tapered brush edges, charming crooked perspectives, elegant Art Nouveau stained-glass shapes and expressive graphic faceted flat planes of watercolor and gouache. Restrained palette of midnight petrol blue, forest teal, old honey gold, oxblood, warm parchment, with very small hints of crystal cyan. The signature symbol of this original school is a simple four-point gold star inside a slender brass crescent. Tactile book illustration. NOT photorealistic, not 3D, no generic shiny rendering, no anime, no modern plastic, no third party insignia.
+
+## 场景
+
+Design a single TRIPTYCH ENVIRONMENT ATLAS. Landscape canvas with a 3:2 aspect ratio (3072x2048 if possible), containing THREE VERTICAL phone backgrounds side by side, each exactly 1/3 the width and the complete height of the canvas. Three distinct paintings from ONE game by the SAME illustrator. Hard straight cuts at 1/3 and 2/3. All full bleed to edges, absolutely NO gutters, lines, matting, frames, borders, lettering, writing, text, symbols of existing franchises, UI, buttons, labels, characters, creatures, people or animals whatsoever. No cats! This is scenery only. Each tall panel will be used separately as a mobile game home screen. 
+Composition REQUIRED in each of the 3 panels: an iconic architectural silhouette and clear focal point in upper third from y=14% to y=42%, below that a large very clear LIGHT warm illuminated floor with a faint single circular pattern inlaid in its surface, dominating from y=43% to 76%. Keep the entire central and lower middle absolutely EMPTY, simple and light, with no furniture there, to put two large full-body cat sprites on LATER. Include slim dark framing elements like a few leaves, side pillars or books ONLY at the extreme left and right, and rich deep petrol shadow at the very bottom quarter where UI will float later. Whimsical and slightly crooked, paper-cut geometry, old dry brush. Storybook warmth with clean crisp readability at a tiny scale, avoid tiny repetitive ornate detail or noisy texture. 
+LEFT third: The sunlit Cloister of the Golden Leaf. Outdoor stone COURTYARD in the morning. A beautiful crooked golden autumn maple tree on the left side with large stylized ocher leaves, a small hanging brass star lantern, a tall pointed arch open gate with petrol blue and gold stained-glass tracery on the right, glimpses through it of hazy picturesque crooked spires and fresh morning sky. Golden leaf shadows scattered along edges of the honey-cream limestone floor. 
+MIDDLE third: The enchanted Library of Lost Pages. Cozy indoor double height walnut bookcases with slanted old books at the extreme sides curving around ONE luminous, large arched teal and golden rose stained-glass window with a brilliant four-point star like the school's emblem, warm early evening light through it. A couple of large flying open books with trailing red ribbon bookmarks caught in the light up high. Clean sunlit ivory center of the floor on a muted ocher circular rug edged with dark burgundy, deep blue and gold border, softly lit dark wooden floorboards beyond. 
+RIGHT third: open-air rooftop Observatory of the Crescent. Deep indigo clear starry twilight, a luminous warm crescent in the dark blue sky, one large graphic sculptural brass armillary sphere held in curved golden rings with a bright cyan crystal star at its center on the left, a few staggered conical rooftops in the mist beyond the far low parapet. A tall lantern on the right. A warm and spacious open pale sandstone terrace floor with a subtle golden compass rose and a turquoise inlaid rim, illuminated from the side by amber lantern light. Each panel is a confident original graphic illustration, perfectly consistent in shape language and scale.
+
+## 图标
+
+Create a SQUARE transparent PNG ATLAS of 9 isolated inventory icons for this very same illustrated game. A strict invisible regular 3 columns x 3 rows grid, equal squares, each icon fully isolated and centered at its cell's center, with about 12% TRANSPARENT margin all around inside each cell. Total 9 icons. ALL icons SAME apparent size and match each other in outline and brush quality. No tiles, no discs behind icons, no badges, no frames, no contact shadows outside objects, no drop shadows, no sparkles floating around, no dividers. No text, letters, labels, numerals, animals or characters. Make them bold beautifully readable OBJECTS, simple graphic silhouettes to be read at 36 pixels on a dark background. Engraved old gold edges, tactile hand-painted facets and warm ivory edge highlights, deep brown contours and watercolor grain on each object.
+ROW 1 left to right:
+1. a crimson faceted magical HEART gem in a slender brass setting with a bold gold lightning bolt on the heart.
+2. a ROUND golden COIN facing us with a single raised golden paw print clearly embossed at the center on a darker honey colored inset.
+3. a cyan faceted CRYSTAL FISH token in profile, with angular fins and gold outlines.
+ROW 2 left to right:
+4. a partially open folded ivory parchment treasure MAP with red dotted trail and a tiny golden compass rose.
+5. a slightly tilted CLOSED dark teal hardback spell BOOK with gold corners and a single large IVORY CAT PAW print emblem centered on the cover, red ribbon bookmark.
+6. a beautiful burgundy HOODED CLOAK displayed by itself as an outfit with ochre lining and a little gold star clasp like in reference. No character.
+ROW 3 left to right:
+7. a tiny magical shop STALL with steep blue roof, striped burgundy and ivory fabric awning and glowing amber window.
+8. a dark crimson GIFT BOX tied with a large gold silk ribbon bow, embossed star pattern.
+9. one chunky antique GOLDEN BRASS COGWHEEL with a dark center hole, symmetrical 8 teeth (settings icon).
+One of each, in EXACTLY that order.
+
+## 金叶回廊柔化
+
+使用内置 imagegen 编辑[原场景图集](scenes.png)左幅，两次分别将下方共用提示与一个版本段落拼接。两张独立底图只含庭院，猫咪和图标继续从原资源读取。
+
+### 共用提示
+
+Edit this supplied three-panel background sheet. Isolate ONLY the LEFT third, the honey maple magical school courtyard. Output ONE uninterrupted portrait full-bleed painting, 1:2 aspect, 1024x2048. Absolutely no other panels. Make a subtle art-direction revision to that exact location for the background layer of a cat game. No characters, cats, creatures, UI, type, panels, writing or borders. Keep the original friendly magical storybook art, warm historical European cloister, framing, perspective and recognizable objects. Keep the archlight, honey-gold autumn maple growing against left edge, a SINGLE small warm star lantern at 35% width and 24% height hanging from the maple, pale sand-colored stone arcade with two or three arches, the single tall open pointed arch gate on the right with one small muted teal inset and one slender tiny gold four-pointed star, small suggestion of distant hazy blue-roof towers through the gate in the sky. Back wall touches the ground about 42% down the canvas. Preserve a VERY broad light uninterrupted matte cream / pale sand floor for game characters from y=43% to 76%. Large clean quiet area, no pattern or floor medallion, no star or symbol on floor, no hard lines, no busy cast shadows, no individual leaf confetti. Transition gradually into deeper shaded petrol foliage in bottom 18%, to support controls which come later. Harmonious and softly lit. Fewer details, gentler rounded painterly edges, no thick ink contours or harsh angular edges. Foliage in broad clusters, no individual outlined leaves everywhere. No glitter, no light rays, no bokeh. The flat floor especially should be clear: all contrast, color, and linework is subservient to the illustrated foreground game characters we will add separately.
+
+### [H1 暖光底图](h1.png)
+
+Gentle revision: retain a honey-orange autumn warmth, original golden maple foliage and blue sky, familiar vintage gouache picture-book illustration. Retain richness and some woodcut charm at the outer canopy edges and lamp, but use softened ochre edges, thinner marks, sparse detailing. Moderately lower saturation throughout, especially the yellow maple leaves, and use gentle hazy atmospheric perspective to push the architecture farther back. Shadows softly feathered. The architecture should be well defined but softly understated, a quiet backdrop, not grand or elaborate.
+
+### [H2 晨雾底图](h2.png)
+
+More minimalist version: a tender muted, hazy pale morning watercolor storybook with a cream parchment tint. The same layout. The environment should recede in space, like the mid-background in a picture book illustrated with soft chalk gouache. Muted dusty golden apricot leaves in just a few broad warm masses at top left, airy duck egg blue sky on top right, cool sage grey shade under the arcade. Very soft and low contrast. No individually rendered stones, no creeping ivy or extraneous details, little fine-grained noise. A simpler arch with a restrained carved teal four point star accent. Eliminate structural and decorative clutter. Very distant towers, a suggestion in blue mist. Subtle, confident, elegant, clean and spacious. The visual interest must be in large quiet shapes and nuanced color, NOT stark edges or sharp details.

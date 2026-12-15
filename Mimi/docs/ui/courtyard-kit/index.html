@@ -1,0 +1,220 @@
+<!doctype html>
+<html lang="zh-CN">
+  <meta charset="utf-8" /><meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>金叶回廊 · 三套界面试玩</title>
+  <style>
+    * {
+      box-sizing: border-box;
+    }
+    body {
+      margin: 0;
+      background: #211f29;
+      color: #fff3de;
+      font:
+        15px 'Microsoft YaHei',
+        sans-serif;
+    }
+    header {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 12px;
+      align-items: center;
+      max-width: 1248px;
+      margin: 0 auto;
+      padding: 18px 12px 8px;
+    }
+    h1 {
+      font-size: 20px;
+      margin: 0 auto 0 0;
+      letter-spacing: 1px;
+    }
+    select,
+    button {
+      background: #353342;
+      color: inherit;
+      border: 1px solid #6c635c;
+      border-radius: 9px;
+      padding: 8px 9px;
+      cursor: pointer;
+      font: inherit;
+    }
+    button[aria-pressed='true'] {
+      background: #ffdfae;
+      color: #432931;
+    }
+    main {
+      margin: 0 auto;
+      display: flex;
+      justify-content: center;
+      gap: 22px;
+      width: fit-content;
+      max-width: 100%;
+      padding: 14px 20px 23px;
+    }
+    article {
+      width: min(390px, calc((100vw - 90px) / 3));
+    }
+    .double article {
+      width: min(390px, calc((100vw - 68px) / 2));
+    }
+    figure {
+      margin: 0;
+      aspect-ratio: 390/844;
+      overflow: hidden;
+      border-radius: 13px;
+      position: relative;
+      background: #14121b;
+    }
+    iframe {
+      display: block;
+      border: 0;
+      position: absolute;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+    }
+    h2 {
+      margin: 0 0 9px;
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      font-size: 17px;
+      font-weight: 600;
+      letter-spacing: 1px;
+    }
+    h2 b {
+      background: #ffbd73;
+      color: #613314;
+      border-radius: 50%;
+      text-align: center;
+      font: bold 17px/29px Georgia;
+      width: 29px;
+    }
+    .b b {
+      background: #485989;
+      color: #ffe19f;
+    }
+    .c b {
+      background: #c34a5c;
+      color: #fff0de;
+    }
+    h2 small {
+      font-size: 13px;
+      font-weight: 400;
+      letter-spacing: 0;
+      color: #d8cabb;
+      margin-left: auto;
+    }
+    footer {
+      text-align: center;
+      padding: 0 12px 22px;
+      color: #c8bcae;
+      line-height: 1.7;
+      font-size: 14px;
+    }
+    @media (max-width: 850px) {
+      main {
+        flex-direction: column;
+        padding: 12px 8px;
+      }
+      article,
+      .double article {
+        width: min(390px, calc(100vw - 20px));
+      }
+      header {
+        justify-content: center;
+        gap: 7px;
+      }
+      h1 {
+        width: 100%;
+        text-align: center;
+        font-size: 18px;
+      }
+      button,
+      select {
+        font-size: 13px;
+        padding: 7px;
+      }
+    }
+  </style>
+  <header>
+    <h1>金叶回廊 · 界面对照</h1>
+    <select id="bg" aria-label="背景">
+      <option value="h1">H1 暖光</option>
+      <option value="h2">H2 晨雾</option>
+    </select>
+    <select id="cats" aria-label="猫咪组合">
+      <option value="01">橘猫与暹罗</option>
+      <option value="23">奶牛与布偶</option>
+      <option value="02">橘猫与奶牛</option>
+      <option value="03">橘猫与布偶</option>
+      <option value="12">暹罗与奶牛</option>
+      <option value="13">暹罗与布偶</option>
+    </select>
+    <button data-tab="home">首页</button><button data-tab="battle">局内</button>
+    <button data-tab="a">A 双屏</button><button data-tab="b">B 双屏</button
+    ><button data-tab="c">C 双屏</button>
+  </header>
+  <main></main>
+  <footer>点关卡按钮可进入对局。点左上角暂停可回小院。切换方案会重置试玩进度。</footer>
+  <script>
+    const get = (s) => document.querySelector(s);
+    const list = {
+      a: ['枫糖奶油', '圆角按键 · 彩色小图标'],
+      b: ['星夜蓝金', '蓝底金印 · 四角星'],
+      c: ['莓果缎带', '布面缝线 · 单色剪影'],
+    };
+    const studio = location.search.includes('studio');
+    function draw() {
+      const tab = location.hash.slice(1) || 'home',
+        pair = Object.hasOwn(list, tab);
+      const main = get('main');
+      main.className = pair ? 'double' : '';
+      document
+        .querySelectorAll('[data-tab]')
+        .forEach((btn) => btn.setAttribute('aria-pressed', btn.dataset.tab === tab));
+      const views = pair
+        ? [
+            [tab, 'home'],
+            [tab, 'battle'],
+          ]
+        : Object.keys(list).map((t) => [t, tab === 'battle' ? 'battle' : 'home']);
+      main.innerHTML = views
+        .map(([key, view]) => {
+          const [name, desc] = list[key],
+            title = key.toUpperCase(),
+            suffix = pair ? (view === 'battle' ? '局内' : '首页') : desc;
+          const hash = get('#bg').value + '-' + get('#cats').value + (studio ? '-studio' : '');
+          return (
+            '<article class="' +
+            key +
+            '"><h2><b>' +
+            title +
+            '</b>' +
+            name +
+            '<small>' +
+            suffix +
+            '</small></h2><figure><iframe title="' +
+            name +
+            suffix +
+            '" src="' +
+            view +
+            '.html?t=' +
+            key +
+            '#' +
+            hash +
+            '"></iframe></figure></article>'
+          );
+        })
+        .join('');
+    }
+    for (const btn of document.querySelectorAll('button'))
+      btn.onclick = () => {
+        if (location.hash === '#' + btn.dataset.tab) draw();
+        else location.hash = btn.dataset.tab;
+      };
+    get('#bg').onchange = get('#cats').onchange = draw;
+    onhashchange = draw;
+    draw();
+  </script>
+</html>

@@ -1,5 +1,6 @@
-Mimi WeChat font subset charset (2026-12-14)
-required-from-scripts=226
-with-ASCII+punctuation=274
+Mimi WeChat font subset charset (2026-12-15)
+required-from-scripts+art=232
+baked-art-texts=重新打乱 / 猫爪锤 / 消一行 / 消一列 / 胜利 / 下一波
+with-ASCII+punctuation=280
 
- !"#$%&'()*+,-./0123456789:;<=>?@ABCDEFGHIJKLMNOPQRSTUVWXYZ[\]^_`abcdefghijklmnopqrstuvwxyz{|}~·½–—‘’“”…−、。《》【】一三下世两个中举伏休低住停偶入关再准出击分到剩力加升压双发只合同呼咪啦喵回地坠垫境声备大失奶守察射小巨布常庭式弹强影快息慢才扑打扣抛抱拍招拳换接撞播撼放新旋星暂暹月有杀来梦棋橘次欢止正步河波游火点热熊爪牛猫玩环球由电界的盘直相盹破神种空第级纸继续罗肉能自行观览试请败超蹭身轮轻载运进连重闪闯限院静音顶预飞高鱼龙！（），：；？￥
+ !"#$%&'()*+,-./0123456789:;<=>?@ABCDEFGHIJKLMNOPQRSTUVWXYZ[\]^_`abcdefghijklmnopqrstuvwxyz{|}~·½–—‘’“”…−、。《》【】一三下世两个中举乱伏休低住停偶入关再准出击分列利到剩力加升压双发只合同呼咪啦喵回地坠垫境声备大失奶守察射小巨布常庭式弹强影快息慢才扑打扣抛抱拍招拳换接撞播撼放新旋星暂暹月有杀来梦棋橘次欢止正步河波消游火点热熊爪牛猫玩环球由电界的盘直相盹破神种空第级纸继续罗肉胜能自行观览试请败超蹭身轮轻载运进连重锤闪闯限院静音顶预飞高鱼龙！（），：；？￥

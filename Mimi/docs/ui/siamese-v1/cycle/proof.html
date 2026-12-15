@@ -1,0 +1,85 @@
+<!doctype html>
+<html lang="zh-CN">
+  <meta charset="utf-8" /><title>暹罗猫 · 动作检查</title>
+  <style>
+    * {
+      box-sizing: border-box;
+    }
+    body {
+      width: 1050px;
+      background: #f8f2df;
+      color: #4d3626;
+      font: 16px 'Microsoft YaHei';
+      margin: 0;
+      padding: 24px 32px;
+    }
+    h1 {
+      font: bold 32px KaiTi;
+      margin: 0 0 15px;
+    }
+    h2 {
+      font-size: 17px;
+      color: #31735c;
+      margin: 17px 0 8px;
+    }
+    section {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 9px;
+    }
+    figure {
+      margin: 0;
+      text-align: center;
+      background: #fffdf5;
+      border-radius: 16px;
+      overflow: hidden;
+      padding-bottom: 10px;
+    }
+    canvas {
+      width: 100%;
+      display: block;
+    }
+  </style>
+  <h1>暹罗猫 · 日常动作</h1>
+  <h2>01　趴下入睡</h2>
+  <section></section>
+  <h2>02　睡醒伸展</h2>
+  <section></section>
+  <script src="../../home-v2/poses.js"></script>
+  <script src="../actor.js"></script>
+  <script src="../sleep/hit.js"></script>
+  <script src="../sleep/nap.js"></script>
+  <script src="paint.js"></script>
+  <script>
+    Cat.load().then(() => {
+      const poses = [
+        ['stand', '站立'],
+        ['bend', '屈膝'],
+        ['kneel', '压低重心'],
+        ['fold', '收后腿'],
+        ['tuck', '尾巴落地'],
+        ['rest', '伏下'],
+        ['sink', '合眼'],
+        ['sleep', '入睡'],
+        ['sleep', '半醒'],
+        ['lift', '抬头'],
+        ['push', '后腿发力'],
+        ['reach', '前爪伸出'],
+        ['bow', '伸懒腰'],
+        ['brace', '撑起'],
+        ['arch', '弓背'],
+        ['stand', '站稳'],
+      ];
+      poses.forEach(([name, label], i) => {
+        const el = document.createElement('figure');
+        el.innerHTML = '<canvas width="680" height="510"></canvas>' + label;
+        document.querySelectorAll('section')[i >> 3].append(el);
+        const c = el.firstChild.getContext('2d');
+        c.fillStyle = '#c0955c52';
+        c.fillRect(0, 451, 680, 3);
+        Cat.paint(c, { name, openness: i === 8 ? 1 : 0, ear: i === 15 ? 1 : 0, tail: i === 15 ? 1 : 0 });
+      });
+      window.ready = true;
+    });
+  </script>
+</html>

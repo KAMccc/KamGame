@@ -10,11 +10,11 @@ const Nap = (() => {
     el.height = h;
     return el.getContext('2d');
   }
-  async function load() {
+  async function load(root = '.') {
     const [body, eyelids] = await Promise.all(
       ['nap.png', 'peek.png'].map(async (path) => {
         const img = new Image();
-        img.src = path;
+        img.src = root + '/' + path;
         await img.decode();
         return img;
       })

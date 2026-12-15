@@ -94,6 +94,16 @@ test('font preflight rejects new glyphs outside the verified subset', () => {
   assert.throws(() => verify(scanned), /Missing Canvas glyphs/);
 });
 
+test('baked garden atlas labels are included in the verified font subset', () => {
+  const { collect, bakedGardenText } = require('../tools/font-coverage.cjs');
+  const data = collect();
+  const labels = bakedGardenText();
+  for (const label of ['重新打乱', '猫爪锤', '消一行', '消一列', '胜利', '下一波']) {
+    assert.ok(labels.includes(label), 'missing baked garden text ' + label);
+    for (const c of label) assert.ok(data.unionForSubset.chars.includes(c), 'missing font char ' + c + ' from ' + label);
+  }
+});
+
 test('9x9 edges, row seams, components and refill origins', () => {
   const { ids, group, pickCell, cx, cy, drop, options } = mod.exports;
   assert.equal(ids.length, 81);

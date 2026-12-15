@@ -1,0 +1,32 @@
+<!doctype html>
+<html lang="zh-CN">
+  <meta charset="utf-8" /><meta name="viewport" content="width=device-width,initial-scale=1" />
+  <title>金叶回廊 · 战斗配色</title>
+  <link rel="stylesheet" href="../home-v2/home.css" /><link
+    rel="stylesheet"
+    href="../home-academy/style.css"
+  />
+  <link rel="stylesheet" href="kit.css" />
+  <main class="battle">
+    <canvas width="1040" height="2048" id="game" aria-label="点击相连的同种猫咪出击"></canvas>
+    <div class="capsule" aria-hidden="true">••• <span>◉</span></div>
+    <div id="controls">
+      <div class="top">
+        <div class="round" id="pause"></div>
+        <div class="round" id="sound"></div>
+        <div class="wave"></div>
+      </div>
+      <div class="meter"></div>
+      <div class="tools"></div>
+    </div>
+    <div id="modal" hidden>
+      <div class="panel">
+        <h2></h2>
+        <button class="cta"></button><button id="back">回到小院</button>
+      </div>
+    </div>
+  </main>
+  <script src="glyph.js"></script>
+  <script src="kit.js"></script>
+  <script src="../../../preview/kit-game.js"></script>
+</html>

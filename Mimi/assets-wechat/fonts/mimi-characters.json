@@ -1,32 +1,37 @@
 {
-  "generatedAt": "2026-12-14T13:26:03.849Z",
   "sourceHashes": {
-    "Animation.ts": "a16e31ffaa68f49ad1fcc770b2e05df092b9e24122330d481abaef8e8cacb7bb",
-    "Art.ts": "c0878ffe449aa5a7815da75e6e9eb3dbcc97e543c90073ca7335e53b8d7f953f",
-    "BallAndBear.ts": "13cd4c787099a846aac0886cd7207d774570214ce34e39769b7d5be8eff48f6e",
-    "Board.ts": "e4b1373c8150542d000a7c5f8330d994be67492ad914e45ce6bf0965ed5c74f1",
-    "Catalog.ts": "70861ddf7e32f06b376f4834506cc516446c017803b2f74b5e11ada2b3bea7ca",
-    "Drawing.ts": "d10832fe23f4937b1e9d71585f9bf073f6ca58d2a4795209da54ea5f0b97b04e",
-    "FourPaws.ts": "390f726050d3f649a3d9116ea83ef50bbc6c3347eed3ea2b5123f5937137b126",
-    "Game.ts": "57c23cc0f3f6b1a4a15b3bf8a55a83a9d74dced74fcb6fea773506566adcefeb",
-    "Sound.ts": "e1a2e15046386808d7d132a44e317259daa379e34c1ff9c73eb7cbc0e6cb1097",
-    "SunAndMoon.ts": "942e9692a4057584e00b2dedf28d65c74cd8f15ee99b827375c01cfd555d3bce",
+    "Animation.ts": "80bd1021d35a1f8430f128ea3e5962a8e42d72d6c3117bc42047264a77aac804",
+    "Art.ts": "7727117283e93de3e39f360daee2815eea15b6804bb7ee9a517a21bf2cb1878b",
+    "BallAndBear.ts": "3a96288fd46d9a61a29949642f5d12f173934f9a701e25afbcd3c7fb3fac130a",
+    "Board.ts": "2dc4ea05cdf8a0af6f1e88ca0174fc394bae0b31bce5a010a7dc7b62cc433dc1",
+    "Catalog.ts": "b61b9be194c0fb3e4b605a6643f0a0185cabc3d1b016b1c6e19128d4816ffd1c",
+    "ClearDrawing.ts": "de60d75e4d031ed27614cab3dd3213feb30bec8f856eca54449918e182da642e",
+    "ClearFeedback.ts": "35ad41310dc3fcfa4da01a2f4d123a79da23a88328ff78879e5a55560bc6401c",
+    "Drawing.ts": "146be359ce6f39d888b5ce8da2532cbf3649ba32eac6a10cf3aea9216f88fe58",
+    "FaceCache.ts": "32ba923de7878e17c0a68b47d6ef25f3c95169bbc4fbff3562628167872685dd",
+    "FourPaws.ts": "ef7ffd407cae6af8c2384d519e10886ba4128be2b077f5b0e5c81c64074535e9",
+    "Game.ts": "6871a2f80862cadabf3e98f7017d02600660a112900da728133aac3c658f0200",
+    "Garden.ts": "e79c35b54ef3e6e57052e40c7fa42ddec03a6938b6a771a3b6861c595c59afe8",
+    "GardenLayout.ts": "48e75572a6cafeb1b5a769967e2e4ff60342e5b868b84ae4bdfea8de921496ca",
+    "Grid.ts": "ad168b2af117b0b95013f7ff84b71120257527e1ebbc5b49fdd4a887e83c22c0",
+    "Layout.ts": "bc0cfa59074eccac2b78689ecfa81928368db1d5dfc198d81e72534f59bc06ec",
+    "Levels.ts": "f87dd4a979936898d264cbbf842e01f969b0195f4510d260bffb49b1e564fa1d",
+    "NativeBoard.ts": "b3aeb6094c4e28bb4cec0b90b5fb608b313cfcae36c13cbe6e36d481c526d821",
+    "Perf.ts": "ed23761c7f59329042f86ee842594cc7afc76aad8051aea40ab3c94323700906",
+    "Session.ts": "8a44c38626410fc0312eee2fd92605f8eb0aaffec61f527cbebb9e53783f9cca",
+    "Sound.ts": "ad2fd94375823b03da18e52cf875f9990f14b1da4f212002d019b7a08dc384e7",
+    "SunAndMoon.ts": "303c37e9167177773111e9d4e4de38a9ca51afe131ce0d07b1c0d806b1b71181",
     "Tail.ts": "0ab0ad9c6939b81bed4ca90395d381a810034fe16b977168a3ebd51e8a59d8dc"
   },
-  "cjkFromAllSource": {
-    "count": 155,
-    "chars": "一三下世两个中举伏休低住停偶入关再准出击分到剩力加升压双发只合同呼咪啦喵回地坠垫境声备大失奶守察射小巨布常庭式弹强影快息慢才扑打扣抛抱拍招拳换接撞播撼放新旋星暂暹月有杀来梦棋橘次欢止正步河波游火点热熊爪牛猫玩环球由电界的盘直相盹破神种空第级纸继续罗肉能自行观览试请败超蹭身轮轻载运进连重闪闯限院静音顶预飞高鱼龙"
-  },
-  "cjkFromStringLiterals": {
-    "count": 155,
-    "chars": "一三下世两个中举伏休低住停偶入关再准出击分到剩力加升压双发只合同呼咪啦喵回地坠垫境声备大失奶守察射小巨布常庭式弹强影快息慢才扑打扣抛抱拍招拳换接撞播撼放新旋星暂暹月有杀来梦棋橘次欢止正步河波游火点热熊爪牛猫玩环球由电界的盘直相盹破神种空第级纸继续罗肉能自行观览试请败超蹭身轮轻载运进连重闪闯限院静音顶预飞高鱼龙"
-  },
-  "othersFromStringLiterals": {
-    "count": 71,
-    "chars": " \"#()+,-./0123456789:ABCDEFGHIKLMPQSTUVYZabcdefghiklmnoprstuvwxyz·½–…−，"
-  },
+  "bakedArtTexts": [
+    "重新打乱",
+    "猫爪锤",
+    "消一行",
+    "消一列",
+    "胜利",
+    "下一波"
+  ],
   "unionForSubset": {
-    "count": 226,
-    "chars": " \"#()+,-./0123456789:ABCDEFGHIKLMPQSTUVYZabcdefghiklmnoprstuvwxyz·½–…−一三下世两个中举伏休低住停偶入关再准出击分到剩力加升压双发只合同呼咪啦喵回地坠垫境声备大失奶守察射小巨布常庭式弹强影快息慢才扑打扣抛抱拍招拳换接撞播撼放新旋星暂暹月有杀来梦棋橘次欢止正步河波游火点热熊爪牛猫玩环球由电界的盘直相盹破神种空第级纸继续罗肉能自行观览试请败超蹭身轮轻载运进连重闪闯限院静音顶预飞高鱼龙，"
+    "chars": " \"#()+,-./0123456789:ABCDEFGHIKLMPQSTUVYZabcdefghiklmnoprstuvwxyz·½–…−一三下世两个中举乱伏休低住停偶入关再准出击分列利到剩力加升压双发只合同呼咪啦喵回地坠垫境声备大失奶守察射小巨布常庭式弹强影快息慢才扑打扣抛抱拍招拳换接撞播撼放新旋星暂暹月有杀来梦棋橘次欢止正步河波消游火点热熊爪牛猫玩环球由电界的盘直相盹破神种空第级纸继续罗肉胜能自行观览试请败超蹭身轮轻载运进连重锤闪闯限院静音顶预飞高鱼龙，"
   }
 }

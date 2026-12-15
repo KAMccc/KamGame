@@ -283,8 +283,8 @@
 | 21 张运行 PNG（`assets/resources/art/*.png`，27.53 MiB） | README：来自“已确认试玩版的嵌入图像”；旧工程有 imagegen/手绘/生成记录 | 需确认原创/可商用/无第三方 IP | 作者/生成工具、提示词、编辑记录、授权证明；四猫形象是否撞既有 IP；是否 AI 生成及合规标识（如适用） |
 | 四猫/毛球怪/招式名/文案 | 新工程 Catalog/Game；旧工程设计记录 | 原创/需确认 | 招式名（大橘压顶/超级世界波等）是否撞商标/知名梗；角色名与既有游戏是否近似 |
 | 合成音效 | `assets/scripts/Sound.ts`（程序合成） | 自研/无外部素材 | 无版权风险；音量/听感真机验证 |
-| 字体 | 当前使用系统字体（KaiTi/STKaiti/Microsoft YaHei），未打包字体 | 系统字体；手机可能回退 | 若要统一字体（如旧工程站酷快乐体/正文体）需核商用许可、子集化、真机/`wx.loadFont` 验证 |
-| 旧工程素材/字体/音乐 | `E:\Godot\Project\mimi`（只读） | 仅参考，**未复用** | 若复用任何旧图/字体/音乐，逐项核许可并登记 |
+| 字体 | 当前使用 `assets-wechat/fonts/mimi-rounded-subset.ttf`（MaoKen TangYuan 子集，74,020 B，280/280，OFL 1.1；缺的 `·` `½` `−` 从 LXGW 文楷子集（OFL 1.1）合并） | 开源许可；`LICENSE-MaoKenTangYuan.txt`、`OFL-LXGWWenKai.txt` 随包 | 已核对 OFL 1.1 允许商用；保留字体来源、子集报告与两份许可；真机字形仍需复核 |
+| 旧工程素材/字体/音乐 | `E:\Godot\Project\mimi`（只读） | 仅**复用字体**：TangYuan（OFL 1.1，许可与 SHA-256 见 `assets-wechat/fonts/README.md`）；其余旧图/代码/音乐未复用 | 若切换或新增其他旧素材/音乐，逐项核许可并登记 |
 | 图标/推广图/海报 | 待制作 | 原创/授权 | 与游戏素材一致；不使用未授权素材；AI 生成需记录 |
 | 开源依赖 | Cocos 3.8.8、TypeScript、esbuild、Playwright 等 | 各自许可 | 不随包分发源码；构建产物符合许可；游戏包内第三方代码/字体/音频需清单 |
 

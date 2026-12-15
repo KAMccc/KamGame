@@ -19,4 +19,17 @@ export const durations = [
   [844, 1280, 1370, 1610, 2270],
   [859, 1400, 1450, 1660, 2450],
 ];
+// Canonical idle pose anchor for each cat. Idle and every attack's final
+// recovery frame settle to this screen-space landing point.
+export interface HomePose {
+  x: number;
+  y: number;
+  scale: number;
+}
+export const homePoses: HomePose[] = [
+  { x: 123, y: 344, scale: 1 },
+  { x: 121, y: 344, scale: 1 },
+  { x: 121, y: 344, scale: 1 },
+  { x: 121, y: 344, scale: 1 },
+];
 export const colors = ['#b34420', '#245e89', '#237150', '#a13264'];

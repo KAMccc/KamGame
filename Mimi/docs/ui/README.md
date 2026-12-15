@@ -1,6 +1,6 @@
 # 庭院战斗主界面 · 9×9
 
-2026-12-15 已接入本地工程，并随 **0.4.2 微信开发版**上传（18:41，管理员确认；含 [3/4 技能背景全幅覆盖修复](skill-backdrop.md)、[普通猫头像可读性](cat-faces.md)与猫爪锤九宫格）。完整模拟器回归 0 失败。美术沿用 A 的暖色庭院，布局采用 B 的近满宽棋盘，普通猫头像缩小约 16%、降低明暗反差、增加身份色留白。查看[开局](garden-start.png)、[战斗中](garden-mid.png)、[整行瞄准](garden-aim.png)、[满花胜利](garden-win.png)和[短屏](garden-short.png)。这些图取自浏览器实际运行画面。
+2026-12-15 已接入本地工程，并随 **0.4.3 微信开发版**上传（20:05，管理员确认；含 [3/4 技能背景全幅覆盖修复](skill-backdrop.md)、[普通猫头像可读性](cat-faces.md)、猫爪锤九宫格、猫啃糖圆体与[动画收招/待机缩放 P0](animation-continuity.md)）。完整模拟器回归 0 失败。美术沿用 A 的暖色庭院，布局采用 B 的近满宽棋盘，普通猫头像缩小约 16%、降低明暗反差、增加身份色留白。查看[开局](garden-start.png)、[战斗中](garden-mid.png)、[整行瞄准](garden-aim.png)、[满花胜利](garden-win.png)和[短屏](garden-short.png)。这些图取自浏览器实际运行画面。
 
 ![战斗中](garden-mid.png)
 
@@ -22,6 +22,7 @@
 ## 实现与复验
 
 - [图集生成工具](../../tools/garden-atlas.cjs)在导出时处理战斗远景。角色背后的景物局部降饱和、轻微模糊并叠加暖色薄雾，保留顶部花枝和拱门轮廓。以[原稿](concepts/garden.html)的纯背景和图集同区域对照，按 390 宽、2 倍采样计算亮度标准差，整幅远景下降约 24%（28.82 → 21.82），角色身后的区域（纵向 90 至 260）下降约 36%（32.31 → 20.70）。这些数字用于衡量对比度变化，视觉存在感仍以实际观感为准。角色、棋子和按钮不套滤镜。运行时直接取用 [garden.png](../../assets/art/garden.png)。
+- 2026-12-15 全游戏字体切换为猫啃糖圆体 TangYuan：主界面动态文字、二十关页与微信包统一使用 [mimi-rounded-subset.ttf](../../assets-wechat/fonts/mimi-rounded-subset.ttf)（动态文字 normal 字重；280/280，缺的 `·` `½` `−` 由 LXGW 子集合并）；[图集生成工具](../../tools/garden-atlas.cjs)烘焙 `assets/art/garden.png` 时把工具名、「胜利」、「下一波」也改为同一字体并用 `font-weight:700` 合成加粗，同时重编码微信压缩图。工具名等烘焙文案的 6 个用字（乱、锤、消、列、胜、利）由 [font-coverage.cjs](../../tools/font-coverage.cjs) 从 `docs/ui/concepts/garden.html` 与 `garden-meters.js` 提取进子集；此前漏扫导致这些字回退到系统字体、与 TangYuan 混排而看起来字号不一致，现已修正并有回归。浏览器 `#studio-archive` 归档对比仍用系统字体，`test:archive` 29/29 不变。详见[字体说明](../../assets-wechat/fonts/README.md)。
 - [分区布局](../../assets/scripts/GardenLayout.ts)共用棋盘、触摸和特效坐标。微信按胶囊底部预留顶部空间，避开可能向左展开的游戏入口。短屏压缩舞台和底栏，棋格保持正方形。
 - [原生节点](../../assets/scripts/NativeBoard.ts)复用 81 枚棋子和上下两个面板。面板使用一张按变化更新的纹理。过场、全屏招式和遮罩需要时切回 Canvas，避免重复绘制。战斗层仍逐帧上传，真机帧率、发热和触控待验证。
 - 运行 `npm run preview:garden` 可重新生成当前画面。修改美术源后用 `npm run art:garden` 重烘焙，再按工程流程更新微信压缩素材。`npm test` 检查主玩法；`npm run test:archive` 只复核旧布局的兼容渲染。详见[本地验证记录](../wechat/wechat-test-report.md)。

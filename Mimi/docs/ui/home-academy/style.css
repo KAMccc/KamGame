@@ -1,0 +1,293 @@
+main {
+  background: #e7f0e5;
+  isolation: isolate;
+}
+.scenery {
+  position: absolute;
+  inset: 0;
+  width: 390px;
+  height: 844px;
+  pointer-events: none;
+  z-index: -1;
+}
+#landmark {
+  position: absolute;
+  display: block;
+  z-index: 0;
+  border-radius: 36%;
+}
+#sparkles {
+  inset: 0;
+  pointer-events: none;
+  overflow: hidden;
+  z-index: 1;
+}
+#sparkles > * {
+  position: absolute;
+  pointer-events: none;
+}
+.capsule,
+header,
+#gift,
+.cats,
+#play,
+nav,
+output {
+  z-index: 2;
+}
+output {
+  z-index: 3;
+}
+.cat:not(.sleep):before,
+.cat.sleep:before {
+  width: 98%;
+  height: 19px;
+  bottom: -5px;
+  background: radial-gradient(ellipse closest-side, var(--ground, #642f2682), transparent 100%);
+  transform: scale(1.1);
+  pointer-events: none;
+}
+.cat.sleep:before {
+  bottom: 1px;
+  height: 24px;
+}
+.cat canvas:first-child {
+  transform-origin: 50% 95%;
+  animation: breathe 2.9s ease-in-out infinite;
+}
+.cat:nth-child(2) canvas:first-child {
+  animation-delay: -1.4s;
+  animation-duration: 3.3s;
+}
+.cat.sleep canvas:first-child {
+  animation-duration: 3.9s;
+}
+@keyframes breathe {
+  50% {
+    scale: 0.994 1.023;
+  }
+}
+.glint {
+  width: 11px;
+  height: 14px;
+  background: #fff8bc;
+  clip-path: polygon(50% 0, 62% 38%, 100% 50%, 62% 61%, 50% 100%, 38% 61%, 0 50%, 38% 38%);
+  animation: gleam 3.4s ease-in-out infinite;
+}
+@keyframes gleam {
+  0%,
+  70%,
+  100% {
+    opacity: 0.05;
+    scale: 0.35;
+  }
+  35% {
+    opacity: 0.95;
+    scale: 1.1;
+  }
+}
+.trail {
+  height: 2px;
+  width: 120px;
+  background: linear-gradient(90deg, #fffdfb, #fff0);
+  box-shadow: 0 0 5px #85defa;
+  transform-origin: left;
+}
+.trail:before {
+  position: absolute;
+  content: '';
+  width: 5px;
+  height: 5px;
+  border-radius: 100%;
+  background: white;
+  top: -2px;
+  box-shadow: 0 0 10px 2px #ffed88;
+}
+main {
+  background: #15252b;
+  color: #ffedc3;
+}
+main:after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  background: linear-gradient(#120d1644, transparent 21%, transparent 67%, #131c2940 87%, #071a2499);
+  z-index: 0;
+}
+section,
+nav,
+#play {
+  background: none;
+  border: 0;
+  box-shadow: none;
+  border-radius: 0;
+  isolation: isolate;
+  filter: drop-shadow(0 3px 3px #29162273);
+}
+section {
+  position: relative;
+}
+section button + button:before,
+#play:before,
+#play:after {
+  display: none;
+}
+.frame {
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  pointer-events: none;
+  width: 100%;
+  height: 100%;
+  overflow: visible;
+}
+section button {
+  font:
+    bold 17px Georgia,
+    serif;
+  gap: 5px;
+  color: #ffefc9;
+  text-shadow: 0 1px 1px #1d1010;
+}
+#settings {
+  background: #233438;
+  border: 1px solid #fff2be;
+  box-shadow:
+    0 0 0 1px #654126,
+    0 2px 3px #40201463,
+    inset 0 0 0 2px #866334;
+}
+#play {
+  color: #fff3cd;
+  font:
+    700 29px KaiTi,
+    STKaiti,
+    serif;
+  letter-spacing: 2px;
+  text-shadow: 0 2px 2px #123c39;
+}
+nav button {
+  font:
+    700 15px KaiTi,
+    STKaiti,
+    serif;
+  gap: 3px;
+  color: #fee3ae;
+  position: relative;
+}
+nav button:first-of-type {
+  color: #fff3b8;
+  text-shadow: 0 1px 3px #fff09f66;
+}
+nav button:first-of-type:before {
+  content: '';
+  position: absolute;
+  inset: 3px 1px 3px 5px;
+  z-index: -1;
+  background: radial-gradient(ellipse, #ba883e5e, transparent 72%);
+}
+nav canvas,
+.token {
+  filter: drop-shadow(0 1px 1px #1c08069e);
+}
+output {
+  background: #14272cf2;
+  border: 1px solid #e8bf7b;
+  color: #f9e1af;
+  border-radius: 4px;
+}
+.cat canvas {
+  filter: saturate(0.94) drop-shadow(0 2px 1.4px #3b1a166b);
+}
+.i .cat canvas {
+  filter: sepia(0.08) drop-shadow(-1px -1px 1px #ffe7a091) drop-shadow(1px 2px 2px #3715255e);
+}
+.j .cat canvas {
+  filter: saturate(0.92) drop-shadow(1px -1px 1px #ffde9e9c) drop-shadow(-2px 2px 2px #27184174);
+}
+.cat.sleep:before,
+.cat:not(.sleep):before {
+  background: radial-gradient(ellipse closest-side, #51231485, transparent);
+  transform: scale(1.12, 1.27);
+}
+.cat:after {
+  position: absolute;
+  content: '';
+  bottom: -9px;
+  width: 90%;
+  height: 22%;
+  background: radial-gradient(ellipse closest-side, #6934213d, transparent);
+  transform: skewX(-34deg);
+  z-index: -1;
+}
+.leaf {
+  width: 19px;
+  height: 21px;
+  clip-path: polygon(
+    50% 0,
+    62% 30%,
+    74% 20%,
+    70% 47%,
+    100% 36%,
+    92% 55%,
+    98% 59%,
+    62% 73%,
+    65% 88%,
+    51% 78%,
+    51% 100%,
+    46% 100%,
+    46% 78%,
+    30% 86%,
+    35% 70%,
+    3% 60%,
+    9% 52%,
+    0 38%,
+    33% 45%,
+    23% 20%,
+    40% 30%
+  );
+  background-image: linear-gradient(90deg, transparent 48%, #66291644 50%);
+}
+@media (prefers-reduced-motion: reduce) {
+  .glint,
+  .cat canvas:first-child {
+    animation: none;
+  }
+}
+
+/* Softer frame treatment only on the two H courtyard studies. */
+.quiet .frame {
+  opacity: 0.965;
+}
+.quiet section,
+.quiet #play,
+.quiet nav {
+  filter: drop-shadow(0 2px 2px #39241f5c);
+}
+.quiet #settings {
+  border-color: #e7c587;
+  box-shadow:
+    0 0 0 1px #785e46,
+    inset 0 0 0 2px #5d5040;
+}
+.quiet .token {
+  filter: saturate(0.89) drop-shadow(0 1px 1px #17141075);
+}
+.quiet .cat canvas {
+  filter: drop-shadow(0 1.5px 1.3px #3b24183a);
+}
+.quiet .cat.sleep:before,
+.quiet .cat:not(.sleep):before {
+  background: radial-gradient(ellipse closest-side, #5a341d6e, transparent);
+}
+.quiet .cat:after {
+  background: radial-gradient(ellipse closest-side, #7944292b, transparent);
+}
+.quiet .leaf {
+  filter: blur(0.55px);
+  opacity: 0.8;
+}
+.quiet section button {
+  font-size: 16px;
+}

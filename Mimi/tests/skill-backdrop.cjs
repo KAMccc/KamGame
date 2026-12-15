@@ -1,6 +1,7 @@
-// Regression: the 3rd/4th-tier skill backdrops (k=2/3) must cover the full
-// upper screen in the garden layout, not stop at the old battle window. The
-// board, garland and HUD still draw on top afterwards.
+// Regression: skill backdrops must cover the full upper screen in the garden
+// layout, not stop at the old battle window. This covers the Siamese 2nd tier
+// blue veil (k=1) and every cat's 3rd/4th-tier backdrops (k=2/3). The board,
+// garland and HUD still draw on top afterwards.
 const assert = require('node:assert/strict');
 require('./run.cjs')(async (p) => {
   const advance = (ms) =>
@@ -47,10 +48,12 @@ require('./run.cjs')(async (p) => {
   await advance(120);
   const base = await sample();
   for (let cat = 0; cat < 4; cat++) {
-    for (const [k, n, ms] of [
+    const tiers = [
       [2, 7, 620],
       [3, 9, 780],
-    ]) {
+    ];
+    if (cat === 1) tiers.unshift([1, 5, 620]);
+    for (const [k, n, ms] of tiers) {
       const attack = await p.evaluate(
         ([cat, n]) => {
           mimi.init(true);
@@ -76,5 +79,5 @@ require('./run.cjs')(async (p) => {
       await idle();
     }
   }
-  console.log('Skill backdrops cover full width and top for all four cats (k=2/3) OK');
+  console.log('Skill backdrops cover full width and top for all cats k=2/3 and Siamese k=1 OK');
 });

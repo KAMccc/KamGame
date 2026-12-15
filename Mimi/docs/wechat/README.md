@@ -19,9 +19,9 @@
 
 ## 一句话现状
 
-0.4.2 开发版使用 Cocos Creator 3.8.8，包含[庭院主界面](../ui/README.md)、9×9 棋盘、四种道具（猫爪锤九宫格）、满花胜利、[普通猫可读头像](../ui/cat-faces.md)、[消除手感升级](../ui/clear-feedback.md)和[3/4 技能大背景全幅覆盖修复](../ui/skill-backdrop.md)。**主包 1.86 MiB / art 分包 8.65 MiB（22 张）/ 总包 10.51 MiB**（微信限制主包 ≤4 MiB、总包 ≤30 MiB）。浏览器 `npm test`（含猫头像像素、锤九宫格与四猫 k=2/k=3 背景像素回归）、`npm run test:levels`、`npm run test:archive` 通过；微信开发者工具模拟器（390×844，基础库 3.18.2）完整回归 **0 失败**（四猫×20 招、9×9、道具、满花、下一波、待机打断、暂停、静音、安全区/胶囊、字体、WebAudio、无错误；20 招 51–56 FPS、每招 1 次长帧，逐招数据见 [性能报告](performance-report.md)）。**0.4.2 已于 2026-12-15 18:41 上传开发版**（管理员确认，`execution_success`；回执 `outputs/Mimi/upload/upload-0.4.2.json`）；二十关验证版与怪物原型未进微信包，仅本地/浏览器。真机体验与性能待用户确认；正式提审/公开发布尚未执行，需先完成 [materials-request.md](materials-request.md) 中的确认项。
+0.4.3 开发版使用 Cocos Creator 3.8.8，包含[庭院主界面](../ui/README.md)、9×9 棋盘、四种道具（猫爪锤九宫格）、满花胜利、[普通猫可读头像](../ui/cat-faces.md)、[消除手感升级](../ui/clear-feedback.md)、猫啃糖圆体、[暹罗 4–5 背景全幅覆盖](../ui/skill-backdrop.md)与[动画收招/待机缩放 P0](../ui/animation-continuity.md)。**主包 1.81 MiB / art 分包 8.64 MiB（22 张）/ 总包 10.46 MiB**（微信限制主包 ≤4 MiB、总包 ≤30 MiB）。浏览器 `npm test`（20 项 Node 用例，含字体覆盖、猫头像像素、锤九宫格与四猫 k=2/k=3 背景像素回归）、`npm run test:levels`、`npm run test:archive` 通过；微信开发者工具模拟器（390×844，基础库 3.18.2）完整回归 **0 失败**（118 项检查；四猫×20 招、9×9、道具、满花、下一波、待机打断、暂停、静音、安全区/胶囊、字体、WebAudio、无错误，逐招数据见 [性能报告](performance-report.md)）。**0.4.3 已于 2026-12-15 20:05 上传开发版**（管理员确认，`execution_success`；回执 `outputs/Mimi/upload/upload-0.4.3.json`）；二十关验证版与怪物原型未进微信包，仅本地/浏览器。真机体验与性能待用户确认；正式提审/公开发布尚未执行，需先完成 [materials-request.md](materials-request.md) 中的确认项。
 
-**0.4.2 开发版详情**：新增[普通猫可读头像](../ui/cat-faces.md)（主界面/微信原生棋盘/二十关共用 `FaceCache`）、猫爪锤九宫格与二十关验证版（仅浏览器）；构建 1.86 MiB 主包 / 10.51 MiB 总包，审计 21 项通过；微信完整回归 0 失败，报告与截图在 `outputs/Mimi/wechat-test/`，主界面实拍见[证据](evidence/cat-faces/wechat-main.jpg)。未设置体验版、未提审、未公开发布。
+**0.4.3 开发版详情**：在 0.4.2 基础上切换全游戏字体为猫啃糖圆体（74,020 B，280/280）、更新二十关验证版（仅浏览器）、修复[暹罗猫 4–5 重攻击背景全幅覆盖](../ui/skill-backdrop.md)并加入[动画收招/待机缩放 P0](../ui/animation-continuity.md)。构建 1.81 MiB 主包 / 8.64 MiB art / 10.46 MiB 总包，审计 22 项通过；微信完整回归 0 失败（报告 `outputs/Mimi/wechat-test/report-2026-12-15T11-58-32-633Z.json`），主界面实拍见[证据](evidence/cat-faces/wechat-main.jpg)。未设置体验版、未提审、未公开发布。
 
 ## 已实测的关键工程问题（防止回归）
 
@@ -31,6 +31,6 @@
 4. **微信包白名单不含 WebP**：本地包只用 PNG/JPEG/TTF；WebP 仅适合远程 CDN。
 5. **Canvas 2D 差异**：`c.filter` 不可靠（受击增亮失败时直接不闪，不用 `lighter`）；微信端强制 `Path2D` 回退；`wx.createOffscreenCanvas` 可能破坏 ImageAsset 原生图判定，保留 `wx.createCanvas()`。
 6. **胶囊/安全区**：520×1024 内容整体 fit 到 safe area 且顶部避开胶囊；390×844 下内容 370.7×730 @ (9.6, 80)。
-7. **字体**：手机无 KaiTi/STKaiti；已用 LXGW WenKai Medium 子集（133 KB，OFL）经 `wx.loadFont('fonts/mimi.ttf')` 加载，274 字符全覆盖。
+7. **字体**：手机无 KaiTi/STKaiti；当前使用 MaoKen TangYuan（猫啃糖圆体）子集（74,020 B，OFL 1.1）经 `wx.loadFont('fonts/mimi.ttf')` 加载，280 字符全覆盖（脚本字符 + 烘焙图集文字 乱、锤、消、列、胜、利）；源字体缺的 `·` `½` `−` 从 LXGW 子集合并，构建随包复制两份 OFL 许可。浏览器预览/二十关页内嵌同一子集，庭院图集 `garden.png` 图内文字同步（`tools/font-coverage.cjs` 现在会扫描 `docs/ui/concepts` 里的烘焙文案）；详见 [assets-wechat/fonts/README.md](../../assets-wechat/fonts/README.md)。
 8. **启动性能/首屏**：Cocos 插屏已关闭；加载页显示 art 分包下载进度；`bootMs` 记录在诊断里。
 9. **调试接口隔离**：`envVersion=release` 时 `createGame({dev:false})` 不返回 `inspect/debug/key`，FourPaws 不暴露 `__MIMI__`、不轮询测试命令。

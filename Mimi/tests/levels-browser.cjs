@@ -105,14 +105,17 @@ require('./run.cjs')(async (p, url) => {
   assert.equal(await check('s.round'), 1);
 
   // Losing on the first level, then retrying from the result dialog.
-  for (let i = 0; i < 8; i++) {
-    await tap(await check('options().at(-1).i'));
-    await frame(3200);
-  }
+  // Use one remaining move so the loss state is exercised without relying on
+  // a long random playthrough now that the mainline levels are deliberately generous.
+  await p.evaluate(() => {
+    window.mimi.inspect().s.moves = 1;
+  });
+  await tap(await check('options().at(-1).i'));
+  await frame(3200);
   assert(await check('!!over'));
   await shot('lost');
   await ui(126, 'grid', 230);
-  assert(await check('!over && s.moves===8'));
+  assert(await check('!over && s.moves===15'));
 
   // Free switching: from level 1 back to level 5 through the bottom next button.
   for (let step = 0; step < 4; step++) await ui(316);
@@ -121,7 +124,7 @@ require('./run.cjs')(async (p, url) => {
     await tap(i);
     await frame(3200);
   }
-  assert(await check('mimi.inspect().won && s.moves===0 && mimi.inspect().level.fishCount===0'));
+  assert(await check('mimi.inspect().won && s.moves===9 && mimi.inspect().level.fishCount===0'));
   await ui(264, 'grid', 230);
   assert.equal(await check('s.round'), 6);
 

@@ -16,10 +16,12 @@ export interface Level {
 }
 
 // Positions are zero-based, row-major. Seeds advance through fresh() before refill.
+// First-pass mainline move budgets are deliberately generous: the routes in
+// tests/level-routes.cjs leave at least 10 spare moves and never tap the owl.
 export const levels: Level[] = [
   {
     seed: 35,
-    moves: 8,
+    moves: 15,
     goal: 'boxes',
     boxes: [20, 24, 38, 40, 42, 56, 60],
     ice: [],
@@ -29,7 +31,7 @@ export const levels: Level[] = [
   },
   {
     seed: 2,
-    moves: 9,
+    moves: 15,
     goal: 'ice',
     boxes: [],
     ice: [21, 22, 23, 31, 40, 49, 57, 58, 59],
@@ -37,10 +39,10 @@ export const levels: Level[] = [
     rocks: [],
     owl: 52,
   },
-  { seed: 9, moves: 12, goal: 'fish', boxes: [], ice: [], fish: [37, 31, 43], rocks: [] },
+  { seed: 9, moves: 17, goal: 'fish', boxes: [], ice: [], fish: [37, 31, 43], rocks: [] },
   {
     seed: 9,
-    moves: 9,
+    moves: 17,
     goal: 'damage',
     damage: 90,
     boxes: [],
@@ -51,7 +53,7 @@ export const levels: Level[] = [
   },
   {
     seed: 5,
-    moves: 12,
+    moves: 21,
     goal: 'damage',
     damage: 140,
     bonus: 30,
@@ -64,7 +66,7 @@ export const levels: Level[] = [
   },
   {
     seed: 3,
-    moves: 10,
+    moves: 21,
     goal: 'ice',
     boxes: [],
     ice: [20, 21, 29, 30, 40, 41, 49, 50, 60, 61, 69, 70],
@@ -75,7 +77,7 @@ export const levels: Level[] = [
   },
   {
     seed: 19,
-    moves: 10,
+    moves: 17,
     goal: 'boxes',
     boxes: [21, 22, 23, 29, 33, 38, 42, 47, 51, 56, 57, 58],
     ice: [31, 40, 49],
@@ -85,7 +87,7 @@ export const levels: Level[] = [
   },
   {
     seed: 5,
-    moves: 11,
+    moves: 17,
     goal: 'fish',
     boxes: [46, 50, 61],
     ice: [45, 53],
@@ -95,7 +97,7 @@ export const levels: Level[] = [
   },
   {
     seed: 2,
-    moves: 10,
+    moves: 22,
     goal: 'damage',
     damage: 130,
     bonus: 25,
@@ -108,7 +110,7 @@ export const levels: Level[] = [
   },
   {
     seed: 6,
-    moves: 12,
+    moves: 20,
     goal: 'fish',
     boxes: [48, 50, 61],
     ice: [57, 59, 70],
@@ -119,7 +121,7 @@ export const levels: Level[] = [
   },
   {
     seed: 4,
-    moves: 11,
+    moves: 22,
     goal: 'damage',
     damage: 150,
     boxes: [],
@@ -131,7 +133,7 @@ export const levels: Level[] = [
   },
   {
     seed: 1,
-    moves: 11,
+    moves: 16,
     goal: 'boxes',
     boxes: [20, 21, 23, 24, 30, 31, 32, 41, 48, 49, 50, 56, 58, 60],
     ice: [22, 28, 34, 38, 42, 52],
@@ -141,7 +143,7 @@ export const levels: Level[] = [
   },
   {
     seed: 3,
-    moves: 11,
+    moves: 21,
     goal: 'ice',
     boxes: [31, 41],
     ice: [20, 21, 22, 23, 24, 29, 33, 38, 42, 47, 51, 56, 57, 58, 59, 60],
@@ -152,7 +154,7 @@ export const levels: Level[] = [
   },
   {
     seed: 5,
-    moves: 12,
+    moves: 18,
     goal: 'fish',
     boxes: [55, 61, 67],
     ice: [18, 26, 72],
@@ -162,7 +164,7 @@ export const levels: Level[] = [
   },
   {
     seed: 17,
-    moves: 12,
+    moves: 18,
     goal: 'boxes',
     boxes: [20, 21, 22, 23, 24, 29, 33, 38, 42, 47, 51, 56, 57, 58, 59, 60],
     ice: [30, 32, 40, 49],
@@ -171,8 +173,8 @@ export const levels: Level[] = [
     rabbit: 31,
   },
   {
-    seed: 6,
-    moves: 12,
+    seed: 7,
+    moves: 17,
     goal: 'fish',
     boxes: [56, 60],
     ice: [65, 69],
@@ -183,7 +185,7 @@ export const levels: Level[] = [
   },
   {
     seed: 9,
-    moves: 12,
+    moves: 21,
     goal: 'ice',
     boxes: [28, 34],
     ice: [12, 13, 14, 21, 22, 23, 37, 38, 39, 40, 41, 42, 48, 49, 50, 57, 58, 59],
@@ -194,7 +196,7 @@ export const levels: Level[] = [
   },
   {
     seed: 6,
-    moves: 12,
+    moves: 23,
     goal: 'damage',
     damage: 170,
     bonus: 40,
@@ -207,7 +209,7 @@ export const levels: Level[] = [
   },
   {
     seed: 9,
-    moves: 12,
+    moves: 18,
     goal: 'boxes',
     boxes: [22, 31, 38, 39, 40, 41, 42, 49, 20, 24, 56, 60, 66, 68, 36, 44, 58, 74],
     ice: [13, 15, 67, 69],
@@ -217,7 +219,7 @@ export const levels: Level[] = [
   },
   {
     seed: 8,
-    moves: 12,
+    moves: 23,
     goal: 'damage',
     damage: 200,
     bonus: 40,

@@ -5,11 +5,11 @@ const Siamese = (() => {
     height = 232,
     anchor = [141, 225],
     head = [213, 68, 59, 58];
-  async function load() {
+  async function load(root = '.') {
     await Promise.all(
       ['pic', 'half', 'closed'].map((key) => {
         const img = (sheets[key] = new Image());
-        img.src = key === 'pic' ? '../../../assets/art/pic.png' : key + '.png';
+        img.src = root + '/' + (key === 'pic' ? '../../../assets/art/pic.png' : key + '.png');
         return img.decode();
       })
     );

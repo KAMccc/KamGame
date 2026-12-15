@@ -5,6 +5,11 @@ import { Sound } from '../assets/scripts/Sound';
 import { createLevelView } from './level-view';
 declare const LEVEL_PREVIEW: boolean;
 declare const images: Record<ArtKey | 'levelPieces', string>;
+// Embedded by tools/preview.cjs from assets-wechat/fonts/mimi-rounded-subset.ttf.
+// Archive rendering keeps the old system-font look for pixel comparison.
+const FONT_FAMILY = '"MimiRoundedSubset", KaiTi, STKaiti, "Microsoft YaHei", sans-serif';
+const FONT_WEIGHT = 'normal';
+const font = (size: number) => FONT_WEIGHT + ' ' + size + 'px ' + FONT_FAMILY;
 async function loadImage(name: keyof typeof images) {
   const image = new Image();
   image.src = images[name];
@@ -42,11 +47,21 @@ async function boot() {
       },
     });
   }
-  const levels = LEVEL_PREVIEW && !archive ? createLevelView(A, await loadImage('levelPieces')) : undefined;
+  if (!archive && document.fonts) {
+    try {
+      await document.fonts.load('normal 16px "MimiRoundedSubset"');
+      await document.fonts.ready;
+    } catch {
+      // Missing/blocked web font falls back to the system stack in Game.ts.
+    }
+  }
+  const levels = LEVEL_PREVIEW && !archive ? createLevelView(A, await loadImage('levelPieces'), font) : undefined;
   const game = createGame(cv, A, canvas, audio.play, {
     levels,
     garden: archive ? undefined : metrics(),
     onSoundChange: (on) => audio.setMuted(!on),
+    fontFamily: archive ? undefined : FONT_FAMILY,
+    fontWeight: archive ? undefined : FONT_WEIGHT,
   });
   if (!archive)
     window.addEventListener('resize', () => {

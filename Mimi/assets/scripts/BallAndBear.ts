@@ -1,6 +1,6 @@
 import type { Stage } from './Animation';
 import type { sunAndMoon } from './SunAndMoon';
-import { names, marks, durations } from './Catalog';
+import { names, marks, durations, homePoses } from './Catalog';
 import { createTail } from './Tail';
 import { InkPath, clip, ellipse } from './Drawing';
 export function ballAndBear(state: Stage, effects: ReturnType<typeof sunAndMoon>) {
@@ -15,6 +15,7 @@ export function ballAndBear(state: Stage, effects: ReturnType<typeof sunAndMoon>
     smooth = (u) => u * u * (3 - 2 * u),
     arc = (u) => 4 * u * (1 - u);
   const floor = 278;
+  const homeOf = (id: number) => homePoses[id + 2];
   const frames: Record<string, number[]> = {
     idle: [256, 478, 0.455],
     ready: [256, 479, 0.39],
@@ -43,6 +44,9 @@ export function ballAndBear(state: Stage, effects: ReturnType<typeof sunAndMoon>
   function pose(key, x, y = floor, a = 0) {
     const [ax, ay, s, l = 0, t = 0, w = 512, h = 512] = frames[key];
     stamp(A[key] || A.poses2, [l, t, w, h, ax, ay], x, y, s, a);
+  }
+  function settlePose(id: number) {
+    pose(id ? 'hug' : 'idle', homeOf(id).x, floor);
   }
   function fade(alpha, fn) {
     if (alpha <= 0) return;
@@ -94,7 +98,8 @@ export function ballAndBear(state: Stage, effects: ReturnType<typeof sunAndMoon>
       b = unit(t, 388, 804);
     let x = 121 - 9 * u + 38 * out(unit(t, 100, 200)) - 29 * smooth(unit(t, 410, 750));
     shadow(x);
-    pose(t < 100 ? 'scoop' : t < 360 ? 'down' : t < 480 ? 'bat' : t < 758 ? 'ready' : 'scoop', x, 278);
+    if (state.gardenMain && t >= durations[2][0] - 100) settlePose(0);
+    else pose(t < 100 ? 'scoop' : t < 360 ? 'down' : t < 480 ? 'bat' : t < 758 ? 'ready' : 'scoop', x, 278);
     let bx = 153 - 5 * u + 210 * p - 205 * b * b,
       by = 250 - 32 * p - 15 * arc(p) + 32 * b - 57 * arc(b);
     fade(arc(p) ** 0.45, () => fx(0, bx - 6, by, 130 * out(p) + 15, -0.18 + 0.28 * p));
@@ -105,11 +110,12 @@ export function ballAndBear(state: Stage, effects: ReturnType<typeof sunAndMoon>
       leap = unit(t, 140, 452),
       strike = unit(t, 452, 645),
       fall = unit(t, 705, 940),
-      back = unit(t, 970, 1250);
+      back = unit(t, 970, state.gardenMain ? durations[2][1] - 100 : 1250);
     const x = 121 - 13 * wind + 86 * out(leap) + 54 * strike - 127 * smooth(back),
       y = 278 - 76 * out(leap) + 50 * strike ** 2 + 26 * fall - 29 * arc(back);
     shadow(x, 0.98 - (278 - y) / 245);
-    if (t < 140) pose('scoop', x, y);
+    if (state.gardenMain && t >= durations[2][1] - 100) settlePose(0);
+    else if (t < 140) pose('scoop', x, y);
     else if (t < 231) pose('hop', x, y, -0.13);
     else if (t < 465) pose('leap', x, y, -0.04);
     else if (t < 745) pose('spike', x, y, -0.18 + 0.25 * out(unit(t, 464, 600)));
@@ -150,7 +156,8 @@ export function ballAndBear(state: Stage, effects: ReturnType<typeof sunAndMoon>
       b = unit(t, 733, 1136);
     let x = 121 - 8 * u - 10 * wind + 49 * out(release) - 31 * smooth(b);
     shadow(x);
-    if (t < 160) pose('cuddle', x, 278, -0.03);
+    if (state.gardenMain && t >= durations[3][1] - 100) settlePose(1);
+    else if (t < 160) pose('cuddle', x, 278, -0.03);
     else if (t < 393) pose('wind', x, 278, -0.105 * wind + 0.16 * release);
     else if (t < 1136) pose('toss', x, 278, -0.235 * (1 - out(fly)) + 0.066 * arc(fly) - 0.04 * b);
     else pose('cuddle', 121, 278, 0.035 * sin((t - 1136) * 0.017));
@@ -220,6 +227,7 @@ export function ballAndBear(state: Stage, effects: ReturnType<typeof sunAndMoon>
     else if (t < 1300) dance(2, x, 278 - 87 * leap, -0.18 + 0.31 * unit(t, 1028, 1300));
     else if (t < 1398) dance(5, x, 278);
     else if (t < 1530) dance(0, x, 278 - 23 * hop, -0.08);
+    else if (state.gardenMain) settlePose(1);
     else pose('cuddle', 121);
     // Each bear passes on the enemy side, clear of the leader's face.
     for (let j = 0; j < beats.length; j++) {
@@ -249,7 +257,7 @@ export function ballAndBear(state: Stage, effects: ReturnType<typeof sunAndMoon>
   }
   // The full screen renderer owns the cat at all times for this attack.
   // No regular battle sprite is drawn underneath the mounted illustration.
-  function mount(t) {
+  function mount(t, exit?: { x: number; y: number; sx: number; sy: number }) {
     const hitTime = marks[3][4][0],
       release = hitTime + 248,
       board = 544;
@@ -314,6 +322,13 @@ export function ballAndBear(state: Stage, effects: ReturnType<typeof sunAndMoon>
       land = unit(t, 2150, 2290);
     const x = lerp(353, 121, jump),
       y = lerp(157, 276, jump) - 71 * arc(jump);
+    const exitAt = durations[3][4] - 150;
+    const blend = exit && state.gardenMain ? smooth(unit(t, exitAt, durations[3][4])) : 0;
+    if (blend > 0) {
+      c.save();
+      c.translate(exit.x * blend, exit.y * blend);
+      c.scale(1 + (exit.sx - 1) * blend, 1 + (exit.sy - 1) * blend);
+    }
     fade(jump, () => {
       c.save();
       c.translate(0, 66);
@@ -322,10 +337,12 @@ export function ballAndBear(state: Stage, effects: ReturnType<typeof sunAndMoon>
     });
     if (t < 2150) dance(4, x, y, -0.16 - 0.85 * jump, 0.69 + 0.31 * jump, true);
     else if (t < 2265) dance(5, 121, 344, -0.03 * arc(land));
-    else if (t < 2390) pose('cuddle', 121, 344, 0.03 * sin(land * PI));
+    else if (t < (state.gardenMain ? exitAt : 2390)) pose('cuddle', 121, 344, 0.03 * sin(land * PI));
+    else if (state.gardenMain) pose('hug', homePoses[3].x, homePoses[3].y);
     else pose('hug', 121, 344);
     if (t < 2265)
       bear(lerp(372, 169, b * b), lerp(248, 287, b) - 67 * arc(b), 0.48 * (1 - b), 187 - 112 * out(b), false);
+    if (blend > 0) c.restore();
   }
 
   // Uses the simulation clock so pausing and slow motion also affect idle poses.
@@ -378,11 +395,12 @@ export function ballAndBear(state: Stage, effects: ReturnType<typeof sunAndMoon>
     function restingBody(id, t) {
       const phase = (t * tau) / [2740, 2390, 2130, 2570][id] + id * 1.71;
       const breath = sin(phase),
-        pivot = id === 2 ? 151 : 121;
+        home = homePoses[id],
+        pivot = id === 2 ? 151 : state.gardenMain ? home.x : 121;
       const body = () => {
-        if (id === 0) tiger(0, 123, 344);
-        else if (id === 1) sprite(0, 121, 344);
-        else pose(id === 2 ? 'idle' : 'hug', 121, 344);
+        if (id === 0) tiger(0, home.x, home.y);
+        else if (id === 1) sprite(0, home.x, home.y);
+        else pose(id === 2 ? 'idle' : 'hug', home.x, home.y);
       };
       c.save();
       c.translate(pivot, 344);
@@ -526,17 +544,20 @@ export function ballAndBear(state: Stage, effects: ReturnType<typeof sunAndMoon>
     }
     function paintIdle(id, v, ms, time) {
       const u = v < 0 ? 0 : sat(ms / lengths[id][v]);
-      oval(121, 344, id === 1 ? 86 : 70, 7, '#97603431');
+      const home = homePoses[id];
+      const px = state.gardenMain ? home.x : 121,
+        py = state.gardenMain ? home.y : 344;
+      oval(px, py, id === 1 ? 86 : 70, 7, '#97603431');
       if (v < 0 || u === 0 || u >= 1) {
         restingBody(id, time);
         return;
       }
       // Anticipation and settle over the planted feet.
       c.save();
-      c.translate(121, 344);
+      c.translate(px, py);
       const b = arc(unit(u, 0, 0.095)) + arc(unit(u, 0.91, 1));
       c.scale(1 + 0.019 * b, 1 - 0.048 * b);
-      c.translate(-121, -344);
+      c.translate(-px, -py);
       if (u < 0.049 || u > 0.955) restingBody(id, time);
       else [gingerRest, moonRest, ballRest, plushRest][id](v, unit(u, 0.049, 0.955));
       c.restore();
@@ -628,21 +649,27 @@ export function ballAndBear(state: Stage, effects: ReturnType<typeof sunAndMoon>
     const keys = paths[z],
       last = keys[keys.length - 2][0],
       time = (v) => track(keys, v);
+    const homeAt = state.gardenMain ? durations[2][2 + z] - 100 : Infinity;
     const [x, y] = time(t),
       [px, py] = time(t - 16);
     const jump = z ? arc(unit(t, 813, 1180)) : arc(unit(t, 352, 687));
     const lunge = arc(unit(t, 91, 355)),
-      p = unit(t, last + 85, last + 300);
-    let X = 117 + 36 * lunge + 37 * jump - 14 * arc(p);
-    shadow(X, 1 - 0.24 * jump);
-    if (t < 100 || t > last + 270) pose('scoop', X);
-    else if (t < 265) pose('down', X);
-    else if (jump > 0.25) {
-      if (z) key(0, X, 196 - 66 * jump, 164, -0.34 + 0.73 * unit(t, 822, 1152));
-      else pose('leap', X, 278 - 69 * jump, 0.13);
-    } else if ((t > 735 && t < 915 && !z) || (z && t > 295 && t < 664)) {
-      key(2, X - 24, 274 - 18 * sin(unit(t, 300, 650) * PI), 183, -0.07);
-    } else pose('ready', X, 278, -0.04);
+      p = unit(t, last + 85, state.gardenMain && !z ? Math.min(last + 300, homeAt) : last + 300);
+    let X = (state.gardenMain ? homeOf(0).x : 117) + 36 * lunge + 37 * jump - 14 * arc(p);
+    if (state.gardenMain && t >= homeAt) {
+      shadow(X, 1 - 0.24 * jump);
+      settlePose(0);
+    } else {
+      shadow(X, 1 - 0.24 * jump);
+      if (t < 100 || t > last + 270) pose('scoop', X);
+      else if (t < 265) pose('down', X);
+      else if (jump > 0.25) {
+        if (z) key(0, X, 196 - 66 * jump, 164, -0.34 + 0.73 * unit(t, 822, 1152));
+        else pose('leap', X, 278 - 69 * jump, 0.13);
+      } else if ((t > 735 && t < 915 && !z) || (z && t > 295 && t < 664)) {
+        key(2, X - 24, 274 - 18 * sin(unit(t, 300, 650) * PI), 183, -0.07);
+      } else pose('ready', X, 278, -0.04);
+    }
     if (t > 136 && t < last + 96) {
       if (z) {
         let [X, Y] = time(t - 170);
@@ -669,7 +696,8 @@ export function ballAndBear(state: Stage, effects: ReturnType<typeof sunAndMoon>
       r = unit(t, shot + 73, shot + 390);
     let x = 121 - 18 * arc(unit(t, 0, 272));
     shadow(x);
-    if (t < 100) pose('hug', x);
+    if (state.gardenMain && t >= durations[3][2] - 100) settlePose(1);
+    else if (t < 100) pose('hug', x);
     else if (t < 230) pose('wind', x, 278, -0.09);
     else if (t < 352) pose('toss', x, 278, -0.1);
     else if (r < 0.63) key(3, x, 278, 184 + 6 * sin(t * 0.02), sin(t * 0.021) * 0.055);
@@ -738,7 +766,7 @@ export function ballAndBear(state: Stage, effects: ReturnType<typeof sunAndMoon>
       }
     c.restore();
   }
-  function finale(id, t) {
+  function finale(id, t, exit?: { x: number; y: number; sx: number; sy: number }) {
     const at = id ? 1550 : 1560,
       age = t - at,
       u = unit(t, 283, at),
@@ -822,7 +850,7 @@ export function ballAndBear(state: Stage, effects: ReturnType<typeof sunAndMoon>
           );
         }
       });
-    if (id) mount(t);
+    if (id) mount(t, exit);
     const burst = age - (id ? 248 : 0);
     if (burst >= 0) {
       const q = unit(burst, 0, 575);

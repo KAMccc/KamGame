@@ -9,9 +9,11 @@ import { ellipse, roundRect } from '../assets/scripts/Drawing';
 import { readableFaces } from '../assets/scripts/FaceCache';
 
 type Ctx = CanvasRenderingContext2D;
+type Font = (size: number) => string;
 const cream = '#fff5d6',
   ink = '#693820';
-function brush(c: Ctx) {
+const defaultFont: Font = (size) => 'bold ' + size + 'px KaiTi,STKaiti,"Microsoft YaHei",sans-serif';
+function brush(c: Ctx, font: Font = defaultFont) {
   const paint = (fill: string, stroke = '', w = 2) => {
     if (fill) {
       c.fillStyle = fill;
@@ -41,7 +43,7 @@ function brush(c: Ctx) {
     paint(color, border, w);
   };
   const text = (value: string, x: number, y: number, size: number, color = ink) => {
-    c.font = 'bold ' + size + 'px KaiTi,STKaiti,"Microsoft YaHei",sans-serif';
+    c.font = font(size);
     c.textAlign = 'center';
     c.textBaseline = 'middle';
     c.fillStyle = color;
@@ -209,7 +211,11 @@ const goalMarks: Record<string, Icon> = { boxes: 'box', ice: 'ice', fish: 'fish'
 function rowY(g: GardenLayout) {
   return (g.grid + 379 + g.foot - 46) / 2;
 }
-export function createLevelView(art: Art, sheet: HTMLImageElement): LevelView & { toggle(): void } {
+export function createLevelView(
+  art: Art,
+  sheet: HTMLImageElement,
+  font: Font = defaultFont
+): LevelView & { toggle(): void } {
   const run = new LevelRun();
   const faces = readableFaces((w, h) => {
     const cv = document.createElement('canvas');
@@ -319,7 +325,7 @@ export function createLevelView(art: Art, sheet: HTMLImageElement): LevelView & 
     },
     hud(c, g, state) {
       c.save();
-      const { rect, text } = brush(c);
+      const { rect, text } = brush(c, font);
       const { s, won, over, attack, now } = state;
       const k = run.index,
         done = s.max - s.hp,
@@ -417,7 +423,7 @@ export function createLevelView(art: Art, sheet: HTMLImageElement): LevelView & 
     reward(c, g, bonus, age) {
       if (age < 0 || age >= 650) return;
       const top = g.grid - 85 - Math.min(18, age / 14);
-      const { rect, text } = brush(c);
+      const { rect, text } = brush(c, font);
       c.globalAlpha = Math.min(1, (650 - age) / 190);
       rect(145, top - 17, 100, 34, 17, '#944322', '#ffdc7e');
       icon(c, 'fish', 166, top, 27);

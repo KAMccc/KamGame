@@ -2,7 +2,7 @@ import { GardenLayout, boardPoint, gardenPoint, gardenCell, toolAt } from './Gar
 import { gardenView, GardenPanels } from './Garden';
 import { sunAndMoon } from './SunAndMoon';
 import { ballAndBear } from './BallAndBear';
-import { names, artNames, labels, durations, colors } from './Catalog';
+import { names, artNames, labels, durations, colors, homePoses } from './Catalog';
 import { CELL_COUNT, options, group, toolCells } from './Board';
 import { CLEAR, dropOffset } from './ClearFeedback';
 import { drawSelection, drawBurst } from './ClearDrawing';
@@ -90,6 +90,22 @@ export function createGame(
   const { state, init, clickAt, setSound, start, preview } = session;
   let layout = opts.garden;
   const main = () => !!layout && state.free && !state.showing;
+  // Smoothly move between the enlarged idle pose and the 1.0 attack pose.
+  // Driven by simulated time so pause and slow motion stay consistent.
+  const IDLE_SCALE_MS = 120;
+  const idleScale = { from: 1, to: 1, start: 0 };
+  function idleScaleAt(now: number) {
+    const u = Math.max(0, Math.min(1, (now - idleScale.start) / IDLE_SCALE_MS));
+    const e = u * u * (3 - 2 * u);
+    return idleScale.from + (idleScale.to - idleScale.from) * e;
+  }
+  function syncIdleScale(now: number) {
+    const target = state.attack ? 0 : 1;
+    if (target === idleScale.to) return;
+    idleScale.from = idleScaleAt(now);
+    idleScale.to = target;
+    idleScale.start = now;
+  }
   const garden = layout ? gardenView(c, A.garden, state, makeCanvas, font, opts.panels) : null;
   // Readable ordinary-cat faces for the main garden board (Canvas + native
   // Cocos tiles). Archive and level pages keep their own sources.
@@ -553,6 +569,9 @@ export function createGame(
     get over() {
       return state.over;
     },
+    get gardenMain() {
+      return main() && !opts.levels;
+    },
   };
   const effects = sunAndMoon(stageView);
   const {
@@ -622,11 +641,12 @@ export function createGame(
   function tick(dt: number) {
     if (state.paused) return;
     session.tick(dt);
+    syncIdleScale(state.now);
     if (!state.won) duo.rests.update();
   }
 
   const duo = ballAndBear(stageView, effects);
-  function battle(t) {
+  function battle(t, bleed?: [number, number, number, number]) {
     const { attack, active, now } = state;
     if (!attack) {
       duo.rests.draw();
@@ -642,8 +662,10 @@ export function createGame(
       return;
     }
     const k = attack.k;
-    if (active) [quick, heavy, fishCast, shadows, ultPose][k](t);
-    else [jab, smash, roll, launch, sunsetPose][k](t);
+    if (active) {
+      if (k === 1) heavy(t, bleed);
+      else [quick, heavy, fishCast, shadows, ultPose][k](t);
+    } else [jab, smash, roll, launch, sunsetPose][k](t);
   }
   function enemy(t) {
     const { attack, active, now, s } = state;
@@ -705,6 +727,7 @@ export function createGame(
   }
   function render() {
     const { attack, now, showing, active, free, s, badtime, queue, stage, rate, paused, over } = state;
+    syncIdleScale(now);
     const elapsed = attack ? now - attack.t : -1,
       t = attack ? elapsed - attack.delay : -1,
       k = attack?.k ?? -1;
@@ -749,8 +772,10 @@ export function createGame(
     // battle window, leaving the top strip and side margins as garden. Extend
     // them full-bleed (top of screen down to the flower garland) while the
     // board, garland, HUD and tools keep drawing on top afterwards.
+    // k=2/3 are the 3rd/4th skill backdrops. Siamese k=1 (4-5 heavy) is the
+    // only 2nd-tier attack with its own blue backdrop; the other cats have none.
     const bleed =
-      live && !opts.levels && (k === 2 || k === 3) && g
+      live && !opts.levels && (k === 2 || k === 3 || (k === 1 && active === 1)) && g
         ? ([
             (0 - g.battleLeft) / g.battleScale,
             (0 - g.battleTop) / g.battleScale,
@@ -790,7 +815,25 @@ export function createGame(
       const j = [1.4, 6, 2.9, 4, 9][k] * (1 - age / 170);
       c.translate(j * sin(age * 0.109), j * cos(age * 0.13));
     }
-    if (live && !attack) {
+    const gardenMain = live && !opts.levels;
+    if (gardenMain) {
+      const idle = idleScaleAt(now);
+      const enemyScale = 1 + 0.17 * idle;
+      c.save();
+      c.translate(410, 344);
+      c.scale(enemyScale, enemyScale);
+      c.translate(-410, -344);
+      enemy(t);
+      c.restore();
+      const pivot = homePoses[attack && t < 0 ? attack.before : active];
+      const catScale = 1 + 0.1 * idle;
+      c.save();
+      c.translate(pivot.x, pivot.y);
+      c.scale(catScale, catScale);
+      c.translate(-pivot.x, -pivot.y);
+      battle(t, bleed);
+      c.restore();
+    } else if (live && !attack) {
       // Keep the idle silhouettes large and clear, including on compact screens.
       c.save();
       c.translate(410, 344);
@@ -802,11 +845,11 @@ export function createGame(
       c.translate(121, 344);
       c.scale(1.1, 1.1);
       c.translate(-121, -344);
-      battle(t);
+      battle(t, bleed);
       c.restore();
     } else {
       enemy(t);
-      battle(t);
+      battle(t, bleed);
     }
     impacts(t);
     c.restore();
@@ -851,6 +894,15 @@ export function createGame(
       c.restore();
     }
     if (live) c.setTransform(scale, 0, 0, scale, 0, 0);
+    const exitFrame =
+      live && !opts.levels && g
+        ? {
+            x: g.x + g.battleLeft * g.sx,
+            y: g.battleTop * g.sy,
+            sx: g.battleScale * g.sx,
+            sy: g.battleScale * g.sy,
+          }
+        : undefined;
     if (k === 4) {
       alpha(gate(t, 0, 440, 130), () => {
         for (let j = 0; j < attack.g.length; j++) {
@@ -864,7 +916,7 @@ export function createGame(
           spark(X, Y, 10, t * 0.006, '#fff7bf');
         }
       });
-      if (active >= 2) duo.finale(active - 2, t);
+      if (active >= 2) duo.finale(active - 2, t, exitFrame);
       else if (active) cosmos(t);
       else sunsetScene(t);
       const damageAge = age - (active === 3 ? 240 : 0);

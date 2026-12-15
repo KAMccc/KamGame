@@ -1,0 +1,656 @@
+@font-face {
+  font-family: MimiRoundedSubset;
+  src: url(../../../assets-wechat/fonts/mimi-rounded-subset.ttf);
+}
+body {
+  --font: MimiRoundedSubset, CourtyardLabels, 'Microsoft YaHei', sans-serif;
+  --nums: 'Trebuchet MS', Arial, sans-serif;
+  --edge: 2px solid var(--rim);
+  --depth: 0 3px 0 var(--base), 0 6px 8px #39152c30, inset 0 2px 0 var(--hi);
+  --keyshadow: 0 5px 0 var(--shadow), 0 9px 10px #30102040, inset 0 3px 0 var(--shine);
+  overflow: hidden;
+  background: #241e29;
+}
+body.a {
+  --ink: #70351e;
+  --line: #743318;
+  --sun: #ffbd47;
+  --sky: #72c6f2;
+  --berry: #ff7260;
+  --pale: #fff2b4;
+  --etch: #873b20;
+  --gleam: #fff5bf;
+  --rim: #a25426;
+  --base: #97451c;
+  --plate: #fff5d9;
+  --sheet: linear-gradient(#fffdf1, #ffefc7);
+  --cap: linear-gradient(#ffb64b, #ff8331);
+  --shadow: #a74416;
+  --pressed: #ffde92;
+  --hi: #fff;
+  --shine: #ffe79d;
+  --on: #622407;
+  --badge: #c24722;
+  --bud: #ebc499;
+  --bloom: #f37242;
+  --badgeink: #fff4da;
+  --radius: 26px;
+  --tab: 23px;
+}
+body.b {
+  --ink: #ffebbf;
+  --line: #ffdc98;
+  --sun: #ebbe70;
+  --sky: #ffdfa2;
+  --berry: #edbf75;
+  --pale: #394772;
+  --etch: #263253;
+  --gleam: #fff5cf;
+  --rim: #f2ca83;
+  --base: #121d39;
+  --plate: #263554;
+  --sheet: linear-gradient(#394974, #212e4c);
+  --cap: linear-gradient(#ffe8ab, #f1b964);
+  --shadow: #885329;
+  --pressed: #475884;
+  --hi: #ffffff2b;
+  --shine: #fff3c9;
+  --on: #2b3457;
+  --badge: #ffe1a1;
+  --bud: #68718c;
+  --bloom: #ffd58c;
+  --badgeink: #263252;
+  --radius: 15px;
+  --tab: 12px;
+  --edge: 1.5px solid var(--rim);
+  --nums: Georgia, serif;
+}
+body.c {
+  --ink: #893847;
+  --line: #913549;
+  --sun: #a33d50;
+  --sky: #cc6670;
+  --berry: #ab354a;
+  --pale: #ffdec2;
+  --etch: #fff3de;
+  --gleam: #ffe2c0;
+  --rim: #903a47;
+  --base: #813744;
+  --plate: #fff0db;
+  --sheet: linear-gradient(110deg, #fff8df, #ffe2ce);
+  --cap: linear-gradient(#cf5263, #ac314c);
+  --shadow: #72293d;
+  --pressed: #a33d50;
+  --hi: #fff9ea;
+  --shine: #ed8490;
+  --on: #fff1d2;
+  --badge: #9a354b;
+  --bud: #e6ada5;
+  --bloom: #bd4255;
+  --badgeink: #fff1db;
+  --radius: 15px;
+  --tab: 13px;
+}
+.glyph {
+  width: 36px;
+  height: 36px;
+  overflow: visible;
+  display: block;
+  flex: none;
+  pointer-events: none;
+}
+.a .glyph {
+  filter: drop-shadow(0 1.5px 0 #8c310932);
+}
+.b .glyph {
+  stroke-width: 1.8;
+}
+.b .glyph.hanger {
+  --sky: #364468;
+}
+.c .glyph.hanger {
+  --sky: #ab354a;
+}
+.c .glyph.coin,
+.c .glyph.catface {
+  --sun: var(--line);
+}
+.c .glyph.heart,
+.c .glyph.fish,
+.c .glyph.col,
+.c .glyph.row {
+  --berry: var(--line);
+  --sky: var(--line);
+}
+.c .glyph.shop,
+.c .glyph.store {
+  --sun: var(--line);
+}
+.b .gift {
+  --line: #232849;
+  --berry: #496199;
+  --sun: #ffe2a0;
+}
+.c .gift {
+  --line: #7d283a;
+  --sun: #ffddaf;
+  --berry: #d05664;
+}
+body .quiet section,
+body .quiet nav,
+body #settings,
+body .round,
+body .wave,
+body .meter,
+body .tool,
+body output,
+.panel {
+  background: var(--sheet);
+  color: var(--ink);
+  border: var(--edge);
+  box-shadow: var(--depth);
+  border-radius: var(--radius);
+  filter: none;
+}
+body .quiet section button,
+body nav button,
+body nav button:first-of-type {
+  color: var(--ink);
+  text-shadow: none;
+}
+body .quiet section button {
+  font: 800 16px var(--nums);
+  gap: 5px;
+}
+body section button + button:before {
+  display: block;
+  background: var(--ink);
+  opacity: 0.22;
+}
+section .glyph {
+  width: 24px;
+  height: 24px;
+}
+section .fish {
+  width: 27px;
+  height: 27px;
+}
+body #settings,
+body .round {
+  border-radius: 50%;
+}
+.gear {
+  width: 25px;
+  height: 25px;
+}
+.gift {
+  width: 42px;
+  height: 42px;
+  transform: rotate(8deg);
+}
+body #gift {
+  filter: drop-shadow(0 2px 0 #fff2c5) drop-shadow(0 2px 2px #5c241d55);
+}
+body .quiet #play,
+.cta {
+  font: normal 30px/1 var(--font);
+  color: var(--on);
+  background: var(--cap);
+  border: var(--edge);
+  text-shadow: none;
+  box-shadow: var(--keyshadow);
+  letter-spacing: 1px;
+  -webkit-text-stroke: 0.65px;
+  gap: 17px;
+  border-radius: var(--radius);
+  filter: none;
+  position: absolute;
+}
+body #play i {
+  opacity: 0.89;
+  display: block;
+}
+#play i svg {
+  width: 21px;
+  height: 21px;
+}
+#play i:first-child {
+  rotate: -19deg;
+}
+#play i:last-child {
+  rotate: 19deg;
+}
+body .quiet #play:active,
+.cta:active {
+  translate: 0 3px;
+  box-shadow: 0 2px 0 var(--shadow);
+}
+body nav button,
+body .tool {
+  font: normal 15px/1 var(--font);
+  position: relative;
+  letter-spacing: 0.5px;
+  -webkit-text-stroke: 0.45px;
+}
+body nav button {
+  gap: 4px;
+}
+body nav button:first-of-type:before {
+  inset: 5px 3px 5px 5px;
+  background: var(--pressed);
+  border-radius: var(--tab);
+}
+nav .glyph {
+  width: 33px;
+  height: 33px;
+}
+body output {
+  font: 600 14px 'Microsoft YaHei';
+  border-radius: 20px;
+}
+body .battle {
+  background: #241e29;
+  transform-origin: center center;
+  position: absolute;
+  top: calc(50% - 422px);
+  left: calc(50% - 195px);
+}
+main.battle:after {
+  display: none;
+}
+.battle .capsule {
+  pointer-events: none;
+}
+#game {
+  width: 390px;
+  height: 844px;
+  pointer-events: auto;
+  cursor: pointer;
+  touch-action: none;
+}
+#controls {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+}
+.top,
+.round,
+.wave,
+.meter,
+.tools,
+.tool,
+.panel,
+#modal:not([hidden]) {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+.top {
+  position: absolute;
+  top: 48px;
+  left: 13px;
+  gap: 12px;
+}
+.round {
+  width: 41px;
+  height: 41px;
+}
+.round .glyph {
+  width: 24px;
+  height: 24px;
+}
+body .wave {
+  margin-left: 3px;
+  width: 132px;
+  height: 40px;
+  gap: 9px;
+  font: normal 20px var(--font);
+  -webkit-text-stroke: 0.4px;
+  background: var(--cap);
+  color: var(--on);
+  box-shadow:
+    0 3px 0 var(--shadow),
+    inset 0 2px 0 var(--shine);
+}
+.wave .glyph {
+  width: 25px;
+  height: 25px;
+}
+body .meter {
+  position: absolute;
+  left: 12px;
+  top: 274px;
+  width: 366px;
+  gap: 6px;
+  height: 32px;
+  justify-content: space-between;
+  padding: 0 4px 0 10px;
+  border-radius: 20px;
+  box-shadow: 0 2px 0 var(--base);
+}
+.meter i {
+  color: var(--bud);
+}
+.meter .bloom {
+  color: var(--bloom);
+}
+.meter .glyph {
+  width: 19px;
+  height: 19px;
+  filter: none;
+}
+.meter b,
+.tool b {
+  color: var(--badgeink);
+  background: var(--badge);
+  font: 800 14px/22px var(--nums);
+  border-radius: 24px;
+  text-align: center;
+}
+.meter b {
+  width: 72px;
+  margin-left: 3px;
+}
+.tools {
+  position: absolute;
+  top: 727px;
+  left: 13px;
+  gap: 12px;
+}
+body .tool {
+  width: 82px;
+  height: 79px;
+  flex-direction: column;
+  gap: 5px;
+}
+.tool b {
+  position: absolute;
+  top: -7px;
+  right: -3px;
+  width: 24px;
+  height: 24px;
+  border: 1.5px solid var(--plate);
+  box-shadow: 0 1px 2px #42221a66;
+  line-height: 21px;
+}
+.tool .glyph {
+  width: 39px;
+  height: 39px;
+}
+.tool.selected {
+  outline: 3px solid #ff9c32;
+  outline-offset: 1px;
+  translate: 0 -4px;
+}
+.tool.empty {
+  opacity: 0.55;
+  filter: grayscale(0.5);
+}
+#modal {
+  inset: 0;
+  background: #261a2a7d;
+  z-index: 4;
+}
+.panel {
+  width: 270px;
+  padding: 25px;
+  flex-direction: column;
+  gap: 18px;
+}
+h2 {
+  margin: 0;
+  font: normal 27px var(--font);
+}
+.panel .cta {
+  position: relative;
+  width: 175px;
+  height: 47px;
+  font-size: 22px;
+}
+#back {
+  height: 34px;
+  font: 600 15px 'Microsoft YaHei';
+  color: var(--ink);
+}
+/* A. Soft keys and short white glints, four separate navigation buttons. */
+.a .quiet #play {
+  border-radius: 36px;
+  border-color: #9d471a;
+}
+.a .quiet #play:before {
+  display: block;
+  left: 22px;
+  top: 6px;
+  transform: rotate(-8deg);
+  width: 24px;
+  height: 4px;
+  border-radius: 99px;
+  background: #fff3b8;
+}
+.a .quiet nav {
+  border: 0;
+  background: none;
+  box-shadow: none;
+  gap: 8px;
+}
+.a nav button {
+  border: var(--edge);
+  box-shadow: var(--depth);
+  border-radius: 24px;
+  background: var(--sheet);
+  height: 74px;
+}
+.a nav button:first-of-type {
+  background: linear-gradient(#ffe49c, #ffc45f);
+  box-shadow:
+    0 4px 0 var(--base),
+    inset 0 3px 0 var(--hi);
+}
+.a nav button:first-of-type:before {
+  display: none;
+}
+/* B. Two-tone brass impressions on midnight cloth. */
+.b .quiet #play,
+.b .wave {
+  border-color: #283355;
+  outline: 1.5px solid #ffd585;
+}
+.b .quiet #play:before,
+.c .quiet #play:before {
+  display: block;
+  inset: 4px;
+  transform: none;
+  width: auto;
+  height: auto;
+  background: none;
+  border: 1px solid #85512a8c;
+  border-radius: 10px;
+}
+.b #play i {
+  rotate: 0deg;
+}
+.b #play i svg {
+  width: 17px;
+}
+.b nav button:first-of-type {
+  color: #ffdb89;
+}
+.b nav button:first-of-type:after {
+  content: '';
+  width: 23px;
+  height: 3px;
+  position: absolute;
+  bottom: 1px;
+  border-radius: 25px;
+  background: var(--badge);
+}
+.b .quiet nav {
+  box-shadow:
+    inset 0 0 0 3px #212b4f,
+    inset 0 0 0 4px #eabe6f60,
+    0 3px var(--base);
+}
+.b nav button + button:after {
+  content: '';
+  position: absolute;
+  left: 0;
+  width: 1px;
+  height: 33px;
+  background: #efcb8059;
+}
+
+/* C. Cranberry cloth backed with cream, running stitches on the primary action. */
+.c .quiet #play:before {
+  border: 1.5px dashed #ffe1aad1;
+  border-radius: 9px;
+}
+.c #play i svg {
+  width: 18px;
+}
+.c .quiet nav {
+  border-radius: 19px;
+}
+
+.c nav button:first-of-type:before {
+  border-radius: 13px;
+}
+.c .quiet section,
+.c .wave {
+  border-radius: 12px;
+}
+
+.c .glyph.hammer {
+  --sun: #92334a;
+  --berry: #96354a;
+}
+.c .glyph.shuffle {
+  --sun: #96354a;
+  --sky: #96354a;
+}
+
+@font-face {
+  font-family: CourtyardLabels;
+  src: url(labels.ttf);
+}
+#back {
+  font: normal 16px var(--font);
+  -webkit-text-stroke: 0.4px;
+}
+body.b .quiet #play {
+  border-radius: 30px 10px;
+  box-shadow:
+    0 4px #8e623b,
+    0 7px 12px #0d112882,
+    inset 0 3px #fff5ce;
+}
+.b .quiet #play:before {
+  border-radius: 24px 6px;
+}
+.b .quiet #play:after {
+  display: block;
+  background: none;
+  position: absolute;
+  transform: none;
+  left: auto;
+  right: 14px;
+  top: 10px;
+  width: 6px;
+  height: 6px;
+  border-radius: 50%;
+  background: #fff6d7;
+  box-shadow: -175px 31px #fff6d7;
+}
+.b .wave,
+.b .quiet section {
+  border-radius: 21px 7px;
+}
+.b .tool {
+  border-radius: 23px 9px;
+}
+.b .quiet nav {
+  border-radius: 25px 11px;
+}
+.b nav button:first-of-type:before {
+  border-radius: 20px 8px;
+}
+.c .quiet #play {
+  border-radius: 9px;
+  isolation: isolate;
+}
+.c .quiet #play:before {
+  border-radius: 6px;
+}
+.c .quiet #play:after {
+  display: block;
+  position: absolute;
+  z-index: -2;
+  top: 11px;
+  left: -24px;
+  width: 252px;
+  height: 45px;
+  border-radius: 0;
+  transform: none;
+  clip-path: polygon(
+    0 0,
+    9% 0,
+    9% 79%,
+    12% 100%,
+    0 100%,
+    4% 50%,
+    0 0,
+    100% 0,
+    96% 50%,
+    100% 100%,
+    88% 100%,
+    91% 79%,
+    91% 0
+  );
+  background: linear-gradient(90deg, #ae3246, #d85f67 6%, #792039 9% 91%, #d85f67 94%, #ae3246);
+}
+.c .quiet nav {
+  background: var(--cap);
+  border: 2px solid #892d44;
+  box-shadow:
+    0 4px #6f263c,
+    inset 0 0 0 1px #f7948b,
+    0 6px 10px #49211d77;
+}
+.c nav button {
+  color: #ffecd2;
+  --line: #ffe9c9;
+  --sun: #ffe9c9;
+  --berry: #ffe9c9;
+  --sky: #ffe9c9;
+  --etch: #a33d50;
+  --pale: #b7404c;
+}
+.c nav button:first-of-type {
+  color: #9c3045;
+  --line: #a33d50;
+  --sun: #a33d50;
+  --berry: #a33d50;
+}
+.c nav button:first-of-type:before {
+  background: #fff1d8;
+}
+.c nav .glyph.hanger {
+  --sky: #ffe9c9;
+}
+
+.c .tool {
+  border-radius: 40px 40px 12px 12px;
+  border-width: 1.7px;
+  background: var(--sheet);
+}
+.c .tool b {
+  right: -1px;
+  top: 0;
+}
+
+body main:not(.battle):not(.dressed) {
+  opacity: 0;
+}
+#play:after,
+#play:before {
+  pointer-events: none;
+}

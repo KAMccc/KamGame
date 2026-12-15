@@ -40,10 +40,9 @@ export function gardenView(
     x: number,
     y: number,
     size: number,
-    outline = '#20533d',
-    chinese = false
+    outline = '#20533d'
   ) {
-    ctx.font = chinese ? font(size) : 'bold ' + size + 'px Arial,sans-serif';
+    ctx.font = font(size);
     ctx.textAlign = 'center';
     ctx.textBaseline = 'middle';
     ctx.lineJoin = 'round';
@@ -64,7 +63,7 @@ export function gardenView(
     hud.clearRect(0, 0, 390, 180);
     stamp(hud, 0, 346, 267, 54, 0, 0);
     const wave = String(state.s.round);
-    label(hud, '第 ' + wave + (challenge ? ' 关' : ' 波'), 207, 28, wave.length < 3 ? 20 : 16, '#27583f', true);
+    label(hud, '第 ' + wave + (challenge ? ' 关' : ' 波'), 207, 28, wave.length < 3 ? 20 : 16, '#27583f');
     if (!state.sound) {
       hud.beginPath();
       hud.moveTo(76, 12);

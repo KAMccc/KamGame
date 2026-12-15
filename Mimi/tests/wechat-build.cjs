@@ -63,7 +63,8 @@ check('settings: art not preloaded at startup', !(assetsSettings.preloadBundles 
 check('settings: 520x1024 design resolution', settings.screen?.designResolution?.width === 520 && settings.screen?.designResolution?.height === 1024, settings.screen?.designResolution);
 
 check('bundle font present', fs.existsSync(path.join(build, 'fonts/mimi.ttf')), { fontBytes: fs.statSync(path.join(build, 'fonts/mimi.ttf')).size });
-check('font OFL license present', fs.existsSync(path.join(build, 'fonts/OFL-LXGWWenKai.txt')));
+check('TangYuan font license present', fs.existsSync(path.join(build, 'fonts/LICENSE-MaoKenTangYuan.txt')));
+check('merged LXGW glyph license present', fs.existsSync(path.join(build, 'fonts/OFL-LXGWWenKai.txt')));
 check('content-hashed asset names not used (md5Cache=false)', !files.some((f) => /\.[a-f0-9]{8}\.(js|json|png)$/.test(f.rel)));
 check('no source maps in package', !files.some((f) => f.rel.endsWith('.map')));
 check('no local credentials/config in package', !files.some((f) => /(\.env|\.key|credentials|project\.private\.config\.json|\.pem)$/i.test(f.rel)));

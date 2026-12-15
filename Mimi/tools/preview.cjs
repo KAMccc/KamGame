@@ -26,9 +26,20 @@ const bundle = buildSync({
   tsconfig: 'tsconfig.check.json',
   format: 'iife',
 }).outputFiles[0].text;
-const html = fs
+let html = fs
   .readFileSync(clear ? 'tools/clear-preview.html' : 'tools/shell.html', 'utf8')
   .replace('/*BUNDLE*/', () => 'const images=' + JSON.stringify(files) + ';\n' + bundle);
+if (!clear) {
+  // The browser preview uses the same TangYuan subset as the WeChat build.
+  // Archive mode (see tools/browser.ts) deliberately keeps the old system font.
+  const font = fs.readFileSync('assets-wechat/fonts/mimi-rounded-subset.ttf').toString('base64');
+  const css =
+    '@font-face{font-family:"MimiRoundedSubset";src:url(data:font/ttf;base64,' +
+    font +
+    ') format("truetype");font-weight:normal;font-style:normal;font-display:block}';
+  if (!html.includes('<style>')) throw new Error('shell.html has no style block');
+  html = html.replace('<style>', () => '<style>' + css);
+}
 fs.mkdirSync('preview', { recursive: true });
 const file = clear
   ? 'preview/ClearFeedback.html'

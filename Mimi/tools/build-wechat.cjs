@@ -108,14 +108,19 @@ function runCocosBuild() {
 }
 
 function copyFont() {
-  const src = path.join(root, 'assets-wechat', 'fonts', 'mimi-kai-medium-subset.ttf');
+  const src = path.join(root, 'assets-wechat', 'fonts', 'mimi-rounded-subset.ttf');
   if (!fs.existsSync(src)) fatalf('font file missing: ' + src);
   const fontsDir = path.join(buildDir, 'fonts');
   fs.mkdirSync(fontsDir, { recursive: true });
   fs.copyFileSync(src, path.join(fontsDir, 'mimi.ttf'));
-  const license = path.join(root, 'assets-wechat', 'fonts', 'OFL-LXGWWenKai.txt');
-  if (fs.existsSync(license)) fs.copyFileSync(license, path.join(fontsDir, 'OFL-LXGWWenKai.txt'));
-  log('font copied: fonts/mimi.ttf (' + fs.statSync(src).size + ' bytes) + OFL license');
+  // TangYuan's OFL file carries upstream notices; LXGW is included because
+  // the three glyphs missing from TangYuan (· ½ −) are merged from it.
+  for (const name of ['LICENSE-MaoKenTangYuan.txt', 'OFL-LXGWWenKai.txt']) {
+    const license = path.join(root, 'assets-wechat', 'fonts', name);
+    if (!fs.existsSync(license)) fatalf('font license missing: ' + license);
+    fs.copyFileSync(license, path.join(fontsDir, name));
+  }
+  log('font copied: fonts/mimi.ttf (' + fs.statSync(src).size + ' bytes) + OFL licenses');
 }
 
 function optimizeArt() {

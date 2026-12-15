@@ -365,5 +365,5 @@ return cv as unknown as HTMLImageElement;            // widen Art type to HTMLIm
 2. **B 的按图调档**：对 `wash/ink/finals/atlas/sunset` 等软发光大图保留无损 PNG 或换 C95 4:4:4，其余保持 B（例如只把 5 张大图换 C 的混合方案，预计 8–9 MiB）；降低 alpha 量化风险。
 3. **C95 4:4:4 全量升级**：alpha 精确、边缘指标最好（9.24 MiB），需 C-2/C-1 验证；若做，顺便评估 4:2:0（7.48 MiB）在真机上的可接受度。
 4. **`icons` 降分辨率 + 改 `tile()` 常量**（444 或 256）：C 下仅再省 0.38–0.47 MiB，收益已很小；若走 A/B PNG 路线则省 1.6–2.0 MiB，可考虑。
-5. **字体**：`assets-wechat/fonts/mimi-kai-medium-subset.ttf`（133 KB，LXGW WenKai 子集，OFL）由 runtime-researcher 提供，不占图片预算；主包/art 分包余量充足。
+5. **字体**：当前为 `assets-wechat/fonts/mimi-rounded-subset.ttf`（74,020 B，280/280，MaoKen TangYuan 子集，缺的 `·` `½` `−` 由 LXGW WenKai 子集合并，两份 OFL 1.1 许可随包），不占图片预算；主包/art 分包余量充足。2026-12-15 起庭院图集 `assets/art/garden.png` 的图内文字也改用该字体，源图变更后需重跑 `python tools/optimize-art.py --scheme B` 并 `npm run art:verify`。
 6. 远程 WebP/CDN：仅当未来需要进一步压缩下载体积且愿意引入 CDN 时评估；与本次本地包方案正交。

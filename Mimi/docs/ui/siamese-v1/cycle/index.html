@@ -1,0 +1,183 @@
+<!doctype html>
+<html lang="zh-CN">
+  <meta charset="utf-8" /><meta name="viewport" content="width=device-width,initial-scale=1" />
+  <title>暹罗猫 · 小院的一天</title>
+  <style>
+    * {
+      box-sizing: border-box;
+    }
+    body {
+      margin: 0;
+      background: #e9e7da;
+      min-height: 100svh;
+      display: grid;
+      place-items: center;
+      color: #463a2e;
+      font:
+        15px 'Microsoft YaHei',
+        sans-serif;
+    }
+    main {
+      width: min(465px, 100%);
+      background: #fffcf4;
+      border-radius: 24px;
+      overflow: hidden;
+      box-shadow: 0 8px 35px #73572319;
+    }
+    header,
+    footer,
+    nav,
+    .line {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+    }
+    header {
+      padding: 17px 19px;
+    }
+    h1 {
+      font:
+        700 27px KaiTi,
+        serif;
+      margin: 0;
+    }
+    header small,
+    a {
+      color: #256850;
+    }
+    section {
+      position: relative;
+      aspect-ratio: 1.1;
+      background: url(../../home-v2/courtyard.png) center 34%/100% auto;
+      display: flex;
+      align-items: end;
+      justify-content: center;
+      padding-bottom: 6%;
+    }
+    canvas {
+      width: 92%;
+      touch-action: manipulation;
+      cursor: pointer;
+      display: block;
+    }
+    section.small canvas {
+      width: 208px;
+    }
+    .line {
+      padding: 14px 17px;
+      gap: 10px;
+      font-size: 13px;
+      color: #786653;
+    }
+    output {
+      background: #ebf1df;
+      border-radius: 16px;
+      padding: 4px 10px;
+      color: #226047;
+      font-weight: bold;
+      white-space: nowrap;
+    }
+    button {
+      font: inherit;
+      flex: 1;
+      border-radius: 13px;
+      border: 0;
+      min-height: 43px;
+      background: #f3ebda;
+      color: inherit;
+      touch-action: manipulation;
+      padding: 0;
+      cursor: pointer;
+    }
+    button[aria-pressed='true'],
+    #primary {
+      background: #2d6a59;
+      color: white;
+    }
+    button:active {
+      scale: 0.97;
+    }
+    button:disabled {
+      opacity: 0.5;
+      cursor: default;
+    }
+    nav {
+      gap: 8px;
+      margin: 0 16px 9px;
+    }
+    .review {
+      font-size: 13px;
+    }
+    .review button {
+      background: transparent;
+      color: #2d6a59;
+      min-height: 34px;
+    }
+    footer {
+      border-top: 1px solid #eae2cc;
+      padding: 14px 20px 17px;
+      font-size: 13px;
+    }
+    @media (max-width: 465px) {
+      main {
+        border-radius: 0;
+      }
+    }
+    @media (max-height: 715px) {
+      section {
+        aspect-ratio: 1.28;
+      }
+      .line {
+        padding: 9px 15px;
+      }
+      header {
+        padding: 12px 17px;
+      }
+      nav {
+        margin-bottom: 6px;
+      }
+      footer {
+        padding: 10px 17px;
+      }
+    }
+    @media (max-width: 360px) {
+      .line,
+      footer {
+        font-size: 12px;
+      }
+      body {
+        font-size: 14px;
+      }
+    }
+  </style>
+  <main>
+    <header>
+      <h1>小院的一天</h1>
+      <small>暹罗猫　/　01 C</small>
+    </header>
+    <section><canvas width="680" height="510" aria-label="摸头、动耳、点醒暹罗猫"></canvas></section>
+    <div class="line"><output>准备中</output><span id="hint">正在加载小院动作…</span></div>
+    <nav>
+      <button id="primary">趴下睡觉</button><button id="stretch">伸懒腰</button
+      ><button id="ear">动耳朵</button>
+    </nav>
+    <nav>
+      <button id="auto">自动循环</button><button id="slow">半速播放</button><button id="pause">暂停</button>
+    </nav>
+    <nav class="review">
+      <button id="step">下一帧</button><button id="flip">换朝向</button><button id="size">小院大小</button
+      ><button id="reset">回到站姿</button>
+    </nav>
+    <footer>
+      <a href="../index.html">站姿表情</a><a href="../sleep/index.html">睡姿互动</a
+      ><a href="proof.html">动作对照</a>
+    </footer>
+  </main>
+  <script src="../../home-v2/poses.js"></script>
+  <script src="../actor.js"></script>
+  <script src="../sleep/hit.js"></script>
+  <script src="../sleep/nap.js"></script>
+  <script src="motion.js"></script>
+  <script src="paint.js"></script>
+  <script src="player.js"></script>
+</html>

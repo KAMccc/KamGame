@@ -1,5 +1,33 @@
 # 微信开发者工具模拟器自动化回归报告
 
+## 动画收招与待机缩放 P0 · 2026-12-15 19:30–19:42（已随 0.4.3 上传）
+
+- 用户反馈：猫在释放技能、待机休憩时会缩放/位移后闪回；复核指出待机外层额外缩放（猫 1.10、敌人 1.17，攻击 1.00）、四猫收招姿态不一致、布偶 k=4 全屏/庭院两套坐标系。P0 已在 [animation-continuity.md](../ui/animation-continuity.md) 记录根因与改法。
+- 改法：`Game.ts` 以模拟时间做 120ms smoothstep 补间（仅 `live && !opts.levels`）；`Catalog.ts` 新增 `homePoses`；橘猫/暹罗 `back()` 收到 `duration - 100ms` 内并回各自基准；奶牛/布偶的结束姿态在最后 100ms 回到 `idle` / `hug`；布偶 k=4 在 2300–2450ms 用 `GardenLayout` 推导的变换回到庭院落脚点，未按分辨率写死补偿。
+- 验证：`npm test` 全过（20 项 Node 用例、320 组档位/伤害等）、`test:levels` 33 项 + 20 条路线、`test:archive` 29/29；`npm run release:wechat && npm run test:build` 22 项审计通过；`npm run art:verify` 通过；完整 `npm run test:wechat` 0 失败（报告 `outputs/Mimi/wechat-test/report-2026-12-15T11-58-32-633Z.json`）。已随 0.4.3 开发版上传。
+- 未实施：`back()` 内部收招过渡、布偶巨熊内部姿态切换、同猫/换猫/休憩过渡、休憩首尾挤压缩放、`tests/animation-continuity.cjs` 全量用例；P1 需继续。
+
+## 全游戏字体切换为猫啃糖圆体 · 2026-12-15 19:20–20:05（已随 0.4.3 开发版上传）
+
+- 用户要求：整个游戏字体替换为第三个候选「猫啃糖圆体」（MaoKen TangYuan；OFL 1.1，可商用）。主字体从 LXGW 文楷子集改为 `assets-wechat/fonts/mimi-rounded-subset.ttf`（family `MimiRoundedSubset`，normal 字重，74,020 B）。源字体缺 `·`(U+00B7)、`½`(U+00BD)、`−`(U+2212)，由已有 LXGW 文楷子集裁出这 3 个字形、缩放到 TangYuan 的 1024 UPM 后用 `fontTools.merge` 合并；最终子集 280/280 无缺字，name 表追加 LXGW 版权声明；报告 `subset-report.json` 记录 `missing_from_source_count=3`、`output_uncovered_count=0`、`merged_glyphs`。构建同时复制 `LICENSE-MaoKenTangYuan.txt` 与 `OFL-LXGWWenKai.txt`（两份 OFL 许可）。
+- 一并替换：浏览器预览与二十关页内嵌同一子集并以 normal 字重使用（`tools/preview.cjs` / `tools/browser.ts` / `tools/level-view.ts`；`#studio-archive` 故意保留系统字体供归档对比）；`tools/garden-atlas.cjs` 烘焙 `assets/art/garden.png` 时把工具名、「胜利」、「下一波」改为同一字体，随后用 `optimize-art.py --scheme B` 更新微信压缩图和 `manifest.json`。Cocos 加载页 `Label` 仍是引擎默认字体。
+- 字形检查与修正（用户两次反馈）：用户先指出工具名「乱」「锤」像缺笔，随后指出加粗后字大小仍不一致。复查确认：烘焙图集的工具名「重新打乱/猫爪锤/消一行/消一列」和「胜利/下一波」不在 `assets/scripts` 的字符串里，而原 `font-coverage.cjs` 只扫描 TypeScript 字面量，导致字体子集漏掉其中 6 个字（乱、锤、消、列、胜、利）。这些字在浏览器和微信用回退字体渲染，与 TangYuan 混排，所以看起来笔画不全、字号/字形不一致；不是 UI 框太小，也不是 TangYuan 源字体缺字（全字体与子集放大后轮廓完整）。改法：`tools/font-coverage.cjs` 从 `docs/ui/concepts/garden.html` 的工具名数组和 `garden-meters.js` 的「胜利」「下一波」提取烘焙文字并纳入子集扫描；重新生成 TangYuan 280 字符子集；`tests/session.cjs` 新增烘焙图集文字覆盖回归；`tools/garden-atlas.cjs` 把 `.tool`、`.next`、`.victory .award text` 的烘焙字重设为 `700`（浏览器合成加粗），重新烘焙 `assets/art/garden.png` 并重编码微信压缩图。另把 `Garden.ts` 的主界面分数/道具次数（原固定 Arial）也改为同一字体。
+- 浏览器回归：`npm test` 全过（20 项 Node 用例，含新增的烘焙图集文字覆盖回归；320 组档位/伤害、81 格触摸、四道具/满花、头像、技能背景、8 种布局）；`npm run test:archive` 29/29；`npm run test:levels` 33 项 + 20 条路线通过。最终浏览器实拍 `preview/garden/start.png` 与 `docs/wechat/evidence/font-specimen.png`（TangYuan 主字体行在首位）已更新；修复前后工具名对比见 `preview/font-compare/labels-before-after.png`。
+- 微信构建与审计：`npm run build:wechat && npm run test:build` 通过，构建审计 **22 项**（新增/改为校验 TangYuan 主字体与两份许可）；最终 280 字符字体 + 图集重建后再次通过：主包 **1.81 MiB** / art 分包 **8.64 MiB（22 张）** / 总包 **10.46 MiB**；字体 `fonts/mimi.ttf` 74,020 B。`npm run art:verify` 通过（garden 压缩图 PSNR 42.5/35.3，哈希与清单一致）。
+- 微信模拟器：`npm run test:wechat -- --garden-only` 在较早的 274 字符 TangYuan 构建上首轮全部通过（19 项：字体 `MimiRoundedSubset` 加载成功、`fontWeight` normal、安全区/胶囊、道具/满花/下一波、暂停/恢复、无错误、console 无 error；报告 `outputs/Mimi/wechat-test/report-2026-12-15T11-31-43-779Z.json`，实拍在 `outputs/Mimi/wechat-test/screens-2026-12-15T11-31-43-779Z/`）。补齐 6 个烘焙图集字、调整主界面数字与图集字重并重建后，0.4.3 构建（`build/wechatgame/fonts/mimi.ttf` 74,020 B，SHA-256 与当前子集一致）的完整 `npm run test:wechat` **118 项 0 失败**（报告 `outputs/Mimi/wechat-test/report-2026-12-15T11-58-32-633Z.json`；字体检查为 `MimiRoundedSubset`，并覆盖四猫×20 招、道具/满花、暂停、静音、布局、音频等）。最终浏览器实拍见 `preview/garden/start.png`，修复前后工具名对比见 `preview/font-compare/labels-before-after.png`。未做真机验收。
+- **0.4.3 开发版已于 2026-12-15 20:05 上传成功**（管理员确认，`execution_success`；回执 `outputs/Mimi/upload/upload-0.4.3.json`；描述「猫啃糖圆体、暹罗4-5背景与动画收招P0 0.4.3 开发版」；上传体积主包 1,896,084 B / art 9,067,206 B / 总包 10,963,290 B）。该版本连同并行会话的暹罗 4–5 背景、动画等改动一起保留，本次字体切换未回退其他会话改动；未设置体验版、未提审、未公开发布。字体方案与复现步骤见 [assets-wechat/fonts/README.md](../../assets-wechat/fonts/README.md)。
+
+## 暹罗猫小院第一轮 C · 2026-12-15（仅本地浏览器）
+
+[独立样件](../ui/siamese-v1/cycle/index.html)在 Chrome 和 Edge 默认本地文件权限下通过显示、触摸、自动行为、半速和逐帧检查。A 站姿与 B 睡姿回归通过。见[复测步骤](../ui/siamese-v1/cycle/README.md)。此次没有改动运行包，未运行微信开发者工具或真机测试。
+
+## 暹罗猫 4–5 重攻击背景全幅覆盖 · 2026-12-15 18:47–19:00
+
+- 用户反馈：暹罗猫 4–5 重攻击（k=1，「破空重扑」）有蓝色背景层，但只覆盖旧战斗窗口，边缘露出庭院底图。排查：四猫 4–5 中只有暹罗的 `heavy` 有背景罩层（`#173565`，alpha 0.175，原矩形 `0,77,520,282`）；橘猫、奶牛猫、布偶猫同档位只有角色与招式特效，没有背景替换。
+- 改法：`Game.ts` 的 `bleed` 条件扩展到 `k===1 && active===1`，`SunAndMoon.ts` 的 `heavy(t, bleed?)` 填充整段全幅区域；旧预览/归档/二十关和其他猫保持原状。详见 [skill-backdrop.md](../ui/skill-backdrop.md)。
+- 回归：`tests/skill-backdrop.cjs` 增加暹罗 k=1 顶部左/中/右像素断言（保留四猫 k=2/k=3）；`npm test` 全过（19 项 Node 用例、320 组档位/伤害、81 格触摸、四道具/满花、头像、技能背景、8 种布局）；`npm run test:archive` 29/29；`npm run test:levels` 33 项 + 20 条路线通过；`npm run release:wechat` 构建审计 21 项通过（主包 1.86 MiB / art 8.65 MiB / 总包 10.51 MiB）；完整 `npm run test:wechat` 0 失败（四猫×20 招、道具/满花/暂停/静音/字体/音频/无错误、9 张截图；报告 `outputs/Mimi/wechat-test/report-2026-12-15T10-54-41-387Z.json`）。
+- 已随 0.4.3 开发版上传（2026-12-15 20:05）。浏览器实拍见 [after-garden-cat1-k1.png](evidence/skill-backdrop/after-garden-cat1-k1.png)。
+
 ## 0.4.2 完整回归与开发版上传 · 2026-12-15 18:33–18:41
 
 - 构建：`npm run release:wechat`（Cocos Creator 3.8.8），版本 0.4.2；主包 1.86 MiB / art 分包 8.65 MiB（22 张）/ 总包 10.51 MiB；静态审计 21 项通过。

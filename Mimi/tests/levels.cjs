@@ -43,7 +43,9 @@ test('20 levels; box goals never pair with the owl', () => {
 routes.forEach((path, index) =>
   test('tap route clears level ' + (index + 1), () => {
     const { game, view, s, tap } = start(index);
+    assert.ok(levels[index].moves - path.length >= 8, 'level ' + (index + 1) + ' needs at least 8 spare moves');
     for (const i of path) {
+      assert.notEqual(piece(s.b[i]), 'owl', 'level ' + (index + 1) + ' route should not depend on the owl');
       tap(i);
       assert.ok(view.attack, 'level ' + (index + 1) + ' input ' + i);
       game.tick(3100);
@@ -85,7 +87,7 @@ basePaths.forEach((path, key) =>
     assert.equal(view.won, true);
     assert.equal(view.over, '');
     if (key === 5) {
-      assert.equal(s.moves, 0);
+      assert.equal(s.moves, 9);
       assert.equal(run.fishCount, 0);
     }
   })
@@ -117,7 +119,7 @@ test('rabbit area covers diagonals and only its own nine cells', () => {
   const { s, tap, run, view } = start(0);
   tap(28);
   assert.deepEqual(run.opened, [20, 38]);
-  assert.equal(s.moves, 7);
+  assert.equal(s.moves, 14);
   assert.deepEqual(view.attack.g, [18, 19, 27, 29, 36, 37]);
   assert(!s.b.some((id) => piece(id) === 'rabbit'));
 });
@@ -136,7 +138,7 @@ test('ice cracks in place, box is not tappable, rock splits fall', () => {
   const box = start(0);
   box.tap(20);
   assert(!box.view.attack);
-  assert.equal(box.s.moves, 8);
+  assert.equal(box.s.moves, 15);
   const rock = start(3),
     top = rock.s.b[4];
   rock.run.drop(rock.s, [76]);
@@ -158,7 +160,7 @@ test('last turn loss clears the queue and reset reproduces board', () => {
   assert.equal(s.moves, 0);
   game.init();
   assert.deepEqual(view.s.b, initial);
-  assert.equal(view.s.moves, 8);
+  assert.equal(view.s.moves, 15);
 });
 
 test('a dead board offers a pair without spending moves or shifting special pieces', () => {

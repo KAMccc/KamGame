@@ -2,7 +2,7 @@
 
 更新：2026-12-15。适用工程：`E:\KamGame\Mimi`（《喵了个咪 · 四猫出击》）；仓库：`KAMccc/KamGame` 的 `main`。迁移主体提交：`394c3f8`（`Add Cocos WeChat build for Mimi Four Paws`）。
 
-> **新会话从 [README 的本地开发交接](../../README.md#本地开发交接) 开始。** 当前由 Session.ts 负责对局，Game.ts 负责 Canvas 2D 绘制，Cocos 组件通过动态纹理上屏，NativeBoard 复用 81 个静止棋子/两个面板；[庭院主界面](../ui/README.md)已选定并接入。后续默认只做本地开发与验证。**最新上传开发版为 0.4.2（2026-12-15 18:41，含[普通猫可读头像](../ui/cat-faces.md)、猫爪锤九宫格）**；上传前完整微信模拟器回归 0 失败；二十关验证版与怪物原型仍在本地独立目录，未进微信包。下文记录迁移当时的 6×6 状态，现行验证以 README 和本地测试报告为准。
+> **新会话从 [README 的本地开发交接](../../README.md#本地开发交接) 开始。** 当前由 Session.ts 负责对局，Game.ts 负责 Canvas 2D 绘制，Cocos 组件通过动态纹理上屏，NativeBoard 复用 81 个静止棋子/两个面板；[庭院主界面](../ui/README.md)已选定并接入。后续默认只做本地开发与验证。**最新上传开发版为 0.4.3（2026-12-15 20:05，含猫啃糖圆体、[普通猫可读头像](../ui/cat-faces.md)、猫爪锤九宫格、[暹罗 4–5 背景全幅覆盖](../ui/skill-backdrop.md)与[动画收招/待机缩放 P0](../ui/animation-continuity.md)）**；上传前完整微信模拟器回归 0 失败；二十关验证版与怪物原型仍在本地独立目录，未进微信包。下文记录迁移当时的 6×6 状态，现行验证以 README 和本地测试报告为准。
 
 > **第一阶段变更（已纳入 0.3.0）**　下表及 §2 是迁移时的历史记录。当前回归见 [微信测试](wechat-test-report.md) 和 [逐招性能](performance-report.md)。对局逻辑已拆到 Session.ts，暂停不再持续上传，更新只在前台空闲且玩家确认后应用。
 
@@ -40,7 +40,7 @@
 
 - **渲染**：保留 Canvas 2D → `Texture2D.uploadData(canvas)` → 单 Sprite 动态纹理。微信端 `520×1024`（1x，每帧 2.13 MB 上传）；浏览器预览 `1040×2048`（2x）。Cocos 插屏已关闭，自带加载页显示 art 分包下载进度。
 - **安全区**：`Layout.ts` 将 520×1024 内容整体 fit 到 `safeArea`，顶部避开胶囊（`capsule.bottom+4`）。390×844 下内容 370.7×730 @ (9.65, 80)、scale 0.713；8 种机型比例单测通过。
-- **字体**：`wx.loadFont('fonts/mimi.ttf')` 加载 LXGW WenKai Medium 子集（133,112 B，`MimiKaiSubset`，274/274 字符，OFL 1.1 随包；失败回退系统 KaiTi/雅黑）。**新增文案必须重新生成字体子集**。
+- **字体**：`wx.loadFont('fonts/mimi.ttf')` 加载 MaoKen TangYuan（猫啃糖圆体）子集（74,020 B，`MimiRoundedSubset`，normal 字重，280/280 字符，OFL 1.1 随包；缺的 `·` `½` `−` 从 LXGW 子集合并，`LICENSE-MaoKenTangYuan.txt` 与 `OFL-LXGWWenKai.txt` 同包；失败回退系统 KaiTi/雅黑）。浏览器预览由 `tools/preview.cjs` 内嵌同一子集，`#studio-archive` 保留系统字体；**新增文案（含烘焙到图集的工具名/胜利/下一波）必须重新生成字体子集**。
 - **音频**：`wx.createWebAudioContext()`；首次触摸解锁；隐藏/中断 suspend，恢复 resume；静音状态写 `mimi.sound` 并跨重启保持。
 - **生命周期**：`onHide`/`onShow`/`onWindowResize`/音频中断；隐藏时跳过 tick/render/upload；恢复时重算布局；暂停状态不被自动解除；更新提示避开攻击中。
 - **系统能力**：`setKeepScreenOn`、`onMemoryWarning` + `triggerGC`、`getUpdateManager`、隐私钩子注册、`onError`/`onUnhandledRejection` 本地记录与 console。
@@ -103,7 +103,7 @@ Main.scene
 | `config/wechatgame.build.json` | AppID/竖屏/构建选项 | 改 AppID 后重构建并同步提审材料 |
 | `assets/art/` | 21 张源图 + `.meta` | 源图不要被压缩版覆盖；新增素材要有 `key.png` + meta |
 | `assets-wechat/art/` | B 方案构建用图（被 build 后处理替换进 native） | 改素材后重跑优化+验证+构建 |
-| `assets-wechat/fonts/` | 字体子集、OFL、子集脚本与备选字体 | 新文案必须重跑子集并检查 274 字符覆盖 |
+| `assets-wechat/fonts/` | TangYuan 主字体子集、备选字体、OFL、子集脚本 | 新文案必须重跑子集并检查 280 字符覆盖（含烘焙图集文字）；主字体缺字由 LXGW 子集补齐 |
 | `tools/build-wechat.cjs` | 一键构建 + 后处理 + 审计 | 构建前会尝试关 DevTools 窗口、清 build；清 `ELECTRON_RUN_AS_NODE` |
 | `tools/optimize-art.cjs/.py`、`verify-art.cjs/.py` | 素材压缩/验证 | 参数与映射见 `docs/wechat/asset-pipeline.md` |
 | `tools/wechat-test.cjs` + `wechat-cli.cjs` | 模拟器自动化；CLI 参数经 PowerShell 环境变量传递 | 读 `mimi.diag` 的契约见 §5；`mimi.trace` 存储只保留首条 |

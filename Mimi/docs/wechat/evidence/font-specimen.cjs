@@ -17,11 +17,11 @@ const exe = [
 
 const charset = JSON.parse(fs.readFileSync(path.join(__dirname, 'mimi-characters.json'), 'utf8')).unionForSubset.chars;
 const FONTS = [
-  { key: 'lxgw-normal', file: 'mimi-kai-medium-subset.ttf', family: 'MimiKaiSubset', weight: 'normal', label: 'LXGW WenKai Medium 子集 133KB（推荐；normal）' },
+  { key: 'tangyuan', file: 'mimi-rounded-subset.ttf', family: 'MimiRoundedSubset', weight: 'normal', label: '当前游戏字体：TangYuan 子集 74KB（280/280；· ½ − 已由 LXGW 补齐；normal）' },
+  { key: 'lxgw-normal', file: 'mimi-kai-medium-subset.ttf', family: 'MimiKaiSubset', weight: 'normal', label: '备选：LXGW WenKai Medium 子集 133KB（normal）' },
   { key: 'lxgw-bold', file: 'mimi-kai-medium-subset.ttf', family: 'MimiKaiSubset', weight: 'bold', label: 'LXGW WenKai Medium 子集（bold 合成测试）' },
-  { key: 'tangyuan', file: 'mimi-rounded-subset.ttf', family: 'MimiRoundedSubset', weight: 'normal', label: 'TangYuan 子集 70KB（缺 · ½ −，回退系统字体）' },
-  { key: 'zcool', file: 'mimi-playful-subset.ttf', family: 'MimiPlayfulSubset', weight: 'normal', label: 'ZCOOL KuaiLe 子集 39KB（缺 ½，回退系统字体）' },
-  { key: 'fallback', file: null, family: 'KaiTi, STKaiti, sans-serif', weight: 'bold', label: '系统字体栈回退：bold KaiTi, STKaiti, sans-serif（当前代码在 Windows 上的效果）' },
+  { key: 'zcool', file: 'mimi-playful-subset.ttf', family: 'MimiPlayfulSubset', weight: 'normal', label: '备选：ZCOOL KuaiLe 子集 39KB（缺 ½，回退系统字体）' },
+  { key: 'fallback', file: null, family: 'KaiTi, STKaiti, sans-serif', weight: 'bold', label: '系统字体栈回退（归档/加载失败时）：bold KaiTi, STKaiti, sans-serif' },
 ];
 
 const server = http.createServer((req, res) => {

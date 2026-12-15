@@ -1,0 +1,176 @@
+<!doctype html>
+<html lang="zh-CN">
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>金叶回廊 · 局内同款界面</title>
+  <style>
+    * {
+      box-sizing: border-box;
+    }
+    body {
+      margin: 0;
+      background: #2f2223;
+      color: #f6e3bd;
+      font:
+        15px system-ui,
+        sans-serif;
+    }
+    header,
+    main {
+      max-width: 1310px;
+      margin: auto;
+      padding: 0 2.4vw;
+    }
+    header {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 14px;
+      align-items: center;
+      padding-block: 21px;
+    }
+    h1 {
+      font-size: 21px;
+      letter-spacing: 1px;
+      margin: 0 auto 0 0;
+    }
+    select,
+    button {
+      border: 1px solid #d6cfbd;
+      background: #fffdf7;
+      color: #4b5648;
+      border-radius: 4px;
+      padding: 8px 14px;
+      cursor: pointer;
+      font: inherit;
+    }
+    button {
+      background: #965526;
+      color: white;
+      border-color: #965526;
+    }
+    button:hover {
+      background: #744220;
+    }
+    main {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 1.3vw;
+      justify-items: center;
+    }
+    figure {
+      margin: 0;
+      width: 100%;
+      max-width: min(390px, max(275px, calc((100dvh - 170px) * 390 / 844)));
+    }
+    iframe {
+      display: block;
+      width: 100%;
+      aspect-ratio: 390/844;
+      border: 0;
+      border-radius: 4px;
+      box-shadow:
+        0 0 0 1px #a5824b,
+        0 7px 18px #0004;
+    }
+    a {
+      display: block;
+      padding: 14px 4px;
+      text-decoration: none;
+      color: inherit;
+      font-weight: 700;
+      letter-spacing: 0.4px;
+    }
+    a:hover {
+      color: #f2bb60;
+    }
+    span {
+      float: right;
+      font-size: 16px;
+      color: #e9bb78;
+    }
+    small {
+      display: block;
+      font-weight: 400;
+      color: #d4bb8f;
+      margin-top: 5px;
+      font-size: 13px;
+    }
+    @media (max-width: 875px) {
+      main {
+        grid-template-columns: repeat(1, 1fr);
+        gap: 12px;
+      }
+    }
+    @media (max-width: 875px) {
+      main {
+        grid-template-columns: 1fr;
+      }
+      header {
+        justify-content: center;
+        gap: 10px;
+      }
+      h1 {
+        width: 100%;
+        text-align: center;
+      }
+      figure {
+        max-width: 390px;
+      }
+    }
+  </style>
+  <header>
+    <h1>金叶回廊 · 局内同款界面</h1>
+    <select aria-label="猫咪搭配">
+      <option value="01">橘猫 ＋ 暹罗猫</option>
+      <option value="02">橘猫 ＋ 奶牛猫</option>
+      <option value="03">橘猫 ＋ 布偶猫</option>
+      <option value="12">暹罗猫 ＋ 奶牛猫</option>
+      <option value="13">暹罗猫 ＋ 布偶猫</option>
+      <option value="23" selected>奶牛猫 ＋ 布偶猫</option>
+    </select>
+    <button>随机换一组</button>
+  </header>
+  <main></main>
+  <script>
+    const designs = [
+      ['猫爪小院', '沿用局内四枚道具按键和猫爪波次牌'],
+      ['枫糖手账', '琥珀色枫叶按钮和羊皮纸底栏'],
+      ['晴空宝石', '蓝色珐琅按钮和奶油圆牌'],
+    ];
+    const select = document.querySelector('select');
+    function refresh() {
+      document.querySelector('main').replaceChildren(
+        ...designs.map(([name, desc], i) => {
+          const fig = document.createElement('figure'),
+            key = ['D', 'E', 'F'][i];
+          const pair = select.value;
+          const link = 'scene.html?v=' + key + '#h1-' + pair;
+          fig.innerHTML =
+            '<iframe title="' +
+            name +
+            '" src="' +
+            link +
+            '"></iframe><figcaption><a href="' +
+            link +
+            '" target="_blank"><span>↗</span>' +
+            key +
+            '　' +
+            name +
+            '<small>' +
+            desc +
+            '</small></a></figcaption>';
+          return fig;
+        })
+      );
+    }
+    select.onchange = refresh;
+    document.querySelector('button').onclick = () => {
+      const rest = Array.from(select.options)
+
+        .filter((o) => !o.selected);
+      select.value = rest[Math.floor(Math.random() * rest.length)].value;
+      refresh();
+    };
+    refresh();
+  </script>
+</html>

@@ -17,12 +17,15 @@ import hashlib
 import json
 import shutil
 import subprocess
+import tempfile
 from datetime import date
 import sys
 from pathlib import Path
 
 from fontTools import subset
+from fontTools.merge import Merger
 from fontTools.ttLib import TTFont
+from fontTools.ttLib.scaleUpem import scale_upem
 
 HERE = Path(__file__).resolve().parent
 FONT_DIR = HERE.parent
@@ -71,7 +74,66 @@ def rename_font(font: TTFont, family: str) -> None:
             rec.string = value
 
 
-def subset_font(source: Path, output: Path, family: str, chars: list[str], allow_missing: bool = False) -> dict:
+def merge_missing_glyphs(target: TTFont, chars: list[str], fill_source: Path) -> tuple[TTFont, str]:
+    """Fill chars absent from target with glyphs from another OFL subset."""
+    fallback = TTFont(str(fill_source), recalcTimestamp=False, recalcBBoxes=False)
+    fallback_cmap = fallback.getBestCmap()
+    absent = [c for c in chars if ord(c) not in fallback_cmap]
+    if absent:
+        fallback.close()
+        target.close()
+        raise SystemExit(f"{fill_source.name}: missing replacement glyphs {absent!r}")
+    options = subset.Options()
+    options.name_IDs = ["*"]
+    options.name_languages = ["*"]
+    options.name_legacy = True
+    options.layout_features = []
+    options.recalc_bounds = False
+    options.recalc_timestamp = False
+    options.drop_tables += ["FFTM"]
+    options.notdef_outline = True
+    options.recommended_glyphs = False
+    worker = subset.Subsetter(options=options)
+    worker.populate(text="".join(chars))
+    worker.subset(fallback)
+    target_upem = target["head"].unitsPerEm
+    if fallback["head"].unitsPerEm != target_upem:
+        scale_upem(fallback, target_upem)
+    fill_copyright = fallback["name"].getDebugName(0) or ""
+    with tempfile.TemporaryDirectory() as tmp:
+        target_path = Path(tmp) / "target.ttf"
+        fill_path = Path(tmp) / "fill.ttf"
+        target.save(str(target_path))
+        fallback.save(str(fill_path))
+        target.close()
+        fallback.close()
+        merged = Merger().merge([str(target_path), str(fill_path)])
+    if fill_copyright:
+        notice = "\n\n[LXGW WenKai merged glyphs]\n" + fill_copyright
+        for rec in merged["name"].names:
+            # Legacy Mac/GB name records cannot encode every CJK notice; use
+            # Unicode platform records (and Windows UTF-16 records) instead.
+            if rec.nameID != 0 or not (
+                rec.platformID == 0 or (rec.platformID == 3 and rec.platEncID in (0, 1, 10))
+            ):
+                continue
+            try:
+                current = rec.toUnicode()
+            except UnicodeDecodeError:
+                continue
+            if fill_copyright not in current:
+                rec.string = current + notice
+    return merged, fill_copyright
+
+
+def subset_font(
+    source: Path,
+    output: Path,
+    family: str,
+    chars: list[str],
+    allow_missing: bool = False,
+    fill_missing_from: Path | None = None,
+) -> dict:
     font = TTFont(str(source), recalcTimestamp=False, recalcBBoxes=False)
     original_cmap = set(font.getBestCmap())
     missing = [c for c in chars if ord(c) not in original_cmap]
@@ -89,6 +151,21 @@ def subset_font(source: Path, output: Path, family: str, chars: list[str], allow
     worker.populate(text="".join(chars))
     worker.subset(font)
     rename_font(font, family)
+    filled = None
+    if missing and fill_missing_from is not None:
+        if not fill_missing_from.exists():
+            font.close()
+            raise SystemExit(
+                f"missing fill font for {source.name}: {fill_missing_from} "
+                "(generate the LXGW subset first or point to an existing one)"
+            )
+        font, _ = merge_missing_glyphs(font, missing, fill_missing_from)
+        rename_font(font, family)
+        filled = {
+            "from": fill_missing_from.name,
+            "from_sha256": sha256(fill_missing_from),
+            "chars": "".join(missing),
+        }
     output.parent.mkdir(parents=True, exist_ok=True)
     font.save(str(output), reorderTables=True)
     font.close()
@@ -110,6 +187,9 @@ def subset_font(source: Path, output: Path, family: str, chars: list[str], allow
         "requested_chars": len(chars),
         "missing_from_source": "".join(missing),
         "missing_from_source_count": len(missing),
+        "output_uncovered": "".join(lost),
+        "output_uncovered_count": len(lost),
+        "merged_glyphs": filled,
         "output_cmap_size": len(result_cmap),
     }
 
@@ -125,6 +205,13 @@ def main() -> None:
     out_dir = Path(args.out)
     out_dir.mkdir(parents=True, exist_ok=True)
     chars, character_data = required_chars()
+    report_file = out_dir / "subset-report.json"
+    previous_fonts = []
+    if report_file.exists():
+        try:
+            previous_fonts = json.loads(report_file.read_text(encoding="utf-8")).get("fonts", [])
+        except (OSError, ValueError):
+            previous_fonts = []
     report = {"generatedAt": date.today().isoformat(), "charset": {"count": len(chars), "chars": "".join(chars)}, "fonts": []}
 
     jobs = []
@@ -150,8 +237,9 @@ def main() -> None:
                 family="MimiRoundedSubset",
                 license=OLD_FONTS / "TangYuan/LICENSE.txt",
                 license_out=out_dir / "LICENSE-MaoKenTangYuan.txt",
-                note="MaoKen TangYuan beta0.12 subset; rounded style; source lacks U+00B7, U+00BD, U+2212 (system fallback will supply them).",
-                allow_missing=True,
+                note="MaoKen TangYuan beta0.12 subset; rounded style; glyphs missing from the source (U+00B7, U+00BD, U+2212) are merged from the LXGW WenKai subset under OFL 1.1.",
+                allow_missing=False,
+                fill_missing_from=out_dir / "mimi-kai-medium-subset.ttf",
             )
         )
     if not args.skip_zcool:
@@ -179,7 +267,14 @@ def main() -> None:
                     "(or pass --skip-lxgw)."
                 )
             raise SystemExit(f"missing source font: {job['source']}{hint}")
-        info = subset_font(job["source"], job["output"], job["family"], chars, job["allow_missing"])
+        info = subset_font(
+            job["source"],
+            job["output"],
+            job["family"],
+            chars,
+            job["allow_missing"],
+            job.get("fill_missing_from"),
+        )
         if job["license"].resolve() != job["license_out"].resolve():
             shutil.copyfile(job["license"], job["license_out"])
         info["license_in"] = str(job["license"])
@@ -187,13 +282,24 @@ def main() -> None:
         info["license_sha256"] = sha256(job["license_out"])
         info["note"] = job["note"]
         report["fonts"].append(info)
-        print(json.dumps(info, ensure_ascii=False, indent=2))
+        # Windows consoles may not encode symbols such as U+00BD; keep the log ASCII-safe.
+        print(json.dumps(info, ensure_ascii=True, indent=2))
+
+    # Keep entries of skipped fonts so the report still describes every subset.
+    generated = {entry["output"] for entry in report["fonts"]}
+    for old in previous_fonts:
+        if old.get("output") in generated:
+            continue
+        old.setdefault("output_uncovered", old.get("missing_from_source", ""))
+        old.setdefault("output_uncovered_count", old.get("missing_from_source_count", 0))
+        report["fonts"].append(old)
 
     # Character list for audit/regeneration.
     (out_dir / "mimi-characters.json").write_text(json.dumps(character_data, ensure_ascii=False, indent=2), encoding="utf-8")
     (out_dir / "charset.txt").write_text(
         f"Mimi WeChat font subset charset ({date.today().isoformat()})\n"
-        f"required-from-scripts={len(character_data['unionForSubset']['chars'])}\n"
+        f"required-from-scripts+art={len(character_data['unionForSubset']['chars'])}\n"
+        f"baked-art-texts={' / '.join(character_data.get('bakedArtTexts', []))}\n"
         f"with-ASCII+punctuation={len(chars)}\n\n"
         + "".join(chars)
         + "\n",

@@ -1,4 +1,4 @@
-import { marks } from './Catalog';
+import { durations, homePoses, marks } from './Catalog';
 import type { Stage } from './Animation';
 export function sunAndMoon(state: Stage) {
   const {
@@ -107,18 +107,26 @@ export function sunAndMoon(state: Stage) {
     });
   }
   function back(t, start, x, orangeCat = false, duration = 300) {
-    const u = zone(t, start, start + duration),
-      X = mix(x, 123, u),
+    const garden = state.gardenMain;
+    const home = homePoses[orangeCat ? 0 : 1];
+    const total = state.attack && garden ? durations[state.attack.cat][state.attack.k] : Infinity;
+    const end = garden ? Math.min(start + duration, total - 100) : start + duration;
+    const span = Math.max(1, end - start);
+    const u = zone(t, start, start + span),
+      X = mix(x, garden ? home.x : 123, u),
       y = sin(Math.PI * u);
-    oval(X, 345, 69 - y * 27, 6, '#895a3536');
+    oval(X, garden ? home.y : 345, 69 - y * 27, 6, '#895a3536');
     if (u > 0.92) {
-      if (orangeCat) tiger(1, 123, 345);
+      if (garden) {
+        if (orangeCat) tiger(0, home.x, home.y);
+        else sprite(0, home.x, home.y);
+      } else if (orangeCat) tiger(1, 123, 345);
       else sprite(5, 123, 345);
       return;
     }
     if (orangeCat) tiger(2, X, 343 - 67 * y, 0.86, true, -0.17 + 0.42 * u);
     else sprite(3, X, 285 - 66 * y, 0.82, true, -0.18 + 0.41 * u);
-    dust(t - start - duration * 0.83, 139, 84, -1);
+    dust(t - start - span * 0.83, 139, 84, -1);
   }
 
   function quick(t) {
@@ -168,7 +176,9 @@ export function sunAndMoon(state: Stage) {
       c.fill();
     }
   }
-  function heavy(t) {
+  // The blue veil is the only 4-5 attack backdrop; garden mode passes the
+  // full-width bleed rect so it reaches the top and both screen edges.
+  function heavy(t, bleed?: [number, number, number, number]) {
     const age = t - 468;
     dust(t - 125, 87, 125, -1);
     if (t > 710) {
@@ -206,7 +216,8 @@ export function sunAndMoon(state: Stage) {
     const light = gate(t, 112, 586, 100);
     alpha(0.175 * light, () => {
       c.fillStyle = '#173565';
-      c.fillRect(0, 77, 520, 282);
+      const r = bleed || [0, 77, 520, 282];
+      c.fillRect(r[0], r[1], r[2], r[3]);
     });
     oval(x, 345, y < 286 ? 48 : 68, 6, '#83603844');
     if (t >= 320 && t < 558) {
@@ -232,12 +243,14 @@ export function sunAndMoon(state: Stage) {
     }
   }
   function fishCast(t) {
+    const hx = state.gardenMain ? homePoses[1].x : 123,
+      hy = state.gardenMain ? homePoses[1].y : 345;
     const a = gate(t, 49, 1120, 154);
     alpha(a, () => {
       halo(122, 239, 115, '#7cdaff');
       sigil(127, 333, 100, t * 0.002, 0.18);
     });
-    if (t < 91 || t > 1130) sprite(0, 123, 345);
+    if (t < 91 || t > 1130) sprite(0, hx, hy);
     else if (t < 320 || t > 963) magic(1, 117, 345);
     else magic(2, 129, 237 - 16 * sin((t - 320) * 0.006));
     for (let j = 0; j < 3; j++) {
@@ -416,6 +429,7 @@ export function sunAndMoon(state: Stage) {
     if (t < 118) sprite(1, 121, 345);
     else if (t < 1850) magic(1, 124, 344);
     else if (t < 2070) sprite(5, 123, 345);
+    else if (state.gardenMain) sprite(0, homePoses[1].x, homePoses[1].y);
     else sprite(0, 123, 345);
   }
   function flame(t, x, y, w) {
