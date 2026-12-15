@@ -66,9 +66,9 @@ require('./run.cjs')(async (p) => {
     await capture('start-' + width);
     await p.touchscreen.tap(...(await ui(148, 'tools', 30)));
     await p.touchscreen.tap(...(await grid(80)));
-    assert.deepEqual(await p.evaluate(() => attack.g), [80]);
+    assert.deepEqual(await p.evaluate(() => attack.g), [70, 71, 79, 80]);
     await advance(3000);
-    assert.equal(await p.evaluate(() => s.hp), 59);
+    assert.equal(await p.evaluate(() => s.hp), 56);
   }
   console.log('Garden: pointer drag, next wave and resize with bottom-right hammer OK');
 });

@@ -46,13 +46,16 @@
 
 ## 代码与测试约定
 
-- 五关棋盘用 `tools/level-view.ts` 缓存普通猫头像，显示目标标志和伙伴动效。特殊棋子见[源图、提示词和打图集流程](docs/ui/level-pieces/README.md)，仅五关页面内嵌 `tools/level-pieces.png`。保留冰框透空区域与伙伴圆章分层。切换显示不应改变棋局。测试 `tests/level-readability.cjs` 包含第五关五种棋子同盘对比、6/7 纸箱盘面、灰度、近似色觉模拟与减少动态效果检查，随 `npm run test:levels` 执行。
+- 普通猫可读头像由共享 `assets/scripts/FaceCache.ts`（`readableFaces`：512×128 图集、108/128 头像、alpha 0.87、身份色留白）生成：主界面 Canvas、微信 `NativeBoard` 与二十关预览共用同一张图集；旧预览/归档与关卡「原版」保留全脸。详见 [cat-faces.md](docs/ui/cat-faces.md)，回归 `tests/cat-faces.cjs` 随 `npm test` 执行。
+- 二十关棋盘用共享 `FaceCache` 的普通猫头像，由 `tools/level-view.ts` 显示目标标志和伙伴动效。特殊棋子见[源图、提示词和打图集流程](docs/ui/level-pieces/README.md)，仅关卡页面内嵌 `tools/level-pieces.png`。纸箱使用无底板的独立图块，冰块是覆盖整颗棋子的半透明冻结层，小鱼干与水浪底座共用一张图；伙伴保留紫底金边圆章。切换显示不应改变棋局。测试 `tests/level-readability.cjs` 包含第五关五种棋子同盘对比、6/7 纸箱盘面、灰度、近似色觉模拟与减少动态效果检查，随 `npm run test:levels` 执行。
 
-- [庭院五关验证版](docs/design/garden-levels.md)单独用 `npm run preview:levels` 与 `npm run test:levels`。关卡规则在 Levels.ts，普通庭院不传 LevelView。特殊格包含负数 ID，不可直接当作四猫图集索引。当前使用本地预览视图，尚未在微信启用。怪物仅负责表现，[并行制作约定](docs/design/monster-brief.md)列出独立目录与接入边界。
+- [庭院二十关验证版](docs/design/garden-levels.md)单独用 `npm run preview:levels` 与 `npm run test:levels`。1–5 关保留原数据；拆箱关只给兔子，不放猫头鹰。猫头鹰点一次即从场上现有猫种里随机清一种，使用棋盘种子推进，不保留“先选中、再选猫”的状态。二十关保持自由切关，不加解锁和存档。关卡规则在 Levels.ts，普通庭院不传 LevelView。特殊格包含负数 ID，不可直接当作四猫图集索引。当前使用本地预览视图，尚未在微信启用。怪物仅负责表现，[并行制作约定](docs/design/monster-brief.md)列出独立目录与接入边界。
 
 - 迭代[棋盘消除手感升级](docs/ui/clear-feedback.md)时，先看 ClearFeedback.ts 的时序和五档参数、ClearDrawing.ts 的粒子与数量。保持棋盘时间独立于换猫延迟。用 `npm run preview:clear` 对比关键帧，`npm run test:clear` 检查声音与画面，改动后同步参数说明和验收记录。
 
 - 2026-12-15 已选定并接入[庭院主界面](docs/ui/README.md)。9×9 静止棋子和上下操作栏由 NativeBoard.ts 内的原生节点显示，攻击、提示、遮罩由 Canvas 合成。保持 Board、Grid、GardenLayout、Session 的绘制和输入坐标一致。用 `npm run preview:garden` 检查道具与胜利。
+
+- 猫爪锤（道具 1）由 `Board.ts` 的 `toolCells` 返回目标格周围的 3×3，棋盘边缘裁剪；瞄准高亮和落下结算共用该函数。清除格数沿用现有强制出招规则计算档位和伤害。回归断言见 `tests/session.cjs`、`tests/host.cjs`、`tests/game.cjs`、`tests/garden.cjs` 和 `tools/wechat-test.cjs`。
 
 - 浏览器预览与微信共用 `Session.ts`（对局、输入、预览和命中，不依赖绘制）与 `Game.ts`（Canvas 画面和待机）；`tools/browser.ts` 走 esbuild，不经过 Cocos；`FourPaws.ts` 管理 Cocos/wx 宿主和原生棋盘，游戏核心不依赖 DOM/wx。
 - 开发/体验环境（`envVersion` develop/trial）才暴露 `__MIMI__` 与 `mimi.diag` 诊断通道、轮询 `mimi.cmd`；**release 环境不暴露、不轮询**。`createGame({dev:false})` 只返回 `clickAt/press/aim/release/cancelAim/resize/tick/render/init/setSound/isPaused/canPromptUpdate`，不返回 `inspect/debug/key/currentAttack`。正式版更新必须通过 canPromptUpdate 判断并等待玩家确认。暂停遮罩只画一次，恢复前台和布局变化时重绘。
@@ -77,7 +80,7 @@
 
 ## 未完成/待用户确认（截至 2026-12-15）
 
-- 开发体验版 **0.2.0 已于 2026-12-15 10:30 上传成功**（管理员确认，`outputs/Mimi/upload/upload-0.2.0.json`）；预览已推送并生成二维码（`outputs/Mimi/preview/mimi-preview-qr.png`，25 分钟有效，过期重跑 `npm run preview:qr`）。仍待用户真机体验与反馈。
+- 开发体验版最新已上传为 **0.4.1**（2026-12-15 17:44，管理员确认，`outputs/Mimi/upload/upload-0.4.1.json`；历史 0.4.0/0.3.0/0.2.0 回执同在 `outputs/Mimi/upload/`）。本地工作区为 **0.4.2**（普通猫可读头像、猫爪锤九宫格、二十关验证版），已构建与浏览器回归，**尚未上传**；准备上传前需重跑完整微信回归。旧预览码（17:44 版）已过期，需重新生成才对应最新构建。
 - 真机性能与体验数据（需用户扫码）；开发者工具模拟器与桌面浏览器数据不能替代。
 - 正式名称（旧名「喵了个喵咪呀」vs「喵了个咪 · 四猫出击」）、AppID 复用、主体/类目/适龄/变现/备案/隐私策略。
 - 提审所需的游戏内标题、健康游戏忠告/适龄提示与备案首图：当前构建首屏无游戏标题/启动页（Cocos 插屏已关闭），是否新增 release 启动页/标题需用户确认（属视觉变更）。详见 `docs/wechat/release-runbook.md`。

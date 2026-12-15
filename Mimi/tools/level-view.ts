@@ -2,10 +2,11 @@ import type { LevelView } from '../assets/scripts/Game';
 import type { GardenLayout } from '../assets/scripts/GardenLayout';
 import { CLEAR } from '../assets/scripts/ClearFeedback';
 import { LevelRun, levels, piece, type Piece } from '../assets/scripts/Levels';
-import { CELL, cx, cy, LEFT, TOP, EDGE, paintTile } from '../assets/scripts/Grid';
+import { CELL, cx, cy, LEFT, TOP, EDGE } from '../assets/scripts/Grid';
 import type { Art } from '../assets/scripts/Art';
 import { col } from '../assets/scripts/Board';
 import { ellipse, roundRect } from '../assets/scripts/Drawing';
+import { readableFaces } from '../assets/scripts/FaceCache';
 
 type Ctx = CanvasRenderingContext2D;
 const cream = '#fff5d6',
@@ -56,24 +57,16 @@ function paintPiece(c: Ctx, sheet: HTMLImageElement, id: Exclude<Icon, 'rock'>, 
     const n = frames[key];
     c.drawImage(sheet, (n % 3) * 160, Math.floor(n / 3) * 160, 160, 160, -w / 2, dy - h / 2, w, h);
   };
-  const { shape, rect, oval } = brush(c);
+  const { oval } = brush(c);
   if (id === 'box') {
-    rect(-27, -27, 54, 54, 7, '#4f2333');
     stamp('box', 53, 52);
   } else if (id === 'ice') {
-    // The window is transparent so the underlying cat stays part of the colour group.
+    // One translucent frost layer over the whole cat tile; the cat underneath can still change.
     stamp('ice', 56, 56);
   } else if (id === 'fish') {
-    shape([-26, -19, -20, -26, 20, -26, 26, -19, 26, 12, 0, 26, -26, 12], '#087879', '#123142', 2.5);
-    shape([-26, 11, -26, -19, -20, -26, 20, -26, 26, -19, 0, 0], '#51e4cd');
-    shape([-20, -26, 20, -26, 15, -21, -16, -21], '#dafff1');
-    shape([-26, 11, 0, 20, 0, 26], '#28c4b0');
-    shape([-22, -17, -17, -22, 17, -22, 22, -17, 22, 9, 0, 22, -22, 9], '#064354', '#affeeb', 1.6);
-    shape([-21, -16, -16, -21, 16, -21, 21, -16, 21, -10, -21, 4], '#096767');
-    shape([-8, 11, 0, 16, 8, 11], '', '#ffffcd', 3.6);
-    c.translate(0, bob - 5);
-    c.rotate(0.32);
-    stamp('fish', 42, 37);
+    // The fish and its wave base are one atlas image; the whole tile keeps the gentle idle bob.
+    c.translate(0, bob);
+    stamp('fish', 56, 56);
   } else {
     oval(0, 0, 26.8, 26.8, '#36183e');
     stamp('socket', 55, 55);
@@ -184,38 +177,46 @@ function drawIcon(c: Ctx, id: Icon, x: number, y: number, size: number, sheet?: 
   }
   c.restore();
 }
-// Cache the original four faces once, leaving a wider band of their identifying colours.
-function softFaces(art: Art) {
-  const sheet = document.createElement('canvas');
-  sheet.width = 512;
-  sheet.height = 128;
-  const c = sheet.getContext('2d')!;
-  c.imageSmoothingQuality = 'high';
-  const { rect } = brush(c);
-  for (const [id, fill] of ['#ffbc60', '#8ecdee', '#bbd76f', '#ff9db8'].entries()) {
-    const x = id * 128;
-    rect(x + 3, 3, 122, 122, 28, fill);
-    c.globalAlpha = 0.87;
-    paintTile(c, art, id, x + 10, 10, 108, 108);
-    c.globalAlpha = 1;
-  }
-  return sheet;
-}
 const tips = [
   '消除纸箱上下左右的猫，拆光纸箱',
   '冰猫消一次解冻，再消才掉落',
   '消除鱼干下方的猫，让鱼干落到底',
   '石块隔开猫咪，连消 5 只起伤害翻倍',
   '收齐 3 条鱼追加 30 点，也可直接打满',
+  '兔子炸九格，猫头鹰随机清一种猫',
+  '消除纸箱旁的猫，或用兔子炸九格',
+  '先拆鱼干下的纸箱，鱼干才会落底',
+  '收齐 3 条鱼追加 25 点，也可直接打满',
+  '4 条鱼分在三道，收齐全部鱼干',
+  '石梁冰柱挡路，连消 5 只伤害翻倍',
+  '纸箱成阵，点兔子一次拆开多只',
+  '点兔子或猫头鹰，破开冰框里的冰',
+  '中间一列叠着两条鱼，分两次落底',
+  '兔子在城内，先拆上方再清四周',
+  '两道各叠两条鱼，先清下方纸箱',
+  '18 格冰层成十字，先攒同色大连',
+  '收齐 3 条鱼追加 40 点，也可直接打满',
+  '先让兔子拆一片，再连续消纸箱',
+  '收齐 3 条鱼追加 40 点，也可直接打满',
 ];
-const names = ['拆纸箱', '破冰', '收鱼干', '伤害', '伤害'];
-const marks: Icon[] = ['box', 'ice', 'fish', 'rock', 'fish'];
+const goalNames: Record<string, string> = {
+  boxes: '拆纸箱',
+  ice: '破冰',
+  fish: '收鱼干',
+  damage: '伤害',
+};
+const goalMarks: Record<string, Icon> = { boxes: 'box', ice: 'ice', fish: 'fish', damage: 'rock' };
 function rowY(g: GardenLayout) {
   return (g.grid + 379 + g.foot - 46) / 2;
 }
 export function createLevelView(art: Art, sheet: HTMLImageElement): LevelView & { toggle(): void } {
   const run = new LevelRun();
-  const faces = softFaces(art);
+  const faces = readableFaces((w, h) => {
+    const cv = document.createElement('canvas');
+    cv.width = w;
+    cv.height = h;
+    return cv;
+  }, art);
   const reduced = window.matchMedia('(prefers-reduced-motion: reduce)');
   let focus = true,
     clock = 0,
@@ -252,14 +253,13 @@ export function createLevelView(art: Art, sheet: HTMLImageElement): LevelView & 
           (ice && goal === 'ice' && run.ice.size === 1) ||
           (kind === 'fish' && run.level.fish.length - run.fishCount === 1);
         if (!partner && !last) return;
-        const { shape, oval, rect } = brush(c);
+        const { shape, rect } = brush(c);
         c.save();
         c.translate(x, y);
         c.scale(w / 54, w / 54);
         c.lineJoin = 'round';
         c.lineCap = 'round';
         if (partner) {
-          if (run.selected === i) oval(0, 0, 24, 24, '#ffffff17', '#79ffff', 5);
           const u = motion ? (1 + Math.sin(clock * 0.004)) / 2 : 0.5;
           c.translate(19, -19);
           c.scale(0.57 + u * 0.15, 0.57 + u * 0.15);
@@ -272,7 +272,6 @@ export function createLevelView(art: Art, sheet: HTMLImageElement): LevelView & 
         return;
       }
       if (kind) icon(c, kind, x, y, w);
-      if (run.selected === i) brush(c).rect(x - 24, y - 24, 48, 48, 12, '#fffacd40', '#fff479', 5);
       if (run.ice.has(i) || (t >= 0 && t < CLEAR.drop && run.cracked.includes(i))) icon(c, 'ice', x, y, w);
     },
     effects(c, t) {
@@ -326,7 +325,7 @@ export function createLevelView(art: Art, sheet: HTMLImageElement): LevelView & 
         done = s.max - s.hp,
         y = rowY(g);
       const elapsed = attack ? now - attack.t : -1;
-      if (lastGoal >= 0 && !attack && !won && !over && run.selected < 0) {
+      if (lastGoal >= 0 && !attack && !won && !over) {
         // One pointer, on the task object only. It never chooses a move for the player.
         const wave = motion ? Math.sin(now * 0.0036) : 0;
         c.save();
@@ -346,28 +345,27 @@ export function createLevelView(art: Art, sheet: HTMLImageElement): LevelView & 
       rect(276, g.hud + 4, 103, 38, 18, s.moves > 2 ? '#376a53' : '#ac422b', '#ffe088', 2.5);
       text('剩 ' + s.moves + ' 步', 328, g.hud + 24, 18, cream);
       rect(8, g.grid + 380, 374, g.foot - (g.grid + 380), 18, '#fff2ce', '#be7438', 2);
-      const first = run.level.goal !== 'damage';
-      if (first || run.level.bonus) icon(c, marks[k], 29, y, 29);
+      const goal = run.level.goal;
+      const showMark = goal !== 'damage' || !!run.level.bonus;
+      if (showMark) icon(c, run.level.bonus ? 'fish' : goalMarks[goal], 29, y, 29);
       const fishCount = run.fishCount - (attack && elapsed < 490 ? run.caught.length : 0);
       const progress = run.level.bonus
         ? '鱼 ' + fishCount + '/' + run.level.fish.length
-        : names[k] + ' ' + done + '/' + s.max;
-      text(progress, k === 3 ? 66 : 83, y, 14.5, '#963e20');
+        : goalNames[goal] + ' ' + done + '/' + s.max;
+      text(progress, showMark ? 83 : 66, y, 14.5, '#963e20');
       const hint = run.shuffled ? '没有相邻组合，已自动补出一组' : tips[k];
       const owl = s.b.some((id) => piece(id) === 'owl');
       const rabbit = s.b.some((id) => piece(id) === 'rabbit');
       const bonus = run.bonus && (!attack || attack.hits.every((h) => h.done));
       const action = bonus
         ? '鱼干集齐，追加 ' + run.bonus + ' 点伤害！'
-        : run.selected >= 0
-          ? '点一只猫清同色，再点猫头鹰取消'
-          : owl && rabbit
-            ? '猫头鹰清同色 · 兔子炸九格'
-            : owl
-              ? '点猫头鹰，再点一种猫全消'
-              : rabbit
-                ? '点兔子，炸开周围九格'
-                : '';
+        : owl && rabbit
+          ? '随机清一种猫 · 兔子炸九格'
+          : owl
+            ? '点猫头鹰，随机清光一种猫'
+            : rabbit
+              ? '点兔子，炸开周围九格'
+              : '';
       text(hint, 248, y - (action ? 9 : 0), 13.2, '#53402d');
       if (action) text(action, 248, y + 9, 13, bonus ? '#b54120' : '#703c87');
       const by = g.foot - 24;
@@ -401,17 +399,17 @@ export function createLevelView(art: Art, sheet: HTMLImageElement): LevelView & 
         rect(35, mid - 95, 320, 190, 26, '#fff1cb', '#ac5c26', 3);
         rect(41, mid - 89, 308, 178, 22, '', '#eec580', 2);
         text(
-          won ? (k === 4 ? '挑战成功！' : '庭院守住啦') : '还差一点',
+          won ? ((k + 1) % 5 === 0 ? '挑战成功！' : '庭院守住啦') : '还差一点',
           195,
           mid - 52,
           28,
           won ? '#296248' : '#a33f25'
         );
-        text(names[k] + '  ' + done + ' / ' + s.max + '     剩余 ' + s.moves + ' 步', 195, mid - 10, 18);
+        text(goalNames[goal] + '  ' + done + ' / ' + s.max + '     剩余 ' + s.moves + ' 步', 195, mid - 10, 18);
         for (const j of [0, 1]) {
           const x = 126 + 138 * j;
           rect(x - 60, mid + 22, 120, 45, 19, j ? '#336b4f' : '#a15b30', '#f3bd6a');
-          text(j ? (k === 4 ? '回到首关' : '下一关') : '再试一次', x, mid + 45, 18, cream);
+          text(j ? (k === levels.length - 1 ? '回到首关' : '下一关') : '再试一次', x, mid + 45, 18, cream);
         }
       }
       c.restore();

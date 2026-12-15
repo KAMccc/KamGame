@@ -1,5 +1,19 @@
 # 微信开发者工具模拟器自动化回归报告
 
+## 猫爪锤九宫格 · 2026-12-15
+
+- 用户要求：猫爪锤从只敲目标一格改为敲掉九宫格。
+- 改法：`Board.ts` 的 `toolCells(1, i)` 返回目标格周围 3×3 的格子，棋盘边缘按现有格子裁剪；目标格猫咪照常出招，清除格数沿用现有强制出招规则计算档位和伤害（中心 9 格为 8–9 档、18 点，角上 4 格为 4–5 档、4 点）。道具次数不变，瞄准高亮与落下结算共用该函数。
+- 回归：`npm test` 全过（19 项 Node 用例，含新增九宫格与边缘裁剪断言；320 组档位/伤害、81 格触摸、四道具/满花等）；`npm run test:archive` 29/29；`npm run build:wechat && npm run test:build` 静态审计 21 项通过（主包 1.86 MiB / art 8.65 MiB / 总包 10.51 MiB）；`npm run test:wechat -- --garden-only` 功能项全部通过：锤击右下角 4 格使进度 60→56，随后行/列/行/列依次为 56→38→20→2→0，满花与下一波正常。唯一失败项 `fresh screenshot paused` 是 DevTools 截图缓存返回 `garden-win` 重复帧（历史已知现象），不是玩法或运行时错误。
+- 本次改动仅在本地开发与验证；本会话未执行上传、提审或公开发布。
+
+## 普通猫头像可读性实装 · 本地 0.4.2（未上传） · 2026-12-15 17:50–18:20
+
+- 用户设计：普通猫头像缩小约 16%、降低明暗反差、增加颜色留白（对照图见 [design-comparison.png](evidence/cat-faces/design-comparison.png)）。改法：共享 [FaceCache.ts](../../assets/scripts/FaceCache.ts) 生成 512×128 图集（每猫 128，头像 108、alpha 0.87、圆角身份底色 `#ffbc60/#8ecdee/#bbd76f/#ff9db8`）；主界面 Canvas（`Game.ts` 的 `ownFaces`）、微信原生棋盘（`NativeBoard.ts`）与二十关页（`tools/level-view.ts`）共用；旧预览/归档与关卡「原版」保留全脸。只改普通猫头像，棋局/输入/时序/特殊棋子/20 招不变。
+- 浏览器：新增 [tests/cat-faces.cjs](../../tests/cat-faces.cjs)（随 `npm test`）校验图集与主界面四猫渲染像素；`npm test` 全过（含锤九宫格、头像、技能背景、19 项 Node 用例）、`npm run test:levels` 33 项 + 20 条路线、`npm run test:archive` 29/29；构建审计 21 项（主包 1.86 MiB / art 8.65 MiB / 总包 10.51 MiB）。
+- 微信 0.4.2：主界面实拍 [wechat-main.jpg](evidence/cat-faces/wechat-main.jpg) 可见原生棋盘已换成 108/128 小头像与更宽身份色带；攻击与道具抽验正常。18:03–18:13 两次全量回归均在预览阶段被并行会话的外部棋盘点击/重新构建打断（`mimi.diag.trace` 可见外部点击与项目窗口关闭），未取得完整结果，**不记作 0.4.2 全量通过**；最近完整结果为 0.4.1 的 118/120。并行会话的 0.4.2 `--garden-only` 功能项通过（仅 paused 截图缓存重拍失败，见上一节）。本地 0.4.2 尚未上传；上传前应重跑完整模拟器回归。
+- 文档与证据：[cat-faces.md](../ui/cat-faces.md)、[evidence/cat-faces/](evidence/cat-faces/)（设计对照、修复前后棋盘、浏览器与微信实拍）。
+
 ## 技能大背景全幅覆盖修复 · 0.4.1 · 2026-12-15 17:35–17:44
 
 - 用户反馈：庭院主界面释放 4 技能（8–9 只，k=3）时，上方背景只覆盖旧战斗窗口，顶部安全区、HUD 上方和两侧露出庭院底图（反馈原图见[证据](evidence/skill-backdrop/reported-before.png)）。根因是 `Game.ts` 沿用旧裁剪 `rect(0,77,520,281)`，`duo.backdrop` / `sky` / 橘猫火焰渐变只填充该矩形；3 技能（k=2）同样存在，一并修复。
@@ -21,13 +35,13 @@
 - 范围说明：**五关验证版（`GardenLevels`）与怪物原型（`battle-monsters`）未进入 0.4.0 微信包**；五关仍只在浏览器启用。真机、iOS 静音/中断、切后台/来电、弱网等未在模拟器验证。
 - 环境：微信开发者工具 2.02.2608070（构建后重启一次恢复 CLI 服务），基础库 3.18.2，iPhone 12/13 390×844，`envVersion=develop`。截图分辨率 149×321 为当时 DevTools 窗口大小；细节以[浏览器实拍](../ui/garden-start.png)对照。
 
-## 庭院五关 · 2026-12-15 · 浏览器独立验证
+## 庭院二十关 · 2026-12-15 · 浏览器独立验证
 
-[特殊棋子对照](../../preview/levels/pieces.png)取自第 5 关开局画布。上排从实绘格位放大，下排同一开局按 V 切换。检查纸箱、冰块、鱼干、兔子、猫头鹰五个格位各自有变化，切回后画面一致。另见[灰度图](../../preview/levels/pieces-gray.png)和[近似色觉模拟](../../preview/levels/pieces-colour.png)。五关 HTML 内嵌 23 张图，普通庭院仍为 22 张。图集生成时校验六个部件留白和冰框透明中心。
+[特殊棋子对照](../../preview/levels/pieces.png)取自第 5 关开局画布。上排从实绘格位放大，下排同一开局按 V 切换。检查纸箱、冰块、鱼干、兔子、猫头鹰五个格位各自有变化，切回后画面一致。另见[灰度图](../../preview/levels/pieces-gray.png)和[近似色觉模拟](../../preview/levels/pieces-colour.png)。二十关 HTML 内嵌 23 张图，普通庭院仍为 22 张。图集生成时校验部件边缘留白，以及整格冰层中心的半透明、外沿实度和雪花可见度。
 
 棋盘视觉复核使用[同盘对照](../../preview/levels/comparison.png)检查第 7 行第 3 列纸箱和第 4 行第 2 列兔子。复原格位只用于渲染，真实回放另见[第一关剩余一箱](../../preview/levels/last-box.png)。测试切换前后棋盘、步数与时钟不变，切回后同帧像素一致；减少动态效果下推进时钟，静止棋盘不变。另看[灰度](../../preview/levels/grayscale.png)与[近似色觉模拟](../../preview/levels/colour-check.png)。未测真实手机上的长时间视觉疲劳。
 
-[规则与入口](../design/garden-levels.md)。新增 `npm run test:levels`，覆盖五关六条无伙伴解、两种特殊棋子、最后一步胜负、重试复现、死盘恢复与 500 局随机操作。Chrome 模拟触摸逐关回放，核对 390×844、320×568、360×640、430×932 布局，另用真实帧循环检查兔子触发。第五关同一开局收齐鱼干 11 步过，零鱼干 12 步过。浏览器图见[收集](../../preview/levels/won-3.png)、[追加伤害](../../preview/levels/fish-hit.png)、[短屏选猫](../../preview/levels/owl-320.png)。旧庭院和战斗回归另跑 `npm test`、`npm run test:archive`。五关未启用微信入口，本轮没有微信构建、模拟器或真机测试。下文微信结果属于此前版本。
+[规则与入口](../design/garden-levels.md)。`npm run test:levels` 的 Node 用例现为 33 项：二十关各有一条可复现点击路线、猫头鹰单击后按棋盘种子随机清一种猫、拆箱关不配猫头鹰、原五关无伙伴路线与鱼奖/零鱼关、最后一步胜负、兔子范围、死盘恢复与 500 局随机操作。Chrome 模拟触摸逐关回放二十关路线，并检查自由切关、第 20 关回到第 1 关、失败重试、随机猫头鹰、暂停和 390×844、320×568、360×640、430×932 布局。浏览器图见[收集](../../preview/levels/won-3.png)、[追加伤害](../../preview/levels/fish-hit.png)、[短屏猫头鹰](../../preview/levels/owl-320.png)。特殊棋子已换用新图集：纸箱去掉旧深色底板，冰块改为覆盖整颗棋子的半透明冻结层，小鱼干与水浪底座合成一张图，白兔和猫头鹰保持原样；`node tools/level-atlas.cjs` 重新生成图集并检查部件留白、冰块中心透明度、外沿实度和雪花可见度。`npm test`、归档对比 29/29 通过。二十关未启用微信入口，本轮没有微信构建、模拟器或真机测试。下文微信结果属于此前版本。
 
 ## 庭院版 · 2026-12-15 · 仅本地
 

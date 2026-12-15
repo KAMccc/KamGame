@@ -7,6 +7,7 @@ import { CELL_COUNT, options, group, toolCells } from './Board';
 import { CLEAR, dropOffset } from './ClearFeedback';
 import { drawSelection, drawBurst } from './ClearDrawing';
 import { CELL, EDGE, LEFT, TOP, cx, cy, gridX, gridY, PREVIEW_SCALE, paintTile } from './Grid';
+import { readableFaces } from './FaceCache';
 import { createSession, Attack } from './Session';
 import { Art } from './Art';
 import { InkPath, clip, roundRect, ellipse } from './Drawing';
@@ -90,6 +91,9 @@ export function createGame(
   let layout = opts.garden;
   const main = () => !!layout && state.free && !state.showing;
   const garden = layout ? gardenView(c, A.garden, state, makeCanvas, font, opts.panels) : null;
+  // Readable ordinary-cat faces for the main garden board (Canvas + native
+  // Cocos tiles). Archive and level pages keep their own sources.
+  const ownFaces = layout && !opts.levels ? readableFaces(makeCanvas, A) : undefined;
   // Some Canvas 2D implementations (older iOS WKWebView) ignore the CSS filter
   // property. Probe once and omit the flash if unavailable.
   const supportsFilter = (() => {
@@ -571,7 +575,7 @@ export function createGame(
   const tileX = (i) => gridX(cx(i), state.showing),
     tileY = (i) => gridY(cy(i), state.showing);
   function tile(id, x, y, w, h) {
-    const faces = opts.levels?.faces;
+    const faces = opts.levels?.faces ?? ownFaces;
     if (faces) c.drawImage(faces, 128 * id, 0, 128, 128, x, y, w, h);
     else if (main()) c.drawImage(A.garden, 2 * (10 + 80 * id), 1636, 128, 128, x, y, w, h);
     else paintTile(c, A, id, x, y, w, h);
@@ -975,7 +979,14 @@ export function createGame(
     key: session.key,
     currentAttack: () => state.attack,
     inspect() {
-      return { ...state, layout, rest: duo.rests.state(), options: options(state.s), level: opts.levels?.run };
+      return {
+        ...state,
+        layout,
+        rest: duo.rests.state(),
+        options: options(state.s),
+        level: opts.levels?.run,
+        faces: opts.levels?.faces ?? ownFaces,
+      };
     },
     resting() {
       return duo.rests.state().which >= 0;

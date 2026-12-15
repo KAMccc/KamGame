@@ -19,7 +19,7 @@ new Function(
     format: 'cjs',
   }).outputFiles[0].text
 )(mod, mod.exports);
-const { LevelRun, levels, createSession, options, damage, cx, cy, piece, ids } = mod.exports;
+const { LevelRun, levels, createSession, options, damage, cx, cy, piece, ids, randomUnit } = mod.exports;
 
 function start(index) {
   const run = new LevelRun();
@@ -30,8 +30,35 @@ function start(index) {
     s = view.s;
   return { run, game, view, s, tap: (i) => game.clickAt(cx(i), cy(i)) };
 }
-routes.forEach((path, key) =>
-  test('no partner clear, route ' + (key + 1), () => {
+
+test('20 levels; box goals never pair with the owl', () => {
+  assert.equal(levels.length, 20);
+  levels.forEach((level, i) => {
+    if (level.goal !== 'boxes') return;
+    assert.equal(level.owl, undefined, 'box level ' + (i + 1) + ' has an owl');
+    assert.notEqual(level.rabbit, undefined, 'box level ' + (i + 1) + ' needs a rabbit');
+  });
+});
+
+routes.forEach((path, index) =>
+  test('tap route clears level ' + (index + 1), () => {
+    const { game, view, s, tap } = start(index);
+    for (const i of path) {
+      tap(i);
+      assert.ok(view.attack, 'level ' + (index + 1) + ' input ' + i);
+      game.tick(3100);
+    }
+    assert.equal(view.won, true, 'level ' + (index + 1));
+    assert.equal(view.over, '');
+    assert.equal(s.moves, levels[index].moves - path.length);
+  })
+);
+
+// The original no-partner routes, plus the two level-5 endings, keep the
+// per-step damage/bonus assertions from the five-level validation.
+const basePaths = [...routes.slice(0, 5), routes.l5NoFish];
+basePaths.forEach((path, key) =>
+  test('no partner clear, base route ' + (key + 1), () => {
     const { run, game, view, s, tap } = start(Math.min(key, 4));
     let totalBonus = 0;
     for (const i of path) {
@@ -63,28 +90,29 @@ routes.forEach((path, key) =>
     }
   })
 );
-test('owl selection cancels, ignores rock and clears chosen face once', () => {
-  const { s, tap, run, view, game } = start(3),
-    before = s.b.slice();
+
+test('owl immediately picks a seeded random face and clears every cat of it', () => {
+  const { s, tap, run, view, game } = start(3);
+  const before = s.b.slice(),
+    moves = s.moves;
+  const present = [0, 1, 2, 3].filter((cat) => before.includes(cat));
+  const probe = { seed: s.seed };
+  const unit = randomUnit(probe);
+  const expected = present[Math.floor(unit * present.length)];
   tap(52);
-  tap(13);
-  assert.equal(run.selected, 52);
-  tap(52);
-  assert.equal(run.selected, -1);
-  assert.deepEqual(s.b, before);
-  assert.equal(s.moves, 9);
-  tap(52);
-  tap(0);
+  assert.ok(view.attack);
+  assert.equal(view.attack.cat, expected);
   assert.deepEqual(
     view.attack.g,
-    ids.filter((i) => before[i] === before[0])
+    ids.filter((i) => before[i] === expected)
   );
-  assert.equal(view.attack.cat, before[0]);
-  assert.equal(s.moves, 8);
-  assert(!s.b.some((id) => piece(id) === 'owl'));
+  assert.equal(run.used, 52);
+  assert.equal(s.moves, moves - 1);
+  assert.equal('selected' in run, false);
   game.tick(3100);
-  assert.equal(run.selected, -1);
+  assert(!s.b.some((id) => piece(id) === 'owl'));
 });
+
 test('rabbit area covers diagonals and only its own nine cells', () => {
   const { s, tap, run, view } = start(0);
   tap(28);
@@ -93,6 +121,7 @@ test('rabbit area covers diagonals and only its own nine cells', () => {
   assert.deepEqual(view.attack.g, [18, 19, 27, 29, 36, 37]);
   assert(!s.b.some((id) => piece(id) === 'rabbit'));
 });
+
 test('ice cracks in place, box is not tappable, rock splits fall', () => {
   const ice = start(1);
   ice.tap(37);
@@ -114,6 +143,7 @@ test('ice cracks in place, box is not tappable, rock splits fall', () => {
   assert.equal(rock.s.b[4], top);
   assert(rock.run.spawned.has(76));
 });
+
 test('last turn loss clears the queue and reset reproduces board', () => {
   const { game, view, s, tap } = start(0),
     initial = s.b.slice();
@@ -130,16 +160,19 @@ test('last turn loss clears the queue and reset reproduces board', () => {
   assert.deepEqual(view.s.b, initial);
   assert.equal(view.s.moves, 8);
 });
+
 test('a dead board offers a pair without spending moves or shifting special pieces', () => {
   const { run, s } = start(4);
-  s.b = s.b.map((v, i) => v < 0 ? v : i % 4);
-  const before = s.b.slice(), moves = s.moves;
+  s.b = s.b.map((v, i) => (v < 0 ? v : i % 4));
+  const before = s.b.slice(),
+    moves = s.moves;
   assert.equal(options(s).length, 0);
   run.ensurePlayable(s);
   assert(options(s).length);
   assert.equal(s.moves, moves);
   for (const i of ids) if (before[i] < 0) assert.equal(s.b[i], before[i]);
 });
+
 test('500 runs keep negative IDs unique, fixed obstacles and fish conserved', () => {
   let seed = 91;
   for (let round = 0; round < 500; round++) {

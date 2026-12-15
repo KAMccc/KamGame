@@ -1,6 +1,6 @@
 # 《喵了个咪 · 四猫出击》灰毛团与纸箱精制作提示词
 
-请在本机 E:/KamGame/Mimi 的 Cocos Creator 3.8.8 + TypeScript 工程内，分步制作两种战斗怪物。先读 [本地交接](../../README.md)、[协作约定](../../AGENTS.md)、[迁移记录](../wechat/migration-handoff.md)、[实装界面](../ui/README.md) 和 [五关验证说明](garden-levels.md)，检查当前 Git 状态。保留工作区已有的全部修改和新文件。旧 Godot 工程、FourPaws 和其他游戏都不改。
+请在本机 E:/KamGame/Mimi 的 Cocos Creator 3.8.8 + TypeScript 工程内，分步制作两种战斗怪物。先读 [本地交接](../../README.md)、[协作约定](../../AGENTS.md)、[迁移记录](../wechat/migration-handoff.md)、[实装界面](../ui/README.md) 和 [关卡验证说明](garden-levels.md)，检查当前 Git 状态。保留工作区已有的全部修改和新文件。旧 Godot 工程、FourPaws 和其他游戏都不改。
 
 ## 先看画面和动作
 
@@ -17,4 +17,3 @@
 2. 新模块、源图、预览入口和说明使用各自独立目录，例如 assets/scripts/monsters、assets/monsters、tools/monsters、docs/monsters。独立预览可以用 node tools/monsters/preview.cjs 构建。勿覆盖棋盘会话的文件，避免同时编辑 Game.ts、Session.ts、Garden.ts、Levels.ts、Art.ts、FourPaws.ts、package.json、tools/browser.ts、tools/preview.cjs 和根交接文档。先验证独立产物并说明最终接入点。
 3. 输出可用的 TypeScript 绘制接口。建议由宿主传入怪物类型、对局时间、脚底位置、缩放、旋转、命中后经过时间、当前攻击档位、目标完成度和退场进度。不要另起独立对局时钟，不要写入对局状态或占用棋盘随机数。保持当前暂停冻结、橘猫挑空、布偶终极抱起期间隐藏本体的时序。注意既有抱起插画是否内含灰毛团，若有请标明如何替换，避免纸箱精突然变成灰毛团。
 4. 报告已验证内容、接入所需资产、增量体积、接口和遗留问题。只做本地开发，不上传、不生成二维码、不推送手机预览、不发布、不推送 GitHub。
-

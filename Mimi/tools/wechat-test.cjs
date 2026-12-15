@@ -305,9 +305,9 @@ function check(name, ok, detail) {
       const count=selected.state.stock[tool];
       await tapRetry(...gridPoint(cell),'use booster '+tool,d=>d.state.stock[tool]===count-1);
       const result=await waitDiag('resolve booster',d=>!d.state.attack);
-      remaining=Math.max(0,remaining-(tool===1?1:18));
+      remaining=Math.max(0,remaining-(tool===1?4:18));
       check('booster '+tool+' on cell '+cell,result.state.hp===remaining&&result.state.tool===-1,result.state.hp);
-      if(remaining===23)results.shots.push(await shot('garden-mid'));
+      if(remaining===20)results.shots.push(await shot('garden-mid'));
     }
     const win=await waitDiag('garden win',d=>d.state.won);
     check('full bloom wins',win.state.hp===0,win.state.stock);

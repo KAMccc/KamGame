@@ -121,3 +121,14 @@ test('9x9 edges, row seams, components and refill origins', () => {
   assert.equal(from[0], -9);
   assert.equal(from[79], 79);
 });
+
+test('hammer clears the 3x3 around its target and clips at board edges', () => {
+  const { toolCells } = mod.exports;
+  assert.deepEqual(toolCells(1, 40), [30, 31, 32, 39, 40, 41, 48, 49, 50]);
+  assert.deepEqual(toolCells(1, 0), [0, 1, 9, 10]);
+  assert.deepEqual(toolCells(1, 4), [3, 4, 5, 12, 13, 14]);
+  assert.deepEqual(toolCells(1, 80), [70, 71, 79, 80]);
+  assert.deepEqual(toolCells(2, 40), [36, 37, 38, 39, 40, 41, 42, 43, 44]);
+  assert.deepEqual(toolCells(3, 40), [4, 13, 22, 31, 40, 49, 58, 67, 76]);
+  assert.deepEqual(toolCells(1, -1), []);
+});

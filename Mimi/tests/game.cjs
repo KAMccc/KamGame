@@ -89,7 +89,7 @@ require('./run.cjs')(async (p, url) => {
   await evaluate('mimi.press(cx(0),cy(0));mimi.aim(cx(80),cy(80));render();mimi.cancelAim()');
   assert.deepEqual(await evaluate('[mimi.inspect().target,mimi.inspect().stock[1],attack]'), [-1, 3, null]);
   await input(80);
-  assert.deepEqual(await evaluate('attack.g'), [80]);
+  assert.deepEqual(await evaluate('attack.g'), [70, 71, 79, 80]);
   await step(90);
   await step(3000);
   await use(2);
@@ -100,7 +100,7 @@ require('./run.cjs')(async (p, url) => {
   await input(0);
   assert.deepEqual(await evaluate('attack.g'), [0, 9, 18, 27, 36, 45, 54, 63, 72]);
   await step(3100);
-  assert.deepEqual(await evaluate('[s.hp,mimi.inspect().stock]'), [23, [0, 2, 1, 1]]);
+  assert.deepEqual(await evaluate('[s.hp,mimi.inspect().stock]'), [20, [0, 2, 1, 1]]);
   await use(2);
   await input(80);
   await step(3100);

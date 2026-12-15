@@ -3,6 +3,7 @@ import { ids } from './Board';
 import { CELL, cx, cy } from './Grid';
 import type { GardenLayout } from './GardenLayout';
 import type { Art } from './Art';
+import { readableFaces } from './FaceCache';
 
 // Fixed positions in FourPaws' centered UI space. One upload for all four faces.
 export class NativeBoard {
@@ -12,21 +13,16 @@ export class NativeBoard {
   private cells: Sprite[] = [];
 
   constructor(parent: Node, art: Art, surface: (w: number, h: number) => HTMLCanvasElement) {
-    const size = CELL - 2,
-      pitch = size * 2 + 4;
-    const sheet = surface(pitch * 4, pitch);
-    const c = sheet.getContext('2d')!;
-    c.scale(2, 2);
-    for (let id = 0; id < 4; id++) {
-      const x = (id * pitch) / 2 + 1;
-      c.drawImage(art.garden, (10 + 80 * id) * 2, 1636, 128, 128, x, 1, size, size);
-    }
+    const size = CELL - 2;
+    // Same readable face sheet as the browser board: 108/128 avatar, lower
+    // contrast and a wider identity-colour band for normal cats.
+    const sheet = readableFaces(surface, art);
     this.texture.reset({ width: sheet.width, height: sheet.height });
     this.texture.uploadData(sheet);
     for (let id = 0; id < 4; id++) {
       const frame = new SpriteFrame();
       frame.texture = this.texture;
-      frame.rect = new Rect(id * pitch + 2, 2, size * 2, size * 2);
+      frame.rect = new Rect(id * 128, 0, 128, 128);
       frame.packable = false;
       this.frames.push(frame);
     }

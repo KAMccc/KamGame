@@ -1,4 +1,4 @@
-import { Board, SIDE, ids, row, col, options, fresh, randomCat, group } from './Board';
+import { Board, SIDE, ids, row, col, options, fresh, randomCat, group, randomUnit } from './Board';
 
 type Goal = 'boxes' | 'ice' | 'fish' | 'damage';
 export interface Level {
@@ -62,6 +62,172 @@ export const levels: Level[] = [
     owl: 80,
     rabbit: 41,
   },
+  {
+    seed: 3,
+    moves: 10,
+    goal: 'ice',
+    boxes: [],
+    ice: [20, 21, 29, 30, 40, 41, 49, 50, 60, 61, 69, 70],
+    fish: [],
+    rocks: [],
+    owl: 23,
+    rabbit: 39,
+  },
+  {
+    seed: 19,
+    moves: 10,
+    goal: 'boxes',
+    boxes: [21, 22, 23, 29, 33, 38, 42, 47, 51, 56, 57, 58],
+    ice: [31, 40, 49],
+    fish: [],
+    rocks: [13, 67],
+    rabbit: 30,
+  },
+  {
+    seed: 5,
+    moves: 11,
+    goal: 'fish',
+    boxes: [46, 50, 61],
+    ice: [45, 53],
+    fish: [28, 32, 43],
+    rocks: [13, 17, 31, 35, 47, 51, 67],
+    rabbit: 49,
+  },
+  {
+    seed: 2,
+    moves: 10,
+    goal: 'damage',
+    damage: 130,
+    bonus: 25,
+    boxes: [37, 40, 43],
+    ice: [46, 49, 52],
+    fish: [28, 31, 34],
+    rocks: [20, 29, 38, 47, 56, 24, 33, 42, 51, 60],
+    owl: 76,
+    rabbit: 39,
+  },
+  {
+    seed: 6,
+    moves: 12,
+    goal: 'fish',
+    boxes: [48, 50, 61],
+    ice: [57, 59, 70],
+    fish: [23, 39, 41, 43],
+    rocks: [10, 11, 17, 28, 34, 46, 64],
+    owl: 12,
+    rabbit: 49,
+  },
+  {
+    seed: 4,
+    moves: 11,
+    goal: 'damage',
+    damage: 150,
+    boxes: [],
+    ice: [32, 41, 50],
+    fish: [],
+    rocks: [29, 30, 31, 33, 34, 35, 47, 48, 49, 51, 52, 53],
+    owl: 76,
+    rabbit: 59,
+  },
+  {
+    seed: 1,
+    moves: 11,
+    goal: 'boxes',
+    boxes: [20, 21, 23, 24, 30, 31, 32, 41, 48, 49, 50, 56, 58, 60],
+    ice: [22, 28, 34, 38, 42, 52],
+    fish: [],
+    rocks: [14, 26, 68, 74],
+    rabbit: 40,
+  },
+  {
+    seed: 3,
+    moves: 11,
+    goal: 'ice',
+    boxes: [31, 41],
+    ice: [20, 21, 22, 23, 24, 29, 33, 38, 42, 47, 51, 56, 57, 58, 59, 60],
+    fish: [],
+    rocks: [13, 67],
+    owl: 40,
+    rabbit: 49,
+  },
+  {
+    seed: 5,
+    moves: 12,
+    goal: 'fish',
+    boxes: [55, 61, 67],
+    ice: [18, 26, 72],
+    fish: [22, 49, 37, 43],
+    rocks: [13, 45, 53, 80],
+    rabbit: 56,
+  },
+  {
+    seed: 17,
+    moves: 12,
+    goal: 'boxes',
+    boxes: [20, 21, 22, 23, 24, 29, 33, 38, 42, 47, 51, 56, 57, 58, 59, 60],
+    ice: [30, 32, 40, 49],
+    fish: [],
+    rocks: [28, 34, 46, 52],
+    rabbit: 31,
+  },
+  {
+    seed: 6,
+    moves: 12,
+    goal: 'fish',
+    boxes: [56, 60],
+    ice: [65, 69],
+    fish: [20, 47, 24, 51],
+    rocks: [9, 17, 30, 32, 48, 50, 75, 77],
+    owl: 13,
+    rabbit: 57,
+  },
+  {
+    seed: 9,
+    moves: 12,
+    goal: 'ice',
+    boxes: [28, 34],
+    ice: [12, 13, 14, 21, 22, 23, 37, 38, 39, 40, 41, 42, 48, 49, 50, 57, 58, 59],
+    fish: [],
+    rocks: [18, 26, 54, 62],
+    owl: 4,
+    rabbit: 67,
+  },
+  {
+    seed: 6,
+    moves: 12,
+    goal: 'damage',
+    damage: 170,
+    bonus: 40,
+    boxes: [30, 32, 49],
+    ice: [48, 50, 58],
+    fish: [21, 23, 40],
+    rocks: [20, 24, 29, 33, 36, 44, 45, 53],
+    owl: 76,
+    rabbit: 39,
+  },
+  {
+    seed: 9,
+    moves: 12,
+    goal: 'boxes',
+    boxes: [22, 31, 38, 39, 40, 41, 42, 49, 20, 24, 56, 60, 66, 68, 36, 44, 58, 74],
+    ice: [13, 15, 67, 69],
+    fish: [],
+    rocks: [0, 8, 72, 80],
+    rabbit: 30,
+  },
+  {
+    seed: 8,
+    moves: 12,
+    goal: 'damage',
+    damage: 200,
+    bonus: 40,
+    boxes: [31, 39, 40, 41, 56],
+    ice: [48, 49, 50, 58, 60],
+    fish: [22, 30, 32],
+    rocks: [18, 26, 36, 44, 54, 62, 74, 78],
+    owl: 12,
+    rabbit: 67,
+  },
 ];
 
 export type Piece = 'box' | 'rock' | 'fish' | 'owl' | 'rabbit';
@@ -90,7 +256,6 @@ export class LevelRun {
   boxCount = 0;
   bonus = 0;
   shuffled = false;
-  selected = -1;
   used = -1;
   action: Piece | undefined;
   reset(s: Board) {
@@ -115,7 +280,7 @@ export class LevelRun {
     for (const f of l.fish)
       if (l.rocks.some((r) => col(r) === col(f) && r > f)) throw Error('Blocked fish exit');
     this.ice = new Set(l.ice);
-    this.selected = this.used = -1;
+    this.used = -1;
     this.action = undefined;
     this.fishCount = this.boxCount = 0;
     this.begin();
@@ -155,15 +320,14 @@ export class LevelRun {
     this.action = undefined;
     const kind = piece(s.b[i]);
     if (kind === 'owl') {
-      this.selected = this.selected === i ? -1 : i;
-      return;
-    }
-    if (this.selected >= 0) {
-      if (s.b[i] < 0) return;
-      this.used = this.selected;
-      this.selected = -1;
+      const colors = [0, 1, 2, 3].filter((cat) => s.b.includes(cat));
+      if (!colors.length) return;
+      const cat = colors[Math.floor(randomUnit(s) * colors.length)];
+      const target = ids.find((j) => s.b[j] === cat);
+      if (target === undefined) return;
+      this.used = i;
       this.action = 'owl';
-      return { i, cells: ids.filter((j) => s.b[j] === s.b[i]) };
+      return { i: target, cells: ids.filter((j) => s.b[j] === cat) };
     }
     if (kind === 'rabbit') {
       const cells = this.area(i).filter((j) => s.b[j] >= 0);

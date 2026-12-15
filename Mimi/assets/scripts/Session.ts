@@ -365,7 +365,7 @@ export function createSession(opts: SessionOptions = {}) {
     if (attack || paused || over || won || (levels && (!s.moves || !s.hp || !ids.includes(i)))) return;
     const plan = levels?.resolve(s, i);
     if (levels && !plan) {
-      if (levels.selected >= 0 || s.b[i] < 0) return;
+      if (s.b[i] < 0) return;
       wrong = i;
       badtime = now;
       return;

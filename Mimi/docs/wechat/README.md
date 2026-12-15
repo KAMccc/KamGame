@@ -19,7 +19,9 @@
 
 ## 一句话现状
 
-0.4.1 开发版使用 Cocos Creator 3.8.8，包含[庭院主界面](../ui/README.md)、9×9 棋盘、四种道具、满花胜利、[消除手感升级](../ui/clear-feedback.md)和[3/4 技能大背景全幅覆盖修复](../ui/skill-backdrop.md)。**主包 1.86 MiB / art 分包 8.65 MiB（22 张）/ 总包 10.50 MiB**（微信限制主包 ≤4 MiB、总包 ≤30 MiB）。浏览器 `npm test`（含四猫 k=2/k=3 背景像素回归）、`npm run test:levels`、`npm run test:archive` 通过；微信开发者工具模拟器（390×844，基础库 3.18.2）全量回归 118/120（2 项仅截图缓存重复；功能全过），`--garden-only` 19/19 并补拍满花/暂停，另冻结实拍 k=2/k=3 全幅背景；20 招 50–56 FPS、每招 1 次长帧，逐招数据见 [性能报告](performance-report.md)。**0.4.1 已于 2026-12-15 17:44 上传开发版**（管理员确认）；五关验证版与怪物原型未进微信包，仅本地/浏览器。真机体验与性能待用户确认；正式提审/公开发布尚未执行，需先完成 [materials-request.md](materials-request.md) 中的确认项。
+0.4.1 开发版使用 Cocos Creator 3.8.8，包含[庭院主界面](../ui/README.md)、9×9 棋盘、四种道具、满花胜利、[消除手感升级](../ui/clear-feedback.md)和[3/4 技能大背景全幅覆盖修复](../ui/skill-backdrop.md)。**主包 1.86 MiB / art 分包 8.65 MiB（22 张）/ 总包 10.50 MiB**（微信限制主包 ≤4 MiB、总包 ≤30 MiB）。浏览器 `npm test`（含四猫 k=2/k=3 背景像素回归）、`npm run test:levels`、`npm run test:archive` 通过；微信开发者工具模拟器（390×844，基础库 3.18.2）全量回归 118/120（2 项仅截图缓存重复；功能全过），`--garden-only` 19/19 并补拍满花/暂停，另冻结实拍 k=2/k=3 全幅背景；20 招 50–56 FPS、每招 1 次长帧，逐招数据见 [性能报告](performance-report.md)。**0.4.1 已于 2026-12-15 17:44 上传开发版**（管理员确认）；二十关验证版与怪物原型未进微信包，仅本地/浏览器。真机体验与性能待用户确认；正式提审/公开发布尚未执行，需先完成 [materials-request.md](materials-request.md) 中的确认项。
+
+**本地 0.4.2（未上传）**：新增[普通猫可读头像](../ui/cat-faces.md)（主界面/微信原生棋盘/二十关共用 `FaceCache`）、猫爪锤九宫格与二十关验证版（仅浏览器）；构建 1.86 MiB 主包 / 10.51 MiB 总包，`npm test`、`test:levels`、`test:archive`、`test:build` 通过；微信主界面实拍见[证据](evidence/cat-faces/wechat-main.jpg)。全量模拟器回归本次因并行会话占用模拟器/重建而未完整重跑；上传前需重新执行。
 
 ## 已实测的关键工程问题（防止回归）
 

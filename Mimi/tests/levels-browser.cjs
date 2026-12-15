@@ -32,7 +32,7 @@ require('./run.cjs')(async (p, url) => {
   };
   const ui = (x, section = 'foot', dy = -24) => tap(-1, x, section, dy);
   const check = (expr) => p.evaluate(expr);
-  for (let k = 0; k < 5; k++) {
+  for (let k = 0; k < 20; k++) {
     assert.equal(await check('s.round'), k + 1);
     await shot('stage-' + (k + 1));
     if (k === 4) await comparePieces(p, dir);
@@ -60,16 +60,23 @@ require('./run.cjs')(async (p, url) => {
     }
     if (k === 1 || k === 4) {
       const owl = k === 1 ? 52 : 80;
+      const moves = await check('s.moves');
       await tap(owl);
-      await shot('owl-' + k);
-      assert.equal(await check('mimi.inspect().level.selected'), owl);
-      await tap(owl);
-      assert.equal(await check('mimi.inspect().level.selected'), -1);
-      await tap(owl);
-      await tap(0);
-      assert.equal(await check('attack.k'), 4);
+      assert(await check('!!attack'), 'owl should fire on the first tap');
+      const cat = await check('attack.cat');
+      assert(
+        [0, 1, 2, 3].includes(cat) && initial.includes(cat),
+        'owl should choose a face present on the board'
+      );
+      assert.deepEqual(
+        await check('attack.g'),
+        initial.flatMap((v, i) => (v === cat ? [i] : []))
+      );
+      assert.equal(await check('s.moves'), moves - 1);
+      assert.equal(await check('mimi.inspect().level.used'), owl);
+      assert.equal(await check("'selected' in mimi.inspect().level"), false);
       await frame(260);
-      await shot('stars-' + k);
+      await shot('owl-' + k);
       await frame(3000);
       await ui(195);
       assert.deepEqual(await check('s.b'), initial);
@@ -96,13 +103,8 @@ require('./run.cjs')(async (p, url) => {
     await ui(264, 'grid', 230);
   }
   assert.equal(await check('s.round'), 1);
-  await ui(74);
-  for (const i of routes[5]) {
-    await tap(i);
-    await frame(3200);
-  }
-  assert(await check('mimi.inspect().won && s.moves===0 && mimi.inspect().level.fishCount===0'));
-  await ui(264, 'grid', 230);
+
+  // Losing on the first level, then retrying from the result dialog.
   for (let i = 0; i < 8; i++) {
     await tap(await check('options().at(-1).i'));
     await frame(3200);
@@ -111,6 +113,19 @@ require('./run.cjs')(async (p, url) => {
   await shot('lost');
   await ui(126, 'grid', 230);
   assert(await check('!over && s.moves===8'));
+
+  // Free switching: from level 1 back to level 5 through the bottom next button.
+  for (let step = 0; step < 4; step++) await ui(316);
+  assert.equal(await check('s.round'), 5);
+  for (const i of routes.l5NoFish) {
+    await tap(i);
+    await frame(3200);
+  }
+  assert(await check('mimi.inspect().won && s.moves===0 && mimi.inspect().level.fishCount===0'));
+  await ui(264, 'grid', 230);
+  assert.equal(await check('s.round'), 6);
+
+  // Three viewports: previous to level 5, fire its owl, then next back to level 6.
   for (const [width, height] of [
     [320, 568],
     [360, 640],
@@ -123,10 +138,12 @@ require('./run.cjs')(async (p, url) => {
     await ui(74);
     assert.equal(await check('s.round'), 5);
     await tap(80);
+    assert(await check('!!attack'));
+    await frame(260);
     await shot('owl-' + width);
-    assert.equal(await check('mimi.inspect().level.selected'), 80);
+    await frame(2900);
     await ui(316);
-    assert.equal(await check('s.round'), 1);
+    assert.equal(await check('s.round'), 6);
   }
   await compareBoards(p, dir);
   await p.goto(url);
@@ -134,6 +151,6 @@ require('./run.cjs')(async (p, url) => {
   await tap(28);
   await p.waitForFunction(() => window.mimi.inspect().s.hp === 5 && !window.mimi.currentAttack());
   console.log(
-    'Five stages, six touch routes, both partners, pause/retry, win/loss, three resizes, realtime input passed.'
+    'Twenty stages, twenty touch routes, random owl, both partners, free switching, pause/retry, win/loss, three resizes, realtime input passed.'
   );
 }, 'GardenLevels.html');

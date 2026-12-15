@@ -35,9 +35,12 @@ export function options(s: Board) {
   }
   return a.sort((x, y) => y.g.length - x.g.length);
 }
-export function randomCat(s: Board) {
+export function randomUnit(s: Board) {
   s.seed = (Math.imul(s.seed, 1664525) + 1013904223) >>> 0;
-  return Math.floor((s.seed / 4294967296) * 4);
+  return s.seed / 4294967296;
+}
+export function randomCat(s: Board) {
+  return Math.floor(randomUnit(s) * 4);
 }
 export function fresh(s: Board) {
   do {
@@ -84,7 +87,7 @@ export function shuffle(s: Board) {
 }
 export function toolCells(tool: number, i: number) {
   if (i < 0 || i >= CELL_COUNT) return [];
-  if (tool === 1) return [i];
+  if (tool === 1) return ids.filter((j) => Math.abs(row(i) - row(j)) <= 1 && Math.abs(col(i) - col(j)) <= 1);
   if (tool === 2) return ids.filter((j) => row(i) === row(j));
   if (tool === 3) return ids.filter((j) => col(i) === col(j));
   return [];

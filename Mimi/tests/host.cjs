@@ -306,9 +306,9 @@ test('Cocos physical touch coordinates hit the garden controls, including a canc
   assert.equal(game.inspect().target, -1);
   assert.equal(game.inspect().stock[1], 3);
   button(359, 673);
-  assert.deepEqual(game.inspect().attack.g, [80]);
+  assert.deepEqual(game.inspect().attack.g, [70, 71, 79, 80]);
   step(170);
-  assert.equal(game.inspect().s.hp, 59);
+  assert.equal(game.inspect().s.hp, 56);
   const rev = panels.revision;
   step(3);
   assert.equal(panels.revision, rev);
