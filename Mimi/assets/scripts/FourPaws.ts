@@ -68,6 +68,8 @@ export class FourPaws extends Component {
   private moves = this.diagnostics ? new AttackProfiler() : undefined;
   private captureUntil = 0;
   private captureCat = -1;
+  private captureStage = 4;
+  private captureAt = 1690;
   private unbindLifecycle?: () => void;
   private fontFamily?: string;
   private fontWeight?: string;
@@ -283,6 +285,7 @@ export class FourPaws extends Component {
         tool: s.tool,
         stock: s.stock?.slice(),
         paused: s.paused,
+        rate: s.rate,
         sound: s.sound,
         free: s.free,
         over: s.over,
@@ -322,12 +325,16 @@ export class FourPaws extends Component {
         switch (cmd.action) {
           case 'holdUltimate':
             this.captureCat = Number(cmd.cat);
+            this.captureStage = cmd.k === undefined ? 4 : Number(cmd.k);
+            this.captureAt = cmd.at === undefined ? 1690 : Number(cmd.at);
             this.captureUntil = 0;
             break;
           case 'releaseHold':
             this.lastFrameAt = 0;
             this.captureUntil = 0;
             this.captureCat = -1;
+            this.captureStage = 4;
+            this.captureAt = 1690;
             break;
           case 'resetPerf':
             this.moves.reset();
@@ -541,8 +548,10 @@ export class FourPaws extends Component {
     if (this.diagnostics) this.pollCommand();
     if (this.captureUntil) {
       if (nowMs() < this.captureUntil) return;
-      this.captureUntil = 0;
-      this.captureCat = -1;
+        this.captureUntil = 0;
+        this.captureCat = -1;
+        this.captureStage = 4;
+        this.captureAt = 1690;
       this.lastFrameAt = 0;
     }
     const paused = this.game.isPaused();
@@ -572,9 +581,9 @@ export class FourPaws extends Component {
       // rendered frame on screen without drawing the player's pause overlay.
       if (
         this.captureCat >= 0 &&
-        after?.k === 4 &&
+        after?.k === this.captureStage &&
         after.cat === this.captureCat &&
-        this.game.inspect().now - after.t - after.delay >= 1690
+        this.game.inspect().now - after.t - after.delay >= this.captureAt
       ) {
         this.captureUntil = nowMs() + 12000;
         this.lastFrameAt = 0;

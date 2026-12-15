@@ -1,6 +1,6 @@
 # 庭院战斗主界面 · 9×9
 
-2026-12-15 已接入本地工程，并随 **0.4.0 微信开发版**上传（17:29，管理员确认）。美术沿用 A 的暖色庭院，布局采用 B 的近满宽棋盘。查看[开局](garden-start.png)、[战斗中](garden-mid.png)、[整行瞄准](garden-aim.png)、[满花胜利](garden-win.png)和[短屏](garden-short.png)。这些图取自浏览器实际运行画面。
+2026-12-15 已接入本地工程，并随 **0.4.1 微信开发版**上传（17:44，管理员确认；含 [3/4 技能背景全幅覆盖修复](skill-backdrop.md)）。美术沿用 A 的暖色庭院，布局采用 B 的近满宽棋盘。查看[开局](garden-start.png)、[战斗中](garden-mid.png)、[整行瞄准](garden-aim.png)、[满花胜利](garden-win.png)和[短屏](garden-short.png)。这些图取自浏览器实际运行画面。
 
 ![战斗中](garden-mid.png)
 

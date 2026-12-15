@@ -2,7 +2,7 @@
 
 更新：2026-12-15。本文是**执行手册**；法规依据与官方链接见 [compliance-and-release.md](compliance-and-release.md)，需用户确认/提供的资料见 [materials-request.md](materials-request.md)。
 
-> 当前状态（2026-12-15 17:30）：工程已接入庭院主界面（9×9、道具、满花胜利）并上传 **0.4.0 开发版**；五关验证版与怪物原型仍在本地独立目录。**未执行**：正式提交审核、公开发布、微信认证、备案、任何付费/账号主体变更。这些必须先得到用户明确同意。
+> 当前状态（2026-12-15 17:47）：工程已接入庭院主界面（9×9、道具、满花胜利），并上传 **0.4.1 开发版**（含 3/4 技能背景全幅覆盖修复）；五关验证版与怪物原型仍在本地独立目录。**未执行**：正式提交审核、公开发布、微信认证、备案、任何付费/账号主体变更。这些必须先得到用户明确同意。
 
 ## 1. 当前状态与硬指标
 
@@ -11,16 +11,16 @@
 | Cocos Creator | 3.8.8 官方包安装于 `E:\CocosCreator\3.8.8`，CLI 构建成功 | `outputs/Mimi/logs/wechat-build-*.log` |
 | 微信开发者工具 | 2.02.2608070，已登录（郑珂），基础库 3.18.2，390×844 模拟器 | `outputs/Mimi/wechat-test/` |
 | AppID | `wx66cd1cd31cf399f8`（旧名「喵了个喵咪呀」，旧 Godot 工程所用；账号可管理） | `wechatide get_user_appids` |
-| 主包 | **1.85 MiB**（限制 4 MiB） | `outputs/Mimi/reports/build-latest.json` |
+| 主包 | **1.86 MiB**（限制 4 MiB） | `outputs/Mimi/reports/build-latest.json` |
 | art 分包 | **8.65 MiB**（22 张，限制：总包 ≤30 MiB） | 同上 |
 | 总包 | **10.50 MiB**（限制 30 MiB） | 同上 |
 | 引擎 | 2D 裁剪后 `cocos-js` 1.28 MiB（原 7.21 MiB） | `settings/v2/packages/engine.json` |
 | 素材 | 原始 22 张 PNG（新增 1.28 MiB 庭院图集）→ B 方案分包 8.65 MiB + `pic` 原图 2.35 MiB；质量 1x PSNR≥41.8 dB / SSIM≥0.994 | [asset-pipeline.md](asset-pipeline.md) |
 | 字体 | LXGW WenKai Medium 子集 133 KB，OFL 1.1，274 字符全覆盖 | `assets-wechat/fonts/`、`docs/wechat/evidence/font-specimen.png` |
 | 浏览器回归 | `npm test`（18 Node 用例 + 320 组档位/伤害 + 81 格触摸 + 道具/满花等）通过；`test:levels` 五关 12 项 + 6 条路线通过；`test:archive` 29/29；布局 8 种机型通过 | `outputs/Mimi/logs/` |
-| 微信模拟器 | 0.4.0 全量 120 项中 118 项通过（2 项仅截图缓存重复；功能全过）+ `--garden-only` 19/19：四猫×20 招、9×9、道具、满花、下一波、待机打断、暂停、静音、安全区/胶囊、字体、WebAudio、无错误 | [wechat-test-report.md](wechat-test-report.md)、[evidence/garden-0.4.0/](evidence/garden-0.4.0/) |
-| 0.4.0 开发版 | **已上传成功**（2026-12-15 17:29，管理员确认；`execution_success`；1,937,699 / 9,068,645 / 11,006,344 B）。未设置体验版、提审或上线 | `outputs/Mimi/upload/upload-0.4.0.json` |
-| 历史开发版 | 0.3.0 于 12:04 上传（`upload-0.3.0.json`）；0.2.0 于 10:30 上传（`upload-0.2.0.json`） | 均仅开发版 |
+| 微信模拟器 | 0.4.0 全量 120 项中 118 项通过（2 项仅截图缓存重复；功能全过）+ `--garden-only` 19/19：四猫×20 招、9×9、道具、满花、下一波、待机打断、暂停、静音、安全区/胶囊、字体、WebAudio、无错误；0.4.1 另冻结实拍 k=2/k=3 全幅背景 | [wechat-test-report.md](wechat-test-report.md)、[evidence/garden-0.4.0/](evidence/garden-0.4.0/)、[evidence/skill-backdrop/](evidence/skill-backdrop/) |
+| 0.4.1 开发版 | **已上传成功**（2026-12-15 17:44，管理员确认；`execution_success`；1,938,319 / 9,068,645 / 11,006,964 B）。含 3/4 技能背景全幅修复；未设置体验版、提审或上线 | `outputs/Mimi/upload/upload-0.4.1.json` |
+| 历史开发版 | 0.4.0 于 17:29 上传（`upload-0.4.0.json`）；0.3.0 于 12:04 上传（`upload-0.3.0.json`）；0.2.0 于 10:30 上传（`upload-0.2.0.json`） | 均仅开发版 |
 | 手机预览 | 可按需推送 `auto_preview` / 生成二维码（`outputs/Mimi/preview/mimi-preview-qr.png`，约 25 分钟有效） | `npm run preview:phone` / `preview:qr` |
 | 真机 | **未验证**（需用户打开体验版/扫码预览并反馈） | — |
 | 正式提审/发布 | **未执行**（需用户确认） | — |
@@ -67,7 +67,7 @@ npm run upload:experience   # 上传开发体验版（版本号取 package.json�
 ```
 
 - `upload:experience` 只上传**开发体验版**，不等于提审或发布。上传后可在 MP 后台设为体验版（体验成员 15/30/60/90 人，按主体；体验版二维码约 7 天有效）。
-- 2026-12-15 实测：`npm run upload:experience` 返回 `pending` + taskId，管理员在微信/开发者工具确认后 `polling_task_result` 返回 `status=success / execution_success`。0.4.0 上传体积 11,006,344 B（主包 1,937,699 B、art 分包 9,068,645 B）；0.3.0/0.2.0 历史回执见 `outputs/Mimi/upload/`。如后台仍需「设为体验版」，由管理员在 MP 版本管理中点选。
+- 2026-12-15 实测：`npm run upload:experience` 返回 `pending` + taskId，管理员在微信/开发者工具确认后 `polling_task_result` 返回 `status=success / execution_success`。0.4.1 上传体积 11,006,964 B（主包 1,938,319 B、art 分包 9,068,645 B）；0.4.0/0.3.0/0.2.0 历史回执见 `outputs/Mimi/upload/`。如后台仍需「设为体验版」，由管理员在 MP 版本管理中点选。
 - 如上传返回 `pending + taskId`，需管理员在微信/开发者工具确认；`tools/wechat-upload.cjs --poll` 可等待结果。`outputs/Mimi/upload/` 保存回执。
 - 手机预览/体验版给用户扫码是当前交付目标；扫码/确认必须用户本人完成。
 

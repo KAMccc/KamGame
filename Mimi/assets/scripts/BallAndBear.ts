@@ -691,14 +691,20 @@ export function ballAndBear(state: Stage, effects: ReturnType<typeof sunAndMoon>
       bear(cx, cy, -0.21 + 0.38 * jab + 0.39 * p, size, age > -65 && age < 83);
     }
   }
-  function backdrop(id, k, t) {
+  // `bleed` lets the garden layout extend the skill backdrop past the old
+  // 520x1024 battle window (full width, up to the gameplay HUD) without
+  // changing the original layout or the characters inside it.
+  function backdrop(id, k, t, bleed?: [number, number, number, number]) {
     if (k !== 2 && k !== 3) return;
     fade((k === 3 ? 0.95 : 0.56) * gate(t, 25, durations[id + 2][k] - 42, 213), () => {
       let g = c.createLinearGradient(0, 77, 0, 350);
       g.addColorStop(0, id ? '#593e85' : '#0d4248');
       g.addColorStop(1, id ? '#ffc3d5' : '#61bd89');
       c.fillStyle = g;
-      c.fillRect(0, 77, 520, 281);
+      // Canvas clamps the gradient colours outside [77, 350], so the same
+      // gradient paints the full-bleed area with the top/bottom colours.
+      const r = bleed || [0, 77, 520, 281];
+      c.fillRect(r[0], r[1], r[2], r[3]);
       for (let i = 0; i < 26; i++) {
         const x = (i * 123 + t * (id ? 0.04 : 0.46)) % 556,
           y = 88 + ((i * 61) % 260);

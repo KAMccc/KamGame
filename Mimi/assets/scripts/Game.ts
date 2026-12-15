@@ -493,14 +493,15 @@ export function createGame(
   function gate(t, a, b, d) {
     return Math.min(zone(t, a, a + d), 1 - zone(t, b - d, b));
   }
-  function sky(t, a, b, opacity) {
+  function sky(t, a, b, opacity, bleed?: [number, number, number, number]) {
     alpha(opacity * gate(t, a, b, 154), () => {
       let g = c.createLinearGradient(0, 70, 0, 375);
       g.addColorStop(0, '#0c1d52');
       g.addColorStop(0.65, '#1d4177');
       g.addColorStop(1, '#457e9a');
       c.fillStyle = g;
-      c.fillRect(0, 77, 520, 277);
+      const r = bleed || [0, 77, 520, 277];
+      c.fillRect(r[0], r[1], r[2], r[3]);
       for (let j = 0; j < 47; j++)
         spark(
           (j * 183 + 45) % 530,
@@ -740,18 +741,32 @@ export function createGame(
       box(481, 29, 8, 26, 4, '#604022');
     }
     c.save();
+    // Garden main mode: the 3rd/4th skill backdrops used to stop at the old
+    // battle window, leaving the top strip and side margins as garden. Extend
+    // them full-bleed (top of screen down to the flower garland) while the
+    // board, garland, HUD and tools keep drawing on top afterwards.
+    const bleed =
+      live && !opts.levels && (k === 2 || k === 3) && g
+        ? ([
+            (0 - g.battleLeft) / g.battleScale,
+            (0 - g.battleTop) / g.battleScale,
+            (g.span - g.battleLeft) / g.battleScale - (0 - g.battleLeft) / g.battleScale,
+            (g.grid - 6 - g.battleTop) / g.battleScale - (0 - g.battleTop) / g.battleScale,
+          ] as [number, number, number, number])
+        : undefined;
     if (live) {
       c.translate(g.battleLeft, g.battleTop);
       c.scale(g.battleScale, g.battleScale);
     }
     c.beginPath();
-    c.rect(0, 77, 520, 281);
+    if (bleed) c.rect(bleed[0], bleed[1], bleed[2], bleed[3]);
+    else c.rect(0, 77, 520, 281);
     c.clip();
     if (active >= 2) {
-      duo.backdrop(active - 2, k, t);
+      duo.backdrop(active - 2, k, t, bleed);
     } else if (active === 1) {
-      if (k === 3) sky(t, 27, 1460, 0.93);
-      if (k === 2) sky(t, 65, 1206, 0.45);
+      if (k === 3) sky(t, 27, 1460, 0.93, bleed);
+      if (k === 2) sky(t, 65, 1206, 0.45, bleed);
     } else if (k >= 2 && k <= 3) {
       alpha(gate(t, 82, durations[0][k] - 80, 160), () => {
         const g = c.createLinearGradient(0, 77, 0, 357);
@@ -759,7 +774,8 @@ export function createGame(
         g.addColorStop(0.69, '#ac3019ab');
         g.addColorStop(1, '#ffac465c');
         c.fillStyle = g;
-        c.fillRect(0, 77, 520, 288);
+        const r = bleed || [0, 77, 520, 288];
+        c.fillRect(r[0], r[1], r[2], r[3]);
         for (let i = 0; i < 34; i++) {
           let y = 348 - ((t * 0.12 + i * 61) % 265);
           streak((i * 53) % 524, y, ((i * 53) % 524) + 4, y - 13, 4, '#ffdb66');

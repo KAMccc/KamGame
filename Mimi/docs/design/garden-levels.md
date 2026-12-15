@@ -1,6 +1,6 @@
 # 庭院五关验证版
 
-2026-12-15，本地独立试玩。运行 `npm run preview:levels` 后打开[庭院五关](../../preview/GardenLevels.html)。[普通庭院](../../preview/FourPaws.html)仍是自由玩法，并已随 **0.4.0 微信开发版**上传（五关未启用微信入口）。此前[二十关草案](garden-chapter-01.md)的怪物减伤、面具与追灯规则已搁置。
+2026-12-15，本地独立试玩。运行 `npm run preview:levels` 后打开[庭院五关](../../preview/GardenLevels.html)。[普通庭院](../../preview/FourPaws.html)仍是自由玩法，并已随 **0.4.1 微信开发版**上传（五关未启用微信入口）。此前[二十关草案](garden-chapter-01.md)的怪物减伤、面具与追灯规则已搁置。
 
 ## 棋盘辨识度对比
 

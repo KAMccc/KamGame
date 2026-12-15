@@ -1,5 +1,14 @@
 # 微信开发者工具模拟器自动化回归报告
 
+## 技能大背景全幅覆盖修复 · 0.4.1 · 2026-12-15 17:35–17:44
+
+- 用户反馈：庭院主界面释放 4 技能（8–9 只，k=3）时，上方背景只覆盖旧战斗窗口，顶部安全区、HUD 上方和两侧露出庭院底图（反馈原图见[证据](evidence/skill-backdrop/reported-before.png)）。根因是 `Game.ts` 沿用旧裁剪 `rect(0,77,520,281)`，`duo.backdrop` / `sky` / 橘猫火焰渐变只填充该矩形；3 技能（k=2）同样存在，一并修复。
+- 改法：仅庭院主模式（`live && !opts.levels && k in {2,3}`）把战斗裁剪与背景填充扩展到整屏宽、屏幕顶到花环下沿；HUD、棋盘、花环、道具栏仍按原顺序绘制在上层；旧预览/归档模式与五关页不受影响；k=4 全屏终极不变。详见 [skill-backdrop.md](../ui/skill-backdrop.md)。
+- 回归：新增 [tests/skill-backdrop.cjs](../../tests/skill-backdrop.cjs)（随 `npm test`）：四只猫 × k=2/k=3 合成对应数量连通块，校验顶部左/中/右及两侧像素相对庭院底图基线变化（阈值 >40）；`npm test` 全过（18 Node 用例、320 组档位/伤害、81 格触摸、70 帧消除、四道具/满花、新背景测试、8 种布局）；`npm run test:archive` 29/29；`npm run test:levels` 未受本次改动影响（`bleed` 不用于关卡）。
+- 微信 0.4.1：构建审计 21 项通过（主包 **1.86 MiB**、art 8.65 MiB、总包 10.50 MiB）；模拟器冻结实拍 k=2（布偶 6–7，真触摸）与 k=3（暹罗 8–9，真触摸）：天空/紫色背景覆盖到屏幕顶边与左右边缘，HUD/花环/棋盘/道具保持上层；见 [wechat-k2.jpg](evidence/skill-backdrop/wechat-k2.jpg)、[wechat-k3-clean.jpg](evidence/skill-backdrop/wechat-k3-clean.jpg)。浏览器四猫 k=2/k=3 全幅实拍同目录。
+- 为在模拟器可靠冻结 3/4 技能截图，开发/体验环境的 `holdUltimate` 命令扩展 `k`/`at` 参数（默认仍 k=4、1690ms）；诊断 `state` 增加 `rate`。release 不暴露。
+- 0.4.1 已于 17:44 上传开发版（管理员确认，`execution_success`；回执 `outputs/Mimi/upload/upload-0.4.1.json`）。未设置体验版、提审或公开发布；真机效果/帧率待确认。
+
 ## 庭院版 0.4.0 · 2026-12-15 17:17–17:29 · 微信开发版全量回归
 
 **结论：功能项全部通过，0.4.0 开发版已上传成功。** 本机对 `build/wechatgame`（0.4.0，含庭院主界面、9×9 棋盘、四种道具、满花胜利）执行全量模拟器回归，随后 `--garden-only` 补拍满花与暂停。证据：[evidence/garden-0.4.0/](evidence/garden-0.4.0/)（全量报告、补跑报告、截图、构建报告、日志），原始文件在 `outputs/Mimi/wechat-test/` 与 `outputs/Mimi/logs/`。

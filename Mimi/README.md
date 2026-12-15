@@ -14,9 +14,9 @@
 
 **[棋盘消除手感升级 V1](docs/ui/clear-feedback.md) · 2026-12-15** 已接入点消、招式预览和换猫。五档挤压弹起、四猫粒子、单组数量与声音共用对局时间。运行 `npm run preview:clear` 打开[本地调试页](preview/ClearFeedback.html)，可定格、半速和换猫对比。运行 `npm run test:clear` 生成[四猫关键帧](preview/clear-feedback.png)。调试页不进入微信包。
 
-**第二阶段 · 2026-12-15 · 庭院版。** [主玩法说明与实装截图](docs/ui/README.md)记录选定的庭院主题、柔化背景、9×9 棋盘、满花胜利和道具规则。[浏览器试玩](preview/FourPaws.html)可离线打开。Cocos 复用 81 个棋子节点及两个界面节点，战斗、桃花和动态消除继续用 Canvas。**0.4.0 已上传为微信开发版**（2026-12-15 17:29，管理员确认；回执 `outputs/Mimi/upload/upload-0.4.0.json`），主包 1.85 MiB / art 分包 8.65 MiB / 总包 10.50 MiB；全量模拟器回归功能项全部通过（2 项截图缓存重复已单独补拍）。五关验证版与怪物原型仍在独立本地目录，未进入微信包。
+**第二阶段 · 2026-12-15 · 庭院版。** [主玩法说明与实装截图](docs/ui/README.md)记录选定的庭院主题、柔化背景、9×9 棋盘、满花胜利和道具规则。[浏览器试玩](preview/FourPaws.html)可离线打开。Cocos 复用 81 个棋子节点及两个界面节点，战斗、桃花和动态消除继续用 Canvas。**0.4.1 已上传为微信开发版**（2026-12-15 17:44，管理员确认；回执 `outputs/Mimi/upload/upload-0.4.1.json`），主包 1.86 MiB / art 分包 8.65 MiB / 总包 10.50 MiB；含 **3/4 技能大背景全幅覆盖修复**（[说明](docs/ui/skill-backdrop.md)）。全量模拟器回归功能项全部通过（2 项截图缓存重复已单独补拍）。五关验证版与怪物原型仍在独立本地目录，未进入微信包。
 
-**第一阶段已完成，后续默认只在本机继续开发。** 2026-12-15 交接时，第一阶段代码仍在本地工作区，包含未提交和未跟踪的文件。当天 10:30 上传的 0.2.0 体验版及当时的 Git 提交 `8bcd5e2` 均不含这些改动。当前 0.4.0 已包含第一阶段与庭院版；下方保留第一阶段交接记录。开始前在本目录运行 `git status --short -- .`，保留现有文件，特别是新增的 [Session.ts](assets/scripts/Session.ts) 及其 .meta。以当前工作区为准。
+**第一阶段已完成，后续默认只在本机继续开发。** 2026-12-15 交接时，第一阶段代码仍在本地工作区，包含未提交和未跟踪的文件。当天 10:30 上传的 0.2.0 体验版及当时的 Git 提交 `8bcd5e2` 均不含这些改动。当前 0.4.1 已包含第一阶段与庭院版；下方保留第一阶段交接记录。开始前在本目录运行 `git status --short -- .`，保留现有文件，特别是新增的 [Session.ts](assets/scripts/Session.ts) 及其 .meta。以当前工作区为准。
 
 ### 第一阶段改了什么
 
@@ -62,7 +62,9 @@
 
 ## 微信开发版记录
 
-**微信开发版 0.4.0 · 2026-12-15** 包含庭院主界面、9×9 棋盘、四种道具、满花胜利与消除手感 V1；主包 1.85 MiB / art 分包 8.65 MiB / 总包 10.50 MiB。`npm test`、`npm run test:levels`、`npm run test:archive` 均通过；微信模拟器全量回归 120 项中 118 项通过（2 项为 DevTools 截图缓存重复，功能项全部通过、无运行时错误），`npm run test:wechat -- --garden-only` 19/19 通过并补拍满花/暂停。0.4.0 已于 17:29 上传开发版（管理员确认，`execution_success`），未设置体验版、提审或公开发布。详见[微信测试报告](docs/wechat/wechat-test-report.md)与[证据](docs/wechat/evidence/garden-0.4.0/)。
+**微信开发版 0.4.1 · 2026-12-15** 包含庭院主界面、9×9 棋盘、四种道具、满花胜利与消除手感 V1，并修复 **3/4 技能大背景只覆盖旧战斗区** 的问题（现全宽覆盖到屏幕顶部与两侧，HUD/棋盘/花环/道具保持上层；见 [skill-backdrop.md](docs/ui/skill-backdrop.md)）；主包 1.86 MiB / art 分包 8.65 MiB / 总包 10.50 MiB。`npm test`（含新增 `tests/skill-backdrop.cjs` 四猫 k=2/k=3 像素回归）、`npm run test:levels`、`npm run test:archive` 均通过；微信模拟器全量回归 120 项中 118 项通过（2 项为 DevTools 截图缓存重复，功能项全部通过、无运行时错误），`npm run test:wechat -- --garden-only` 19/19，并冻结实拍 k=2/k=3 全幅背景。0.4.1 已于 17:44 上传开发版（管理员确认，`execution_success`），未设置体验版、提审或公开发布。详见[微信测试报告](docs/wechat/wechat-test-report.md)、[庭院证据](docs/wechat/evidence/garden-0.4.0/)与[技能背景证据](docs/wechat/evidence/skill-backdrop/)。
+
+**微信开发版 0.4.0 · 2026-12-15** 首次上传庭院主界面（17:29，管理员确认）；主包 1.85 MiB，不含上述 3/4 技能背景全幅修复。
 
 **微信开发版 0.3.0** 包含第一阶段对局拆分、9×9 棋盘和消除手感 V1。该次只上传开发版，不设置体验版、不提审、不公开发布。10:30 上传的 0.2.0 不包含这些修改。新的性能口径和结果见 [性能报告](docs/wechat/performance-report.md)。
 
@@ -71,7 +73,7 @@
 - **微信构建**：`wechatgame` 2D 裁剪引擎（`cocos-js` 1.28 MiB）+ `art` 微信分包 + 子集字体。当前体积：**主包 1.84 MiB（≤4 MiB）、art 分包 8.30 MiB、总包 10.14 MiB（≤30 MiB）**。
 - **微信模拟器实测**：四只猫切换、20 套攻击（真实触摸）、伤害与命中同步、随机待机/打断、暂停/恢复、静音与本地持久化、安全区/胶囊避让、中文字体、WebAudio 均通过；详见 [docs/wechat/wechat-test-report.md](docs/wechat/wechat-test-report.md)。
 - **浏览器回归**：`npm test` 全部通过；与归档原版的战斗、血条和操作区对比 `npm run test:archive` 29/29 命中；布局测试 8 种机型比例通过。
-- **历史上传记录**：0.3.0 开发版已于 12:04 上传成功（`outputs/Mimi/upload/upload-0.3.0.json`）；0.2.0 于 10:30 上传成功（`outputs/Mimi/upload/upload-0.2.0.json`）；0.4.0 于 17:29 上传成功（`outputs/Mimi/upload/upload-0.4.0.json`）。均只上传开发版，未设置体验版、提审或公开发布。
+- **历史上传记录**：0.4.1 于 17:44（`upload-0.4.1.json`）、0.4.0 于 17:29（`upload-0.4.0.json`）、0.3.0 于 12:04（`upload-0.3.0.json`）、0.2.0 于 10:30（`upload-0.2.0.json`）上传成功。均只上传开发版，未设置体验版、提审或公开发布。
 - **真机性能/体验**：待用户扫码/打开体验版后在手机上确认并反馈；本轮未取得真实手机性能数据，报告未虚构（见 [docs/wechat/performance-report.md](docs/wechat/performance-report.md)）。
 - **尚未执行**：正式提审、公开发布、微信认证、账号主体/备案/付费操作；需要用户确认与提供资料，见 [docs/wechat/materials-request.md](docs/wechat/materials-request.md) 与 [docs/wechat/release-runbook.md](docs/wechat/release-runbook.md)。
 - **AppID**：当前沿用旧工程的小游戏 AppID `wx66cd1cd31cf399f8`（旧名「喵了个喵咪呀」）；新名称/是否改名需用户拍板。
