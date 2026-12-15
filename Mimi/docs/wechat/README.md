@@ -1,0 +1,33 @@
+# 微信小游戏交付文档索引
+
+更新：2026-12-14。工程：`E:\KamGame\Mimi`（Cocos Creator 3.8.8 + TypeScript，目标微信小游戏）。
+
+| 文档 | 内容 | 状态 |
+| --- | --- | --- |
+| [release-runbook.md](release-runbook.md) | 上线准备总流程：构建/测试/体验版/真机验收/提审发布清单/调试功能处理/标题与启动页缺口 | 当前执行依据 |
+| [performance-report.md](performance-report.md) | 浏览器/开发者工具模拟器/真机三层性能数据与评估；Canvas 2D+动态纹理结论与降级方案 | 模拟器与浏览器已实测；真机待用户扫码 |
+| [wechat-test-report.md](wechat-test-report.md) | 微信模拟器自动化回归结果、覆盖矩阵、问题与修复、证据路径 | 已运行 |
+| [asset-pipeline.md](asset-pipeline.md) | 21 张素材压缩方案 A/B/C/WebP 实测、质量指标、分包预算、工具与复现命令 | 采用 B 方案 |
+| [compliance-and-release.md](compliance-and-release.md) | 2026-12 微信小游戏官方规则：包体、备案、类目/主体、版号/软著、隐私、审核、发布流程（含官方链接与日期） | 法规研究 |
+| [materials-request.md](materials-request.md) | 需用户提供/确认的 P0/P1/P2 清单、回复模板；AppID/名称/主体/备案/资质等 | **待用户确认** |
+| [release-assets-and-copy-drafts.md](release-assets-and-copy-drafts.md) | 图标/截图规格、简介与内容介绍草案、自审报告草案、拍摄脚本 | 草案，待用户定稿 |
+| [debug-features-release-plan.md](debug-features-release-plan.md) | 自由试玩/招式预览/慢放/连播的产品化与正式版隔离建议 | 建议 |
+| [cocos-wechat-build-notes.md](cocos-wechat-build-notes.md) | Cocos 3.8.8 CLI/引擎裁剪/Bundle 分包/动态纹理/ImageAsset 源码级笔记与踩坑 | 已验证 |
+| [wechat-runtime-notes.md](wechat-runtime-notes.md) | 微信运行时兼容审计：Canvas 2D/音频/生命周期/安全区/性能/字体/API 基础库 | 已验证并落地 |
+| [evidence/](evidence/) | 测试截图、性能 JSON、素材并排图、字体样张、浏览器预览截图 | 保留本地证据 |
+
+## 一句话现状
+
+工程已能被 Cocos Creator 3.8.8 构建为微信小游戏：**主包 1.83 MiB / art 分包 8.30 MiB / 总包 10.13 MiB**（微信限制主包 ≤4 MiB、总包 ≤30 MiB）。微信开发者工具模拟器（390×844，基础库 3.18.2）中四猫、20 招、伤害同步、待机打断、暂停、静音、安全区/胶囊、中文字体、WebAudio 均通过（84/84 检查，0 失败）。**开发体验版 0.2.0 已上传成功**，手机预览已推送；真机体验与性能需用户打开体验版/扫码后确认。正式提审/公开发布尚未执行，需先完成 [materials-request.md](materials-request.md) 中的确认项。
+
+## 已实测的关键工程问题（防止回归）
+
+1. **Cocos Babel Set-spread**：`[...set]` 被编译为 `[].concat(set)`，微信端连通块长度恒 1，所有消除/攻击失效而浏览器正常。已改 `Array.from`，`tests/wechat-build.cjs` 守卫。
+2. **UTF-8 BOM**：带 BOM 的 `art.meta`/JSON 会让 Creator 重置 bundle 配置或静默跳过资源。所有 JSON/meta 必须无 BOM。
+3. **Cocos 重编码 PNG**：原始素材 27.53 MiB → 构建 38.18 MiB；现由构建后 `optimize-art` 替换为 B 方案（8.30 MiB 分包），源图不变。
+4. **微信包白名单不含 WebP**：本地包只用 PNG/JPEG/TTF；WebP 仅适合远程 CDN。
+5. **Canvas 2D 差异**：`c.filter` 不可靠（受击增亮失败时直接不闪，不用 `lighter`）；微信端强制 `Path2D` 回退；`wx.createOffscreenCanvas` 可能破坏 ImageAsset 原生图判定，保留 `wx.createCanvas()`。
+6. **胶囊/安全区**：520×1024 内容整体 fit 到 safe area 且顶部避开胶囊；390×844 下内容 370.7×730 @ (9.6, 80)。
+7. **字体**：手机无 KaiTi/STKaiti；已用 LXGW WenKai Medium 子集（133 KB，OFL）经 `wx.loadFont('fonts/mimi.ttf')` 加载，274 字符全覆盖。
+8. **启动性能/首屏**：Cocos 插屏已关闭；加载页显示 art 分包下载进度；`bootMs` 记录在诊断里。
+9. **调试接口隔离**：`envVersion=release` 时 `createGame({dev:false})` 不返回 `inspect/debug/key`，FourPaws 不暴露 `__MIMI__`、不轮询测试命令。

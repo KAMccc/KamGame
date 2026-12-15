@@ -1,0 +1,76 @@
+export type Tone = (
+  when: number,
+  from: number,
+  to: number,
+  duration: number,
+  gain: number,
+  wave: OscillatorType
+) => void;
+export class Sound {
+  private context?: AudioContext;
+  private disabled = false;
+  constructor(private readonly create: () => AudioContext | undefined) {}
+  unlock() {
+    if (this.disabled) return;
+    try {
+      this.context ??= this.create();
+      const ac = this.context;
+      if (!ac || typeof ac.createOscillator !== 'function') {
+        this.disabled = true;
+        return;
+      }
+      ac.resume?.()?.catch?.(() => {});
+    } catch {
+      this.disabled = true;
+    }
+  }
+  play: Tone = (when, from, to, duration, volume, wave) => {
+    const ac = this.context;
+    if (!ac || this.disabled) return;
+    try {
+      const t = ac.currentTime + when,
+        o = ac.createOscillator(),
+        g = ac.createGain();
+      o.type = wave;
+      o.frequency.setValueAtTime(from, t);
+      o.frequency.exponentialRampToValueAtTime(to, t + duration);
+      g.gain.setValueAtTime(0.0001, t);
+      g.gain.exponentialRampToValueAtTime(volume, t + 0.008);
+      g.gain.exponentialRampToValueAtTime(0.0001, t + duration);
+      o.connect(g);
+      g.connect(ac.destination);
+      o.start(t);
+      o.stop(t + duration);
+    } catch {
+      // Audio is an enhancement; never let a failed tone break a frame.
+      this.disabled = true;
+    }
+  };
+  /** Suspend/resume the audio context when the game goes to background or the OS interrupts audio. */
+  setSuspended(suspended: boolean) {
+    const ac = this.context;
+    if (!ac || this.disabled) return;
+    try {
+      if (suspended) ac.suspend?.()?.catch?.(() => {});
+      else ac.resume?.()?.catch?.(() => {});
+    } catch {
+      /* ignore */
+    }
+  }
+  state() {
+    const ac = this.context;
+    return {
+      created: !!ac,
+      disabled: this.disabled,
+      state: ac && 'state' in ac ? (ac as AudioContext).state : 'none',
+    };
+  }
+  dispose() {
+    try {
+      this.context?.close?.()?.catch?.(() => {});
+    } catch {
+      /* ignore */
+    }
+    this.context = undefined;
+  }
+}

@@ -1,0 +1,15 @@
+{
+  "generatedAt": "2026-12-14T13:25:05.555Z",
+  "note": "Chrome 520x1024; 4 white rounded rects (r=30,16,27,16) on #123456; compares native roundRect against quadratic fallback and arcTo fallback.",
+  "quad": {
+    "pixels": 740,
+    "maxDelta": 237,
+    "meanDelta": 132.59
+  },
+  "arcTo": {
+    "pixels": 641,
+    "maxDelta": 81,
+    "meanDelta": 18.8
+  },
+  "hasRoundRect": "function"
+}

@@ -1,0 +1,144 @@
+{
+  "generatedAt": "2026-12-14T13:26:59.513Z",
+  "note": "8-digit hex is not listed in the WeChat canvas Color reference; values are exact 8-bit alpha fractions (a/255) to preserve browser pixel parity when converted to rgba().",
+  "entries": [
+    {
+      "file": "assets/scripts/BallAndBear.ts",
+      "line": 55,
+      "hex": "#9050272e",
+      "rgba": "rgba(144, 80, 39, 0.180392)"
+    },
+    {
+      "file": "assets/scripts/BallAndBear.ts",
+      "line": 529,
+      "hex": "#97603431",
+      "rgba": "rgba(151, 96, 52, 0.192157)"
+    },
+    {
+      "file": "assets/scripts/BallAndBear.ts",
+      "line": 705,
+      "hex": "#f4ffab83",
+      "rgba": "rgba(244, 255, 171, 0.513725)"
+    },
+    {
+      "file": "assets/scripts/Game.ts",
+      "line": 145,
+      "hex": "#fff0da00",
+      "rgba": "rgba(255, 240, 218, 0)"
+    },
+    {
+      "file": "assets/scripts/Game.ts",
+      "line": 146,
+      "hex": "#fff0daa8",
+      "rgba": "rgba(255, 240, 218, 0.658824)"
+    },
+    {
+      "file": "assets/scripts/Game.ts",
+      "line": 208,
+      "hex": "#97603428",
+      "rgba": "rgba(151, 96, 52, 0.156863)"
+    },
+    {
+      "file": "assets/scripts/Game.ts",
+      "line": 420,
+      "hex": "#ffeaa695",
+      "rgba": "rgba(255, 234, 166, 0.584314)"
+    },
+    {
+      "file": "assets/scripts/Game.ts",
+      "line": 624,
+      "hex": "#fff",
+      "note": "3-digit hex; expand to 6-digit for WeChat parse safety"
+    },
+    {
+      "file": "assets/scripts/Game.ts",
+      "line": 871,
+      "hex": "#97603438",
+      "rgba": "rgba(151, 96, 52, 0.219608)"
+    },
+    {
+      "file": "assets/scripts/Game.ts",
+      "line": 926,
+      "hex": "#671c35e3",
+      "rgba": "rgba(103, 28, 53, 0.890196)"
+    },
+    {
+      "file": "assets/scripts/Game.ts",
+      "line": 927,
+      "hex": "#ac3019ab",
+      "rgba": "rgba(172, 48, 25, 0.670588)"
+    },
+    {
+      "file": "assets/scripts/Game.ts",
+      "line": 928,
+      "hex": "#ffac465c",
+      "rgba": "rgba(255, 172, 70, 0.360784)"
+    },
+    {
+      "file": "assets/scripts/Game.ts",
+      "line": 990,
+      "hex": "#31251d66",
+      "rgba": "rgba(49, 37, 29, 0.4)"
+    },
+    {
+      "file": "assets/scripts/SunAndMoon.ts",
+      "line": 113,
+      "hex": "#895a3536",
+      "rgba": "rgba(137, 90, 53, 0.211765)"
+    },
+    {
+      "file": "assets/scripts/SunAndMoon.ts",
+      "line": 131,
+      "hex": "#74533440",
+      "rgba": "rgba(116, 83, 52, 0.25098)"
+    },
+    {
+      "file": "assets/scripts/SunAndMoon.ts",
+      "line": 211,
+      "hex": "#83603844",
+      "rgba": "rgba(131, 96, 56, 0.266667)"
+    },
+    {
+      "file": "assets/scripts/SunAndMoon.ts",
+      "line": 254,
+      "hex": "#43c2eab3",
+      "rgba": "rgba(67, 194, 234, 0.701961)"
+    },
+    {
+      "file": "assets/scripts/SunAndMoon.ts",
+      "line": 348,
+      "hex": "#0e1c4c00",
+      "rgba": "rgba(14, 28, 76, 0)"
+    },
+    {
+      "file": "assets/scripts/SunAndMoon.ts",
+      "line": 349,
+      "hex": "#0e1c4cfa",
+      "rgba": "rgba(14, 28, 76, 0.980392)"
+    },
+    {
+      "file": "assets/scripts/SunAndMoon.ts",
+      "line": 350,
+      "hex": "#0e1c4c00",
+      "rgba": "rgba(14, 28, 76, 0)"
+    },
+    {
+      "file": "assets/scripts/SunAndMoon.ts",
+      "line": 431,
+      "hex": "#89634244",
+      "rgba": "rgba(137, 99, 66, 0.266667)"
+    },
+    {
+      "file": "assets/scripts/SunAndMoon.ts",
+      "line": 447,
+      "hex": "#89634244",
+      "rgba": "rgba(137, 99, 66, 0.266667)"
+    },
+    {
+      "file": "assets/scripts/SunAndMoon.ts",
+      "line": 489,
+      "hex": "#62312244",
+      "rgba": "rgba(98, 49, 34, 0.266667)"
+    }
+  ]
+}

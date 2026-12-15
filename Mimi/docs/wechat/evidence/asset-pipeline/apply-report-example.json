@@ -1,0 +1,384 @@
+{
+ "generated_at": "2026-12-14T13:41:09.367Z",
+ "build_root": "E:\\KamGame\\Mimi\\experiments\\asset-compression\\build-test\\wechatgame",
+ "bundle_dir": "E:\\KamGame\\Mimi\\experiments\\asset-compression\\build-test\\wechatgame\\subpackages\\art",
+ "art_dir": "E:\\KamGame\\Mimi\\assets-wechat\\art",
+ "scheme": "B",
+ "with_pic_jpg": false,
+ "dry_run": false,
+ "verify_only": false,
+ "source_dir": "E:\\KamGame\\Mimi\\assets\\art",
+ "files": [
+  {
+   "key": "parade",
+   "uuid": "8bb65d1b-aef3-4635-a73f-dd840f766f19",
+   "native": "subpackages\\art\\native\\8b\\8bb65d1b-aef3-4635-a73f-dd840f766f19.png",
+   "before": {
+    "file": "8bb65d1b-aef3-4635-a73f-dd840f766f19.png",
+    "bytes": 3465774,
+    "sha256": "7939f4f9522eb8c06941e08afc20db2f5a4184bd5458b86a552eaf49207c927a"
+   },
+   "after": {
+    "file": "8bb65d1b-aef3-4635-a73f-dd840f766f19.png",
+    "bytes": 505673,
+    "sha256": "072be1995747ab3857c42c76ea6b5b6899d72ce9fb34ca8cd469c4d4eb2186a3"
+   },
+   "status": "replaced"
+  },
+  {
+   "key": "embrace",
+   "uuid": "3422235c-6e72-434b-845a-955923393b8f",
+   "native": "subpackages\\art\\native\\34\\3422235c-6e72-434b-845a-955923393b8f.png",
+   "before": {
+    "file": "3422235c-6e72-434b-845a-955923393b8f.png",
+    "bytes": 2463477,
+    "sha256": "1ef287712f0e6b21d61e99df539184c9fafeb6588b86ad8af5281d2d6bc9bd5b"
+   },
+   "after": {
+    "file": "3422235c-6e72-434b-845a-955923393b8f.png",
+    "bytes": 510393,
+    "sha256": "40a513439597fae97f219b37aea360a073ebee7a6eb4a91f9cb582ebe939f29a"
+   },
+   "status": "replaced"
+  },
+  {
+   "key": "icons",
+   "uuid": "4b47caa4-0893-4c81-93e3-ad56ba18ac63",
+   "native": "subpackages\\art\\native\\4b\\4b47caa4-0893-4c81-93e3-ad56ba18ac63.png",
+   "before": {
+    "file": "4b47caa4-0893-4c81-93e3-ad56ba18ac63.png",
+    "bytes": 2994421,
+    "sha256": "89bb15a9a99ac708c2f66a8c6d561a80e7357c1c090a836283f624931ed1a31e"
+   },
+   "after": {
+    "file": "4b47caa4-0893-4c81-93e3-ad56ba18ac63.png",
+    "bytes": 776502,
+    "sha256": "0db8d645595f5ff97b70a5122c3ee345286845a24727b0f2c05bf188d1ce1bfa"
+   },
+   "status": "replaced"
+  },
+  {
+   "key": "finals",
+   "uuid": "953295da-def7-4c5d-acf6-cd61506143d3",
+   "native": "subpackages\\art\\native\\95\\953295da-def7-4c5d-acf6-cd61506143d3.png",
+   "before": {
+    "file": "953295da-def7-4c5d-acf6-cd61506143d3.png",
+    "bytes": 2391732,
+    "sha256": "ed8416d3f8e9804a53b5d01a29b5711852b38e27466215ca9d89296794b00cb2"
+   },
+   "after": {
+    "file": "953295da-def7-4c5d-acf6-cd61506143d3.png",
+    "bytes": 470285,
+    "sha256": "b0d603f5ce1beba7fcbdd45fb21207ed761d287ff3bd4053566f913748adb7c9"
+   },
+   "status": "replaced"
+  },
+  {
+   "key": "poses2",
+   "uuid": "3a3fe18f-7223-43d8-bdea-8dbfce1eb058",
+   "native": "subpackages\\art\\native\\3a\\3a3fe18f-7223-43d8-bdea-8dbfce1eb058.png",
+   "before": {
+    "file": "3a3fe18f-7223-43d8-bdea-8dbfce1eb058.png",
+    "bytes": 3453621,
+    "sha256": "2f4f659ce9a3f0e97680a93e3ffed1f088f2de00abb269174423c5c4d6d95e9c"
+   },
+   "after": {
+    "file": "3a3fe18f-7223-43d8-bdea-8dbfce1eb058.png",
+    "bytes": 484778,
+    "sha256": "8f8f57567c232398df78faf83b03d337a3b52a022182d854ff0f9eca8337a290"
+   },
+   "status": "replaced"
+  },
+  {
+   "key": "ink",
+   "uuid": "8e81824d-7e12-4ff3-b863-0ccc781f83f7",
+   "native": "subpackages\\art\\native\\8e\\8e81824d-7e12-4ff3-b863-0ccc781f83f7.png",
+   "before": {
+    "file": "8e81824d-7e12-4ff3-b863-0ccc781f83f7.png",
+    "bytes": 3740253,
+    "sha256": "8d4253fb616989ac39fac3755d5930705915909f40638376c7dcbf77a564b41b"
+   },
+   "after": {
+    "file": "8e81824d-7e12-4ff3-b863-0ccc781f83f7.png",
+    "bytes": 416713,
+    "sha256": "08031d75e53b82109860639942dd3e4d8eec79b07b6d4673e71153fb899a9375"
+   },
+   "status": "replaced"
+  },
+  {
+   "key": "idle",
+   "uuid": "64858870-0675-44c9-bd7e-1654afeb3ff2",
+   "native": "subpackages\\art\\native\\64\\64858870-0675-44c9-bd7e-1654afeb3ff2.png",
+   "before": {
+    "file": "64858870-0675-44c9-bd7e-1654afeb3ff2.png",
+    "bytes": 211467,
+    "sha256": "e132b0979de49e74c447a1a8113e553a1d1924c5b350e2eeb6ddc35619e258c8"
+   },
+   "after": {
+    "file": "64858870-0675-44c9-bd7e-1654afeb3ff2.png",
+    "bytes": 49769,
+    "sha256": "dd638161ff756161acd0a54a4a7d92c5193ab21183fffd2fe3b1d25622ed2080"
+   },
+   "status": "replaced"
+  },
+  {
+   "key": "ready",
+   "uuid": "3b9be1f2-0e21-40ce-82fd-773f02d4299b",
+   "native": "subpackages\\art\\native\\3b\\3b9be1f2-0e21-40ce-82fd-773f02d4299b.png",
+   "before": {
+    "file": "3b9be1f2-0e21-40ce-82fd-773f02d4299b.png",
+    "bytes": 277435,
+    "sha256": "005ffe5bf9875bd46790973ae354d886429bc8c5d58bf5ac3accff881f3eb449"
+   },
+   "after": {
+    "file": "3b9be1f2-0e21-40ce-82fd-773f02d4299b.png",
+    "bytes": 66228,
+    "sha256": "b07b141544e6a2dd1770664500bbc3309196ae14c28044659e6a23bd95b5fc89"
+   },
+   "status": "replaced"
+  },
+  {
+   "key": "bat",
+   "uuid": "48e545cf-a437-4be4-a7a2-3e6063d4572c",
+   "native": "subpackages\\art\\native\\48\\48e545cf-a437-4be4-a7a2-3e6063d4572c.png",
+   "before": {
+    "file": "48e545cf-a437-4be4-a7a2-3e6063d4572c.png",
+    "bytes": 285151,
+    "sha256": "b87792aa00eca91f1df176f506224844d8b5ccad3845b5cd23f90994dc87c4ce"
+   },
+   "after": {
+    "file": "48e545cf-a437-4be4-a7a2-3e6063d4572c.png",
+    "bytes": 67546,
+    "sha256": "d47237b8ddd46ea2e48f57f8b320971bdb56d4369598b5296f2035d6789e4eb9"
+   },
+   "status": "replaced"
+  },
+  {
+   "key": "down",
+   "uuid": "ce75206c-3a05-466f-8807-ac785efbe9d8",
+   "native": "subpackages\\art\\native\\ce\\ce75206c-3a05-466f-8807-ac785efbe9d8.png",
+   "before": {
+    "file": "ce75206c-3a05-466f-8807-ac785efbe9d8.png",
+    "bytes": 254598,
+    "sha256": "849b95ab3fec36c69c05d4862caaef979e078696ec62a5615152a0b47c5ca042"
+   },
+   "after": {
+    "file": "ce75206c-3a05-466f-8807-ac785efbe9d8.png",
+    "bytes": 60182,
+    "sha256": "cb8451475806c4b0af05440902de74217ec80b17a32179284e9c4dca87d55312"
+   },
+   "status": "replaced"
+  },
+  {
+   "key": "hop",
+   "uuid": "39c93245-e52e-4da5-a881-a97580047105",
+   "native": "subpackages\\art\\native\\39\\39c93245-e52e-4da5-a881-a97580047105.png",
+   "before": {
+    "file": "39c93245-e52e-4da5-a881-a97580047105.png",
+    "bytes": 278759,
+    "sha256": "bf4918fae6d8781a0f36bb5771ffb88702b3518113a3eaa726dac81041106fc7"
+   },
+   "after": {
+    "file": "39c93245-e52e-4da5-a881-a97580047105.png",
+    "bytes": 70125,
+    "sha256": "c469e4bf84a42e0597ffcad55393c5ebc6d6f62576b10fad4dcbcd9e2f0cf4cf"
+   },
+   "status": "replaced"
+  },
+  {
+   "key": "ball",
+   "uuid": "3f14b4b0-13e7-4988-85f5-efd67f15f883",
+   "native": "subpackages\\art\\native\\3f\\3f14b4b0-13e7-4988-85f5-efd67f15f883.png",
+   "before": {
+    "file": "3f14b4b0-13e7-4988-85f5-efd67f15f883.png",
+    "bytes": 126088,
+    "sha256": "d75abb5ee778083864ab869069bcce132c1d07334bdb36b60a6070c1e0630f4b"
+   },
+   "after": {
+    "file": "3f14b4b0-13e7-4988-85f5-efd67f15f883.png",
+    "bytes": 27329,
+    "sha256": "6a47e8fbf376b73857ffec5c5b381a5b0d8ba3ae20634f41207d837b405ecba9"
+   },
+   "status": "replaced"
+  },
+  {
+   "key": "hug",
+   "uuid": "28c9ec52-f47c-4f22-81cc-2a190d8faf7f",
+   "native": "subpackages\\art\\native\\28\\28c9ec52-f47c-4f22-81cc-2a190d8faf7f.png",
+   "before": {
+    "file": "28c9ec52-f47c-4f22-81cc-2a190d8faf7f.png",
+    "bytes": 280606,
+    "sha256": "50f7694226ace5518f15d1639729cdf1e313d6151151d681db7c53510fb8ed7f"
+   },
+   "after": {
+    "file": "28c9ec52-f47c-4f22-81cc-2a190d8faf7f.png",
+    "bytes": 59846,
+    "sha256": "b4f062656520ba74af50d9d17e24bdde074a284123280194e46a9e91feec078d"
+   },
+   "status": "replaced"
+  },
+  {
+   "key": "push",
+   "uuid": "79f0fe45-56af-42af-8098-ad9f265c59ee",
+   "native": "subpackages\\art\\native\\79\\79f0fe45-56af-42af-8098-ad9f265c59ee.png",
+   "before": {
+    "file": "79f0fe45-56af-42af-8098-ad9f265c59ee.png",
+    "bytes": 309248,
+    "sha256": "2d3e66386f106848d7a82e96653b0326746aca959f11d2fe2db3c9a604a15593"
+   },
+   "after": {
+    "file": "79f0fe45-56af-42af-8098-ad9f265c59ee.png",
+    "bytes": 69185,
+    "sha256": "ffcd31ac82c0efb74341537dc272c55ab7f81871dfa846243b1c9d667842ba29"
+   },
+   "status": "replaced"
+  },
+  {
+   "key": "run",
+   "uuid": "0683e102-b21a-47ee-ab42-bb1255f605c9",
+   "native": "subpackages\\art\\native\\06\\0683e102-b21a-47ee-ab42-bb1255f605c9.png",
+   "before": {
+    "file": "0683e102-b21a-47ee-ab42-bb1255f605c9.png",
+    "bytes": 311538,
+    "sha256": "c159363479ff6ef997ef6d4c6be6dd162403f881863bfe2aec3d5123fd0fd7a4"
+   },
+   "after": {
+    "file": "0683e102-b21a-47ee-ab42-bb1255f605c9.png",
+    "bytes": 67394,
+    "sha256": "3c84233e78b082c16fd9dc9d3b08340b734467fbe90028f318e42342690cf6c7"
+   },
+   "status": "replaced"
+  },
+  {
+   "key": "bear",
+   "uuid": "32076e9f-9ecc-47a1-b277-ee9e39236535",
+   "native": "subpackages\\art\\native\\32\\32076e9f-9ecc-47a1-b277-ee9e39236535.png",
+   "before": {
+    "file": "32076e9f-9ecc-47a1-b277-ee9e39236535.png",
+    "bytes": 2174560,
+    "sha256": "2798aa970e93c992f5469a91d15199185e979ddf7114a133b3b3e284a099bf5b"
+   },
+   "after": {
+    "file": "32076e9f-9ecc-47a1-b277-ee9e39236535.png",
+    "bytes": 571370,
+    "sha256": "f6b0f249e61ff1f53ad6c233330527f826b64641911f8ff76375d8cd270fb446"
+   },
+   "status": "replaced"
+  },
+  {
+   "key": "pic",
+   "uuid": "771bd4d2-6389-4d2c-9cd7-0d9f5bfdafdd",
+   "native": "subpackages\\art\\native\\77\\771bd4d2-6389-4d2c-9cd7-0d9f5bfdafdd.png",
+   "before": {
+    "file": "771bd4d2-6389-4d2c-9cd7-0d9f5bfdafdd.png",
+    "bytes": 2468130,
+    "sha256": "9326d6874fa48598f4af78e4bce3394a353a477bbfe4255e77bc58f5adac8b17"
+   },
+   "after": {
+    "file": "771bd4d2-6389-4d2c-9cd7-0d9f5bfdafdd.png",
+    "bytes": 2468130,
+    "sha256": "9326d6874fa48598f4af78e4bce3394a353a477bbfe4255e77bc58f5adac8b17"
+   },
+   "status": "kept-original",
+   "note": "pic kept as built; pass --with-pic-jpg to install the JPEG q95 4:4:4 version"
+  },
+  {
+   "key": "ginger",
+   "uuid": "be79a043-722b-4774-95b7-98c1122e2413",
+   "native": "subpackages\\art\\native\\be\\be79a043-722b-4774-95b7-98c1122e2413.png",
+   "before": {
+    "file": "be79a043-722b-4774-95b7-98c1122e2413.png",
+    "bytes": 3302884,
+    "sha256": "59a88f72147891c39c91c65a09bf300a48fcb7c742011d2ab1c6b1fd5a34ce23"
+   },
+   "after": {
+    "file": "be79a043-722b-4774-95b7-98c1122e2413.png",
+    "bytes": 448861,
+    "sha256": "d955f888b88389351de2beecba2a0ada41433694ee66187d74552c3be81190fa"
+   },
+   "status": "replaced"
+  },
+  {
+   "key": "atlas",
+   "uuid": "1bc216c5-db3f-4641-ade6-296b931aef0a",
+   "native": "subpackages\\art\\native\\1b\\1bc216c5-db3f-4641-ade6-296b931aef0a.png",
+   "before": {
+    "file": "1bc216c5-db3f-4641-ade6-296b931aef0a.png",
+    "bytes": 3380020,
+    "sha256": "7f69f0660435815bcc8c981e3775efeae04504beeebe88ea596e26d8a6105396"
+   },
+   "after": {
+    "file": "1bc216c5-db3f-4641-ade6-296b931aef0a.png",
+    "bytes": 430478,
+    "sha256": "eb786e30ad534582980cae8f181a2c9581b41b1b164f6f352526164062057655"
+   },
+   "status": "replaced"
+  },
+  {
+   "key": "wash",
+   "uuid": "106fdefc-4523-420b-8a32-ee4819a19e44",
+   "native": "subpackages\\art\\native\\10\\106fdefc-4523-420b-8a32-ee4819a19e44.png",
+   "before": {
+    "file": "106fdefc-4523-420b-8a32-ee4819a19e44.png",
+    "bytes": 4075599,
+    "sha256": "d6b08def06d80d53393281af0bd16f45847f6308baaf0df474e62d7f7cc0c9ff"
+   },
+   "after": {
+    "file": "106fdefc-4523-420b-8a32-ee4819a19e44.png",
+    "bytes": 507857,
+    "sha256": "47f2f3ae33cb58053f0bf58306fc5df0f261277c11122e16b29eb6ac14f742c4"
+   },
+   "status": "replaced"
+  },
+  {
+   "key": "sunset",
+   "uuid": "d77a642e-d6dc-43f2-b9d6-6fdcd59d6304",
+   "native": "subpackages\\art\\native\\d7\\d77a642e-d6dc-43f2-b9d6-6fdcd59d6304.png",
+   "before": {
+    "file": "d77a642e-d6dc-43f2-b9d6-6fdcd59d6304.png",
+    "bytes": 3786984,
+    "sha256": "e01f366cbbabe9e45406f80cf0b7da58170bd918f3811e523b26cf82fd2904fc"
+   },
+   "after": {
+    "file": "d77a642e-d6dc-43f2-b9d6-6fdcd59d6304.png",
+    "bytes": 573911,
+    "sha256": "739a384f96af2b91728fa5a819ca39acc28be4232f1297efdd881c36901cc6e6"
+   },
+   "status": "replaced"
+  }
+ ],
+ "notes": [],
+ "budget": {
+  "native_before_bytes": {
+   "bytes": 40032345,
+   "mib": 38.178
+  },
+  "native_after_bytes": {
+   "bytes": 8702555,
+   "mib": 8.299
+  },
+  "bundle_dir_bytes_after": {
+   "bytes": 8705830,
+   "mib": 8.303
+  },
+  "main_package_bytes": {
+   "bytes": 1912589,
+   "mib": 1.824
+  },
+  "total_package_bytes": {
+   "bytes": 10618419,
+   "mib": 10.127
+  },
+  "main_limit_bytes": {
+   "bytes": 4194304,
+   "mib": 4
+  },
+  "total_limit_bytes": {
+   "bytes": 31457280,
+   "mib": 30
+  }
+ },
+ "errors": [],
+ "status": "OK",
+ "generated_bytes": 6940451
+}

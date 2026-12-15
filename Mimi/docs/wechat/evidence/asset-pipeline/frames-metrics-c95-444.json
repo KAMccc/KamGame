@@ -1,0 +1,16 @@
+{
+ "1x": {
+  "mean_psnr": 48.96,
+  "min_psnr": 46.19,
+  "mean_ssim": 0.99845,
+  "min_ssim": 0.99759,
+  "scenes": 41
+ },
+ "2x": {
+  "mean_psnr": 48.87,
+  "min_psnr": 46.19,
+  "mean_ssim": 0.99774,
+  "min_ssim": 0.99661,
+  "scenes": 41
+ }
+}

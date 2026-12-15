@@ -1,0 +1,14 @@
+{
+  "ver": "1.2.0",
+  "importer": "directory",
+  "imported": true,
+  "uuid": "4ff0f3bb-67b7-419f-be6e-9db41ac2dff0",
+  "files": [],
+  "subMetas": {},
+  "userData": {
+    "isBundle": true,
+    "bundleConfigID": "auto_art_subpackage",
+    "bundleName": "art",
+    "priority": 1
+  }
+}

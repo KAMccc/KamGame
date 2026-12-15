@@ -1,0 +1,32 @@
+{
+  "generatedAt": "2026-12-14T13:26:03.849Z",
+  "sourceHashes": {
+    "Animation.ts": "a16e31ffaa68f49ad1fcc770b2e05df092b9e24122330d481abaef8e8cacb7bb",
+    "Art.ts": "c0878ffe449aa5a7815da75e6e9eb3dbcc97e543c90073ca7335e53b8d7f953f",
+    "BallAndBear.ts": "13cd4c787099a846aac0886cd7207d774570214ce34e39769b7d5be8eff48f6e",
+    "Board.ts": "e4b1373c8150542d000a7c5f8330d994be67492ad914e45ce6bf0965ed5c74f1",
+    "Catalog.ts": "70861ddf7e32f06b376f4834506cc516446c017803b2f74b5e11ada2b3bea7ca",
+    "Drawing.ts": "d10832fe23f4937b1e9d71585f9bf073f6ca58d2a4795209da54ea5f0b97b04e",
+    "FourPaws.ts": "390f726050d3f649a3d9116ea83ef50bbc6c3347eed3ea2b5123f5937137b126",
+    "Game.ts": "57c23cc0f3f6b1a4a15b3bf8a55a83a9d74dced74fcb6fea773506566adcefeb",
+    "Sound.ts": "e1a2e15046386808d7d132a44e317259daa379e34c1ff9c73eb7cbc0e6cb1097",
+    "SunAndMoon.ts": "942e9692a4057584e00b2dedf28d65c74cd8f15ee99b827375c01cfd555d3bce",
+    "Tail.ts": "0ab0ad9c6939b81bed4ca90395d381a810034fe16b977168a3ebd51e8a59d8dc"
+  },
+  "cjkFromAllSource": {
+    "count": 155,
+    "chars": "一三下世两个中举伏休低住停偶入关再准出击分到剩力加升压双发只合同呼咪啦喵回地坠垫境声备大失奶守察射小巨布常庭式弹强影快息慢才扑打扣抛抱拍招拳换接撞播撼放新旋星暂暹月有杀来梦棋橘次欢止正步河波游火点热熊爪牛猫玩环球由电界的盘直相盹破神种空第级纸继续罗肉能自行观览试请败超蹭身轮轻载运进连重闪闯限院静音顶预飞高鱼龙"
+  },
+  "cjkFromStringLiterals": {
+    "count": 155,
+    "chars": "一三下世两个中举伏休低住停偶入关再准出击分到剩力加升压双发只合同呼咪啦喵回地坠垫境声备大失奶守察射小巨布常庭式弹强影快息慢才扑打扣抛抱拍招拳换接撞播撼放新旋星暂暹月有杀来梦棋橘次欢止正步河波游火点热熊爪牛猫玩环球由电界的盘直相盹破神种空第级纸继续罗肉能自行观览试请败超蹭身轮轻载运进连重闪闯限院静音顶预飞高鱼龙"
+  },
+  "othersFromStringLiterals": {
+    "count": 71,
+    "chars": " \"#()+,-./0123456789:ABCDEFGHIKLMPQSTUVYZabcdefghiklmnoprstuvwxyz·½–…−，"
+  },
+  "unionForSubset": {
+    "count": 226,
+    "chars": " \"#()+,-./0123456789:ABCDEFGHIKLMPQSTUVYZabcdefghiklmnoprstuvwxyz·½–…−一三下世两个中举伏休低住停偶入关再准出击分到剩力加升压双发只合同呼咪啦喵回地坠垫境声备大失奶守察射小巨布常庭式弹强影快息慢才扑打扣抛抱拍招拳换接撞播撼放新旋星暂暹月有杀来梦棋橘次欢止正步河波游火点热熊爪牛猫玩环球由电界的盘直相盹破神种空第级纸继续罗肉能自行观览试请败超蹭身轮轻载运进连重闪闯限院静音顶预飞高鱼龙，"
+  }
+}

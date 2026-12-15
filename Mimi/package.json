@@ -1,0 +1,36 @@
+{
+  "name": "mimi",
+  "version": "0.2.0",
+  "private": true,
+  "uuid": "1db4a564-015d-4e97-94f2-53980e447a5b",
+  "creator": {
+    "version": "3.8.8"
+  },
+  "scripts": {
+    "typecheck": "tsc --noEmit -p tsconfig.check.json",
+    "preview": "node tools/preview.cjs",
+    "test": "npm run typecheck && npm run preview && node tests/game.cjs && node tests/idle.cjs && node tests/scene.cjs && node tests/layout.cjs",
+    "test:archive": "node tests/compare-archive.cjs",
+    "test:build": "node tests/wechat-build.cjs",
+    "test:wechat": "node tools/wechat-test.cjs",
+    "test:all": "npm test && npm run test:build && npm run test:wechat",
+    "build:wechat": "node tools/build-wechat.cjs",
+    "release:wechat": "node tools/build-wechat.cjs && node tests/wechat-build.cjs",
+    "art:verify": "node tools/verify-art.cjs --build build/wechatgame",
+    "open:wechat": "node tools/wechat-open.cjs",
+    "preview:phone": "node tools/wechat-preview.cjs",
+    "preview:qr": "node tools/wechat-preview.cjs --qr",
+    "upload:experience": "node tools/wechat-upload.cjs",
+    "version:show": "node tools/version.cjs show",
+    "version:patch": "node tools/version.cjs patch",
+    "version:minor": "node tools/version.cjs minor",
+    "version:major": "node tools/version.cjs major"
+  },
+  "devDependencies": {
+    "@cocos/creator-types": "3.8.8",
+    "typescript": "5.9.3",
+    "esbuild": "0.27.4",
+    "playwright-core": "1.56.1",
+    "prettier": "3.6.2"
+  }
+}

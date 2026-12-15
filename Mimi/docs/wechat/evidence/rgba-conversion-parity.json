@@ -1,0 +1,36 @@
+{
+  "generatedAt": "2026-12-14T13:27:06.210Z",
+  "note": "Chrome 260x100 test: flat fill + linear gradient drawn with #RRGGBBAA vs exact rgba(r,g,b,a/255) (6 decimals). 0 differing bytes for all five sampled colors, so converting the 22 8-digit hex colors should not change browser preview pixels.",
+  "results": [
+    {
+      "hex": "#97603428",
+      "rgba": "rgba(151, 96, 52, 0.156863)",
+      "diffBytes": 0,
+      "maxDelta": 0
+    },
+    {
+      "hex": "#671c35e3",
+      "rgba": "rgba(103, 28, 53, 0.890196)",
+      "diffBytes": 0,
+      "maxDelta": 0
+    },
+    {
+      "hex": "#fff0da00",
+      "rgba": "rgba(255, 240, 218, 0)",
+      "diffBytes": 0,
+      "maxDelta": 0
+    },
+    {
+      "hex": "#0e1c4cfa",
+      "rgba": "rgba(14, 28, 76, 0.980392)",
+      "diffBytes": 0,
+      "maxDelta": 0
+    },
+    {
+      "hex": "#f4ffab83",
+      "rgba": "rgba(244, 255, 171, 0.513725)",
+      "diffBytes": 0,
+      "maxDelta": 0
+    }
+  ]
+}

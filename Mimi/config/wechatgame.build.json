@@ -1,0 +1,21 @@
+{
+    "platform":  "wechatgame",
+    "debug":  false,
+    "buildPath":  "project://build",
+    "outputName":  "wechatgame",
+    "name":  "mimi",
+    "md5Cache":  false,
+    "sourceMaps":  false,
+    "startSceneAssetBundle":  false,
+    "useSplashScreen":  false,
+    "mainBundleCompressionType":  "merge_dep",
+    "packages":  {
+                     "wechatgame":  {
+                                        "orientation":  "portrait",
+                                        "appid":  "wx66cd1cd31cf399f8",
+                                        "buildOpenDataContextTemplate":  "",
+                                        "separateEngine":  false,
+                                        "highPerformanceMode":  false
+                                    }
+                 }
+}

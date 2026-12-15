@@ -1,0 +1,48 @@
+<!doctype html>
+<html lang="zh-CN">
+  <meta charset="utf-8" />
+  <title>Mimi canvas benchmark</title>
+  <style>
+    body { margin: 0; background: #263b38; }
+    canvas { display: block; }
+  </style>
+  <canvas id="cv"></canvas>
+  <script src="bench.js"></script>
+  <script>
+    (async () => {
+      const q = new URLSearchParams(location.search);
+      const scale = Number(q.get('scale') || '2');
+      const cv = document.getElementById('cv');
+      cv.width = Math.round(520 * scale);
+      cv.height = Math.round(1024 * scale);
+      const names = [
+        'parade', 'embrace', 'icons', 'finals', 'poses2', 'ink', 'idle', 'ready', 'bat', 'down',
+        'hop', 'ball', 'hug', 'push', 'run', 'bear', 'pic', 'ginger', 'atlas', 'wash', 'sunset',
+      ];
+      const A = {};
+      const decodeStart = performance.now();
+      await Promise.all(
+        names.map(async (name) => {
+          const img = new Image();
+          img.src = '../../../../assets/resources/art/' + name + '.png';
+          await img.decode();
+          A[name] = img;
+        })
+      );
+      const decodeMs = performance.now() - decodeStart;
+      const makeCanvas = (w, h) => {
+        const c = document.createElement('canvas');
+        c.width = w;
+        c.height = h;
+        return c;
+      };
+      const createStart = performance.now();
+      window.benchGame = window.createBenchGame(cv, A, makeCanvas);
+      const createMs = performance.now() - createStart;
+      window.benchMeta = { scale, canvas: [cv.width, cv.height], decodeMs: +decodeMs.toFixed(1), createMs: +createMs.toFixed(1) };
+      window.benchReady = true;
+    })().catch((e) => {
+      window.benchError = String(e && e.stack ? e.stack : e);
+    });
+  </script>
+</html>

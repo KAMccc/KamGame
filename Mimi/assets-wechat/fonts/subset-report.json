@@ -1,0 +1,60 @@
+{
+  "generatedAt": "2026-12-14",
+  "charset": {
+    "count": 274,
+    "chars": " !\"#$%&'()*+,-./0123456789:;<=>?@ABCDEFGHIJKLMNOPQRSTUVWXYZ[\\]^_`abcdefghijklmnopqrstuvwxyz{|}~·½–—‘’“”…−、。《》【】一三下世两个中举伏休低住停偶入关再准出击分到剩力加升压双发只合同呼咪啦喵回地坠垫境声备大失奶守察射小巨布常庭式弹强影快息慢才扑打扣抛抱拍招拳换接撞播撼放新旋星暂暹月有杀来梦棋橘次欢止正步河波游火点热熊爪牛猫玩环球由电界的盘直相盹破神种空第级纸继续罗肉能自行观览试请败超蹭身轮轻载运进连重闪闯限院静音顶预飞高鱼龙！（），：；？￥"
+  },
+  "fonts": [
+    {
+      "source": "E:\\KamGame\\Mimi\\docs\\wechat\\evidence\\fonts-src\\LXGWWenKai-Medium.ttf",
+      "source_sha256": "f4b8a34d1f838fe411540cb7c97b1c384ac9738a876c4104500bc42508b2312a",
+      "source_size": 25800076,
+      "output": "mimi-kai-medium-subset.ttf",
+      "output_sha256": "e334f7e8ca806ca5a4addfc1d9fe95b7c58234c4944b13b20723f47ef963a85f",
+      "output_size": 133112,
+      "family": "MimiKaiSubset",
+      "requested_chars": 274,
+      "missing_from_source": "",
+      "missing_from_source_count": 0,
+      "output_cmap_size": 274,
+      "license_in": "E:\\KamGame\\Mimi\\docs\\wechat\\evidence\\fonts-src\\LXGWWenKai-OFL.txt",
+      "license_out": "OFL-LXGWWenKai.txt",
+      "license_sha256": "1a25e35da1031c6c3436fde545bb9cb5aca954e9873afe510c834b8b79bd21a0",
+      "note": "LXGW WenKai Medium v1.530 subset; covers all 226 required chars; Medium (500) weight; recommended for the KaiTi look."
+    },
+    {
+      "source": "E:\\Godot\\Project\\mimi\\Assets\\Fonts\\TangYuan\\MaoKenTangYuan-beta0.12-20210702.ttf",
+      "source_sha256": "ea4e2e85cc49ed7a0ea9f2347a9c5e6e9c3ea1a1c9130280796cceb77e0dc800",
+      "source_size": 2881764,
+      "output": "mimi-rounded-subset.ttf",
+      "output_sha256": "90785d67913829eabd85de53b6b7f02ac636ec81a416e128411164e7f9e9c075",
+      "output_size": 70528,
+      "family": "MimiRoundedSubset",
+      "requested_chars": 274,
+      "missing_from_source": "·½−",
+      "missing_from_source_count": 3,
+      "output_cmap_size": 271,
+      "license_in": "E:\\Godot\\Project\\mimi\\Assets\\Fonts\\TangYuan\\LICENSE.txt",
+      "license_out": "LICENSE-MaoKenTangYuan.txt",
+      "license_sha256": "9d2362d6fc06f1e8b1513e57135a9fb9995f49a4922379b4a381da0acd53a61b",
+      "note": "MaoKen TangYuan beta0.12 subset; rounded style; source lacks U+00B7, U+00BD, U+2212 (system fallback will supply them)."
+    },
+    {
+      "source": "E:\\Godot\\Project\\mimi\\Assets\\Fonts\\ZCOOLKuaiLe\\ZCOOLKuaiLe-Regular.ttf",
+      "source_sha256": "812a6fc1fe54b6d73a419245c32dfeba8aa33104d5be90d1cf6af082007cb71d",
+      "source_size": 1514968,
+      "output": "mimi-playful-subset.ttf",
+      "output_sha256": "7a949c2f0073aa1605a32b58b84f3a19db08eb1c2fdce010e006169d33d88034",
+      "output_size": 39292,
+      "family": "MimiPlayfulSubset",
+      "requested_chars": 274,
+      "missing_from_source": "½",
+      "missing_from_source_count": 1,
+      "output_cmap_size": 273,
+      "license_in": "E:\\Godot\\Project\\mimi\\Assets\\Fonts\\ZCOOLKuaiLe\\OFL.txt",
+      "license_out": "OFL-ZCOOLKuaiLe.txt",
+      "license_sha256": "538078469839b4a2e7ad22bef4ebe41681a4e53749bb2a072144024f1d6d703d",
+      "note": "ZCOOL KuaiLe subset; playful style; source lacks only U+00BD (used by debug slow-motion title '½')."
+    }
+  ]
+}

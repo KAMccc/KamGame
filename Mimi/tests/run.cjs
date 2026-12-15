@@ -1,0 +1,61 @@
+const { chromium } = require('playwright-core');
+const fs = require('node:fs');
+const path = require('node:path');
+module.exports = async (fn) => {
+  const exe = [
+    process.env.CHROME_PATH,
+    'C:/Program Files/Google/Chrome/Application/chrome.exe',
+    'C:/Program Files (x86)/Microsoft/Edge/Application/msedge.exe',
+    '/usr/bin/chromium',
+    '/usr/bin/google-chrome',
+  ].find((p) => p && fs.existsSync(p));
+  const browser = await chromium.launch({ executablePath: exe, headless: true });
+  try {
+    const p = await browser.newPage({
+      viewport: { width: 390, height: 844 },
+      hasTouch: true,
+      isMobile: true,
+    });
+    const errors = [];
+    p.on('pageerror', (e) => {
+      errors.push(e);
+      console.error(e);
+    });
+    p.setDefaultTimeout(12000);
+    const url = require('node:url').pathToFileURL(path.resolve('preview/FourPaws.html')).href;
+    await p.addInitScript(() => {
+      for (const name of [
+        's',
+        'attack',
+        'active',
+        'paused',
+        'now',
+        'auto',
+        'rate',
+        'over',
+        'showing',
+        'free',
+      ])
+        Object.defineProperty(window, name, {
+          get: () => window.mimi.inspect()[name],
+          set: (value) => {
+            if (name === 'active') return window.mimi.debug.setActive(value);
+            if (name === 'paused' && value !== window.mimi.inspect().paused) return window.mimi.key(' ');
+            throw Error('Unexpected mutation ' + name);
+          },
+        });
+      for (const name of ['clickAt', 'init', 'tick', 'render'])
+        window[name] = (...args) => window.mimi[name](...args);
+      for (const name of ['cx', 'cy', 'start']) window[name] = (...args) => window.mimi.debug[name](...args);
+      window.options = () => window.mimi.inspect().options;
+      window.ids = Array.from({ length: 36 }, (_, i) => i);
+      Object.defineProperty(window, 'duo', { get: () => window.mimi.debug });
+    });
+    await p.goto(url + '#studio');
+    await p.waitForFunction(() => window.loaded);
+    await fn(p, url);
+    if (errors.length) throw errors[0];
+  } finally {
+    await browser.close();
+  }
+};

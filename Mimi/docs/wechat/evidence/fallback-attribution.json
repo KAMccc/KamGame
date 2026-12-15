@@ -1,0 +1,496 @@
+{
+  "generatedAt": "2026-12-14T13:21:03.500Z",
+  "note": "Chrome headless; diff vs native rendering, pixel counts at 1040x2048; bboxDesign in 520x1024 design units.",
+  "frames": [
+    "opening",
+    "idle",
+    "cat0-k4",
+    "cat1-k4",
+    "cat2-k4",
+    "cat3-k4",
+    "rest-cat0",
+    "rest-cat1",
+    "rest-cat2",
+    "rest-cat3"
+  ],
+  "variants": {
+    "no-path2d": {
+      "opening": {
+        "pixels": 0,
+        "maxDelta": 0,
+        "bbox": null,
+        "bboxDesign": null
+      },
+      "idle": {
+        "pixels": 22,
+        "maxDelta": 1,
+        "bbox": [
+          178,
+          852,
+          188,
+          974
+        ],
+        "bboxDesign": [
+          89,
+          426,
+          94,
+          487
+        ]
+      },
+      "cat0-k4": {
+        "pixels": 0,
+        "maxDelta": 0,
+        "bbox": null,
+        "bboxDesign": null
+      },
+      "cat1-k4": {
+        "pixels": 3,
+        "maxDelta": 1,
+        "bbox": [
+          774,
+          519,
+          955,
+          986
+        ],
+        "bboxDesign": [
+          387,
+          259.5,
+          477.5,
+          493
+        ]
+      },
+      "cat2-k4": {
+        "pixels": 0,
+        "maxDelta": 0,
+        "bbox": null,
+        "bboxDesign": null
+      },
+      "cat3-k4": {
+        "pixels": 1,
+        "maxDelta": 1,
+        "bbox": [
+          464,
+          279,
+          464,
+          279
+        ],
+        "bboxDesign": [
+          232,
+          139.5,
+          232,
+          139.5
+        ]
+      },
+      "rest-cat0": {
+        "pixels": 0,
+        "maxDelta": 0,
+        "bbox": null,
+        "bboxDesign": null
+      },
+      "rest-cat1": {
+        "pixels": 18,
+        "maxDelta": 74,
+        "bbox": [
+          90,
+          510,
+          113,
+          514
+        ],
+        "bboxDesign": [
+          45,
+          255,
+          56.5,
+          257
+        ]
+      },
+      "rest-cat2": {
+        "pixels": 27,
+        "maxDelta": 61,
+        "bbox": [
+          97,
+          543,
+          128,
+          544
+        ],
+        "bboxDesign": [
+          48.5,
+          271.5,
+          64,
+          272
+        ]
+      },
+      "rest-cat3": {
+        "pixels": 42,
+        "maxDelta": 85,
+        "bbox": [
+          71,
+          606,
+          135,
+          615
+        ],
+        "bboxDesign": [
+          35.5,
+          303,
+          67.5,
+          307.5
+        ]
+      }
+    },
+    "no-roundrect": {
+      "opening": {
+        "pixels": 17562,
+        "maxDelta": 204,
+        "bbox": [
+          22,
+          54,
+          1017,
+          2019
+        ],
+        "bboxDesign": [
+          11,
+          27,
+          508.5,
+          1009.5
+        ]
+      },
+      "idle": {
+        "pixels": 67358,
+        "maxDelta": 204,
+        "bbox": [
+          22,
+          54,
+          1017,
+          2019
+        ],
+        "bboxDesign": [
+          11,
+          27,
+          508.5,
+          1009.5
+        ]
+      },
+      "cat0-k4": {
+        "pixels": 7593,
+        "maxDelta": 21,
+        "bbox": [
+          14,
+          54,
+          1021,
+          2031
+        ],
+        "bboxDesign": [
+          7,
+          27,
+          510.5,
+          1015.5
+        ]
+      },
+      "cat1-k4": {
+        "pixels": 6,
+        "maxDelta": 1,
+        "bbox": [
+          774,
+          519,
+          995,
+          1051
+        ],
+        "bboxDesign": [
+          387,
+          259.5,
+          497.5,
+          525.5
+        ]
+      },
+      "cat2-k4": {
+        "pixels": 0,
+        "maxDelta": 0,
+        "bbox": null,
+        "bboxDesign": null
+      },
+      "cat3-k4": {
+        "pixels": 4,
+        "maxDelta": 1,
+        "bbox": [
+          436,
+          272,
+          447,
+          280
+        ],
+        "bboxDesign": [
+          218,
+          136,
+          223.5,
+          140
+        ]
+      },
+      "rest-cat0": {
+        "pixels": 0,
+        "maxDelta": 0,
+        "bbox": null,
+        "bboxDesign": null
+      },
+      "rest-cat1": {
+        "pixels": 0,
+        "maxDelta": 0,
+        "bbox": null,
+        "bboxDesign": null
+      },
+      "rest-cat2": {
+        "pixels": 0,
+        "maxDelta": 0,
+        "bbox": null,
+        "bboxDesign": null
+      },
+      "rest-cat3": {
+        "pixels": 0,
+        "maxDelta": 0,
+        "bbox": null,
+        "bboxDesign": null
+      }
+    },
+    "no-ellipse": {
+      "opening": {
+        "pixels": 0,
+        "maxDelta": 0,
+        "bbox": null,
+        "bboxDesign": null
+      },
+      "idle": {
+        "pixels": 0,
+        "maxDelta": 0,
+        "bbox": null,
+        "bboxDesign": null
+      },
+      "cat0-k4": {
+        "pixels": 0,
+        "maxDelta": 0,
+        "bbox": null,
+        "bboxDesign": null
+      },
+      "cat1-k4": {
+        "pixels": 30,
+        "maxDelta": 28,
+        "bbox": [
+          0,
+          304,
+          955,
+          1707
+        ],
+        "bboxDesign": [
+          0,
+          152,
+          477.5,
+          853.5
+        ]
+      },
+      "cat2-k4": {
+        "pixels": 16,
+        "maxDelta": 1,
+        "bbox": [
+          191,
+          405,
+          549,
+          1138
+        ],
+        "bboxDesign": [
+          95.5,
+          202.5,
+          274.5,
+          569
+        ]
+      },
+      "cat3-k4": {
+        "pixels": 1,
+        "maxDelta": 1,
+        "bbox": [
+          464,
+          279,
+          464,
+          279
+        ],
+        "bboxDesign": [
+          232,
+          139.5,
+          232,
+          139.5
+        ]
+      },
+      "rest-cat0": {
+        "pixels": 0,
+        "maxDelta": 0,
+        "bbox": null,
+        "bboxDesign": null
+      },
+      "rest-cat1": {
+        "pixels": 0,
+        "maxDelta": 0,
+        "bbox": null,
+        "bboxDesign": null
+      },
+      "rest-cat2": {
+        "pixels": 0,
+        "maxDelta": 0,
+        "bbox": null,
+        "bboxDesign": null
+      },
+      "rest-cat3": {
+        "pixels": 0,
+        "maxDelta": 0,
+        "bbox": null,
+        "bboxDesign": null
+      }
+    },
+    "no-all": {
+      "opening": {
+        "pixels": 17562,
+        "maxDelta": 204,
+        "bbox": [
+          22,
+          54,
+          1017,
+          2019
+        ],
+        "bboxDesign": [
+          11,
+          27,
+          508.5,
+          1009.5
+        ]
+      },
+      "idle": {
+        "pixels": 67360,
+        "maxDelta": 204,
+        "bbox": [
+          22,
+          54,
+          1017,
+          2019
+        ],
+        "bboxDesign": [
+          11,
+          27,
+          508.5,
+          1009.5
+        ]
+      },
+      "cat0-k4": {
+        "pixels": 7593,
+        "maxDelta": 21,
+        "bbox": [
+          14,
+          54,
+          1021,
+          2031
+        ],
+        "bboxDesign": [
+          7,
+          27,
+          510.5,
+          1015.5
+        ]
+      },
+      "cat1-k4": {
+        "pixels": 37,
+        "maxDelta": 28,
+        "bbox": [
+          0,
+          304,
+          1039,
+          1707
+        ],
+        "bboxDesign": [
+          0,
+          152,
+          519.5,
+          853.5
+        ]
+      },
+      "cat2-k4": {
+        "pixels": 16,
+        "maxDelta": 1,
+        "bbox": [
+          191,
+          405,
+          549,
+          1138
+        ],
+        "bboxDesign": [
+          95.5,
+          202.5,
+          274.5,
+          569
+        ]
+      },
+      "cat3-k4": {
+        "pixels": 1,
+        "maxDelta": 1,
+        "bbox": [
+          464,
+          279,
+          464,
+          279
+        ],
+        "bboxDesign": [
+          232,
+          139.5,
+          232,
+          139.5
+        ]
+      },
+      "rest-cat0": {
+        "pixels": 0,
+        "maxDelta": 0,
+        "bbox": null,
+        "bboxDesign": null
+      },
+      "rest-cat1": {
+        "pixels": 18,
+        "maxDelta": 74,
+        "bbox": [
+          90,
+          510,
+          113,
+          514
+        ],
+        "bboxDesign": [
+          45,
+          255,
+          56.5,
+          257
+        ]
+      },
+      "rest-cat2": {
+        "pixels": 27,
+        "maxDelta": 61,
+        "bbox": [
+          97,
+          543,
+          128,
+          544
+        ],
+        "bboxDesign": [
+          48.5,
+          271.5,
+          64,
+          272
+        ]
+      },
+      "rest-cat3": {
+        "pixels": 42,
+        "maxDelta": 85,
+        "bbox": [
+          71,
+          606,
+          135,
+          615
+        ],
+        "bboxDesign": [
+          35.5,
+          303,
+          67.5,
+          307.5
+        ]
+      }
+    }
+  }
+}

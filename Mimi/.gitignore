@@ -1,0 +1,16 @@
+/archive/
+/preview/
+/node_modules/
+/build/
+/library/
+/local/
+/temp/
+/profiles/
+/native/
+/.vscode/
+/test-results/
+/experiments/
+/assets-wechat/art-a/
+/assets-wechat/art-c/
+/assets-wechat/backup-native/
+/assets-wechat/apply-report.json

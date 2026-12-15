@@ -1,0 +1,25 @@
+export const artNames = [
+  'parade',
+  'embrace',
+  'icons',
+  'finals',
+  'poses2',
+  'ink',
+  'idle',
+  'ready',
+  'bat',
+  'down',
+  'hop',
+  'ball',
+  'hug',
+  'push',
+  'run',
+  'bear',
+  'pic',
+  'ginger',
+  'atlas',
+  'wash',
+  'sunset',
+] as const;
+export type ArtKey = (typeof artNames)[number];
+export type Art = Record<ArtKey, HTMLImageElement>;
