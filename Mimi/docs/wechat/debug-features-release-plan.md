@@ -3,6 +3,7 @@
 > 对象：`E:\KamGame\Mimi`（Cocos Creator 3.8.8 + TS，微信小游戏目标）。
 > 目的：回答“自由试玩、招式预览、慢放、自动播放等调试功能在正式版如何处理”，给出**保留开发能力、不直接删除**的构建开关/入口隔离方案。
 > 说明：本文件只做评估与方案，**未改源码**；行号基于 2026-12-14 工作区。
+> 落地状态（2026-12-16）：构建期发布开关与诊断隔离已实装，采用开发/体验（`npm run build:wechat`，诊断开启，`build/wechatgame`）与提审/发布（`npm run release:wechat`，构建期关闭诊断，`build/wechatgame-release`）双变体；本方案中“微信 release 环境”不再是提审保护，审核默认使用 `develop`。当前事实与验证见 [build-variants.md](build-variants.md)。
 > 规则依据：[运营规范](https://developers.weixin.qq.com/minigame/product/)（2026-11-03）、[常见拒绝情形](https://developers.weixin.qq.com/miniprogram/product/reject.html)（2026-03-25）、[隐私/广告/分享相关官方文档]；另参考 2026 年开发者实测（二手，见文末）。
 
 ---
@@ -58,7 +59,7 @@
 | `game.debug` / `inspect` / `key` | 开发/测试接口 | **仅 dev/test 返回**；生产 `dev=false` 不返回/不暴露；构建产物静态断言 | 去除“隐藏调试能力”解释成本与包体；保留测试能力（通过 `browser.ts` 传 `dev:true`） |
 | `window.mimi` / `#studio` | 测试入口 | 只存在于 `tools/browser.ts`（预览/测试），不进 WeChat 构建；不允许在 WeChat 入口出现 | 现状已隔离；加构建检查防回归 |
 | 键盘快捷键（空格/R/S） | 开发便捷 | 只绑定在 `tools/browser.ts`；WeChat 不绑定（现状）；即使 PC 微信也不绑定 | 避免被当作隐藏调试入口；PC 小游戏如需键盘操作，另做正式键位与说明 |
-| 隐藏手势/调试菜单（如需要真机诊断） | 开发能力 | **发布版不得存在**；仅 develop/trial 构建可通过构建标志 + `envVersion` 双条件开启；优先使用官方“开发调试”/vConsole/实时日志，不做游戏内调试 UI | 避免“隐藏入口绕过审核”红线（运营规范 2.5.8/2.5.19） |
+| 隐藏手势/调试菜单（如需要真机诊断） | 开发能力 | **发布版不得存在**；开发/体验构建可通过构建标志 + `envVersion` 双条件开启；提审/发布构建在构建期替换诊断模块为 no-op；优先使用官方“开发调试”/vConsole/实时日志，不做游戏内调试 UI | 避免“隐藏入口绕过审核”红线（运营规范 2.5.8/2.5.19） |
 
 **一句话**：自由模式、招式图鉴、慢速/连续演示都是**玩家功能**，保留并把它们“产品化、可解释、可截图、写进简介”；`inspect/debug/key/#studio/window.mimi` 是**开发测试能力**，只留在 dev/test 构建，生产构建不可达且可静态验证。
 
@@ -93,7 +94,7 @@
 ### 4.1 目标
 
 - 测试/开发能力（`inspect`、`debug`、`key`、`#studio`、`window.mimi`、测试 harness、截图/状态注入）保留，测试脚本与本地预览继续可用；
-- 生产（微信 release）构建中：**没有任何可达入口**，最好连相关代码都裁剪/不返回；
+- 提审/发布构建（不依赖 `envVersion=release`，审核默认 develop）中：**没有任何可达入口**，诊断模块构建期替换为 no-op；
 - 不在审核时隐藏、上线后放开；不依赖“审核员不会发现”；
 - 低风险、改动小、可静态验证。
 
@@ -119,7 +120,7 @@
    - `tools/browser.ts` 调用：`createGame(cv, A, canvas, audio.play, { dev: true })`；测试继续使用 `window.mimi` / `inspect` / `debug` / `key`。
    - `assets/scripts/FourPaws.ts` 调用：`createGame(cv, images, surface, this.audio.play)`（默认 `dev:false`）→ 返回对象不含 `debug/inspect/key`。
    - 注意：`FourPaws` 当前 `private game?: ReturnType<typeof createGame>` 的类型会变；按实际返回类型调整即可。`key` 在预览里也只在 `dev` 下存在（WeChat 不绑键盘，不影响）。
-2. **`envVersion` 只用于诊断，不作为唯一安全边界**：
+2. **`envVersion` 只用于开发构建内的诊断，不作为唯一安全边界**（2026-12-16 已实现：构建期变体见 [build-variants.md](build-variants.md)）：
    - 可用 `wx.getAccountInfoSync().miniProgram.envVersion`（`develop`/`trial`/`release`；[官方 API](https://developers.weixin.qq.com/minigame/dev/api/open-api/account-info/wx.getAccountInfoSync.html)）在 develop/trial 打印诊断或启用官方 vConsole；**不要**在 release 用 envVersion 打开调试 UI（审核环境/版本环境可能有差异，且属于隐藏入口）。
    - 若确实需要真机日志：用官方“开发调试”开关、`wx.getRealtimeLogManager`/`wx.getLogManager`、`wx.onError`/`wx.onUnhandledRejection`；仅记录错误/性能摘要，不采集用户信息/OpenID/AppID。
 3. **构建脚本/发布检查（必须加）**：
@@ -142,9 +143,8 @@
 | 构建/入口 | 入口文件 | 玩家功能（自由模式/招式图鉴/连续/慢速演示） | `inspect/debug/key` | `window.mimi`/`#studio` | 键盘快捷键 |
 |---|---|---|---|---|---|
 | 本地浏览器预览 + 自动测试 | `tools/browser.ts` → `preview/FourPaws.html` | 有 | **有**（`dev:true`） | 有（测试用） | 有（测试用） |
-| 微信 develop（开发版） | Cocos `FourPaws.ts` | 有 | **无**（`dev:false`） | 无 | 无 |
-| 微信 trial（体验版） | `FourPaws.ts` | 有；可用官方“开发调试”看 vConsole/日志 | **无** | 无 | 无 |
-| 微信 release（审核/线上） | `FourPaws.ts` | 有；**无任何调试 UI/入口** | **无** | 无 | 无 |
+| 微信开发/体验构建（`build:wechat`，develop/trial） | Cocos `FourPaws.ts` | 有 | 开发/体验构建保留诊断 API 供自动化 | 无 | 无 |
+| 微信提审/发布构建（`release:wechat`，develop/trial/release 均同） | Cocos `FourPaws.ts` + 提审 `Diagnostics` no-op | 有；**无任何调试 UI/入口** | **无**（`DIAGNOSTICS_BUILD=false` 且 `dev:false`） | 无 | 无 |
 
 > 备注：`FourPaws.ts` 当前未绑定键盘；即使未来 PC 小游戏支持键盘，也不要把 `key()` 接到生产输入。若 PC 端要支持键位，另做正式、可说明、可截图的键位（例如空格=暂停，但不作为隐藏调试）。
 
@@ -181,7 +181,7 @@
 
 ## 6. 建议的验收清单（发布前逐项）
 
-- [ ] 发布构建中 `FourPaws.ts` 无 `key`/`window.mimi`/`#studio`/`debug`/`inspect` 暴露；`dev:false`。
+- [ ] 提审/发布构建中 `FourPaws.ts` 无 `key`/`window.mimi`/`#studio`/`debug`/`inspect` 暴露；`Diagnostics` 为 no-op，且 `DIAGNOSTICS_BUILD=false` 使 `createGame` 不返回调试接口（`npm run release:wechat`、`npm run test:build:release`、`npm run test:wechat:release`）。
 - [ ] 发布包字符串扫描：无 `window.mimi`、`#studio`、`FPS`、`测试`、`调试`、`Demo`、`预览版`、`undefined` 可见占位；无 `vConsole`/`setEnableDebug`（如无审核需要）。
 - [ ] 玩家功能按钮文案改为“自由模式/招式图鉴/连续演示/慢速演示”（或经批准的等价文案），与简介/截图/内容介绍一致。
 - [ ] 所有 20 招可仅通过正常游玩触发；招式图鉴不改变主盘 `s`/步数/HP/波次；退出后 `rate=1`、`auto=false`、`paused=false`、`showing=false`。

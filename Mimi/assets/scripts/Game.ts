@@ -1,4 +1,7 @@
 import { GardenLayout, boardPoint, gardenPoint, gardenCell, toolAt } from './GardenLayout';
+import { maplePoint, mapleCell, mapleBoardPoint, mapleToolAt, MAPLE_GOAL_Y } from './MapleLayout';
+import type { MapleCanvasHud } from './MapleCanvasHud';
+import { mapleToolHint } from './MapleUI';
 import { gardenView, GardenPanels } from './Garden';
 import { sunAndMoon } from './SunAndMoon';
 import { ballAndBear } from './BallAndBear';
@@ -12,9 +15,11 @@ import { createSession, Attack } from './Session';
 import { Art } from './Art';
 import { InkPath, clip, roundRect, ellipse } from './Drawing';
 import { Tone } from './Sound';
+import type { GameAudio } from './AudioBank';
 import { levels as allLevels } from './Levels';
 import type { LevelProgress } from './LevelProgress';
 import type { LevelRun } from './Levels';
+import { DIAGNOSTICS_BUILD } from './BuildVariant';
 import {
   drawVictory,
   victoryContent,
@@ -35,6 +40,7 @@ export interface LevelView {
   cell(c: CanvasRenderingContext2D, id: number, i: number, x: number, y: number, size: number, elapsed: number): void;
   effects(c: CanvasRenderingContext2D, elapsed: number): void;
   hud(c: CanvasRenderingContext2D, g: GardenLayout, state: ReturnType<typeof createSession>['state']): void;
+  loss?(c: CanvasRenderingContext2D, g: GardenLayout, state: ReturnType<typeof createSession>['state']): void;
   reward(c: CanvasRenderingContext2D, g: GardenLayout, bonus: number, age: number): void;
   navigate(g: GardenLayout, u: number, v: number, won: boolean, lost: boolean): number | 'home' | undefined;
 }
@@ -42,11 +48,16 @@ export interface GameOptions {
   levels?: LevelView;
   /** Dev/test builds expose inspect/debug/key; release builds only return the core API. */
   dev?: boolean;
+  /** Keep the battle uninitialized until the first real startRun(). */
+  defer?: boolean;
   garden?: GardenLayout;
   panels?: GardenPanels;
   /** Cocos renders settled tiles. Keep transient effects in the composited canvas. */
   boardLayer?: { sync(board: number[] | null): void };
+  /** Browser-only fallback painter for the confirmed 枫林小径 battle HUD. */
+  mapleHud?: MapleCanvasHud;
   sound?: boolean;
+  audio?: GameAudio;
   fontFamily?: string;
   fontWeight?: string;
   /** Host-owned navigation back to the courtyard/menu. */
@@ -59,6 +70,7 @@ export interface GameOptions {
 export interface GameDebug {
   paperFrame(): void;
   start(i: number): void;
+  forceUltimate(cat?: number): void;
   preview(k: number): void;
   rests: any;
   cx(i: number): number;
@@ -76,6 +88,11 @@ export interface GameApi {
   render(): void;
   init(sandbox?: boolean): void;
   setSound(on: boolean): void;
+  toggleSound(): void;
+  togglePause(): void;
+  chooseTool(index: number): void;
+  /** Release-safe lightweight state for native HUD/prefab synchronization. */
+  uiState(): any;
   isPaused(): boolean;
   canPromptUpdate(): boolean;
   key?(code: string): void;
@@ -100,12 +117,22 @@ export function createGame(
     levels: opts.levels?.run,
     garden: !!opts.garden,
     sound: opts.sound,
+    audio: opts.audio,
+    victoryCue: () => {
+      const levels = opts.levels;
+      if (!levels?.campaign) return 'win';
+      const progress = levels.progress;
+      const last = levels.run.index === allLevels.length - 1;
+      if (last && !progress?.completed) return 'end';
+      return !last && levels.run.index + 1 === progress?.unlocked ? 'unlock' : 'win';
+    },
     playTone,
     onSoundChange: opts.onSoundChange,
     trace: opts.trace,
     onIdleReset: () => duo.rests.reset(),
   });
   const { state, init, clickAt, setSound, start, preview } = session;
+  const hudState = () => ({ ...state, level: opts.levels?.run, levelProgress: opts.levels?.progress });
   let layout = opts.garden;
   const main = () => !!layout && state.free && !state.showing;
   // Smoothly move between the enlarged idle pose and the 1.0 attack pose.
@@ -772,7 +799,7 @@ export function createGame(
     function base() {
       c.setTransform(scale, 0, 0, scale, 0, 0);
       if (live) {
-        c.translate(g.x, 0);
+        c.translate(g.x, g.y ?? 0);
         c.scale(g.sx, g.sy);
       } else if (g) {
         const p = g.preview;
@@ -807,12 +834,19 @@ export function createGame(
     // only 2nd-tier attack with its own blue backdrop; the other cats have none.
     const bleed =
       live && (k === 2 || k === 3 || (k === 1 && active === 1)) && g
-        ? ([
-            (0 - g.battleLeft) / g.battleScale,
-            (0 - g.battleTop) / g.battleScale,
-            (g.span - g.battleLeft) / g.battleScale - (0 - g.battleLeft) / g.battleScale,
-            (g.grid - 6 - g.battleTop) / g.battleScale - (0 - g.battleTop) / g.battleScale,
-          ] as [number, number, number, number])
+        ? (g.maple
+            ? ([
+                (g.viewLeft! - g.battleLeft) / g.battleScale,
+                (g.viewTop! - g.battleTop) / g.battleScale,
+                (g.viewRight! - g.viewLeft!) / g.battleScale,
+                (g.grid - 6 - g.viewTop!) / g.battleScale,
+              ] as [number, number, number, number])
+            : ([
+                (0 - g.battleLeft) / g.battleScale,
+                (0 - g.battleTop) / g.battleScale,
+                (g.span - g.battleLeft) / g.battleScale - (0 - g.battleLeft) / g.battleScale,
+                (g.grid - 6 - g.battleTop) / g.battleScale - (0 - g.battleTop) / g.battleScale,
+              ] as [number, number, number, number]))
         : undefined;
     if (live) {
       c.translate(g.battleLeft, g.battleTop);
@@ -820,7 +854,14 @@ export function createGame(
     }
     c.beginPath();
     if (bleed) c.rect(bleed[0], bleed[1], bleed[2], bleed[3]);
-    else c.rect(0, 77, 520, 281);
+    else if (live && g?.maple) {
+      c.rect(
+        (0 - g.battleLeft) / g.battleScale,
+        (0 - g.battleTop) / g.battleScale,
+        390 / g.battleScale,
+        330 / g.battleScale
+      );
+    } else c.rect(0, 77, 520, 281);
     c.clip();
     if (active >= 2) {
       duo.backdrop(active - 2, k, t, bleed);
@@ -914,9 +955,14 @@ export function createGame(
     grid(elapsed);
     c.restore();
     if (live) {
-      garden.controls(g, !opts.levels && !paused && k !== 4 && !state.won, !!opts.levels);
-      opts.levels?.hud(c, g, state);
+      if (g.maple) {
+        if (!paused && !state.won && !state.over && k !== 4) opts.mapleHud?.render(c, g, hudState() as any);
+      } else {
+        garden.controls(g, !opts.levels && !paused && k !== 4 && !state.won, !!opts.levels);
+        opts.levels?.hud(c, g, state);
+      }
     } else controls();
+    if (live && g?.maple && state.over) opts.levels?.loss?.(c, g, state);
     if (attack && t < 0) {
       c.save();
       if (live) {
@@ -964,7 +1010,25 @@ export function createGame(
       opts.levels.reward(c, g, opts.levels.run.bonus, age);
       c.restore();
     }
-    if (paused || (over && !opts.levels)) {
+    if (paused && live && g?.maple) {
+      c.save();
+      base();
+      c.fillStyle = 'rgba(49,37,29,0.42)';
+      c.fillRect(g.viewLeft!, g.viewTop!, g.viewRight! - g.viewLeft!, g.viewBottom! - g.viewTop!);
+      c.shadowColor = '#30170b55';
+      c.shadowBlur = 12;
+      c.shadowOffsetY = 5;
+      box(45, 330, 300, 190, 26, '#fff4da');
+      c.shadowColor = 'transparent';
+      c.shadowBlur = 0;
+      c.shadowOffsetY = 0;
+      box(48, 333, 294, 184, 23, '#fff4da', '#e8bd76');
+      txt('暂停休息', 195, 368, 33, '#6f3a1b');
+      txt('轻点继续', 195, 408, 20, '#7b4a2c');
+      box(125, 443, 140, 38, 19, '#fff5dc', '#bb743d');
+      txt('回小院', 195, 462.5, 19, '#79401f');
+      c.restore();
+    } else if (paused || (over && !opts.levels)) {
       box(0, 0, 520, 1024, 0, '#31251d66');
       box(68, 407, 384, 183, 26, '#fff4da');
       txt(paused ? '暂停休息' : over, 260, 465, 40);
@@ -1007,11 +1071,23 @@ export function createGame(
         run.index = opts.levels.nextLevel?.() ?? run.index;
       } else if (run.index < allLevels.length - 1) run.index++;
       init();
+      opts.audio?.cue('ok');
     } else session.nextWave();
   }
   function tap(x: number, y: number) {
     const g = layout;
-    if (!g || state.paused) return clickAt(x, y);
+    if (!g) return clickAt(x, y);
+    if (state.paused) {
+      if (g.maple) {
+        const p = maplePoint(g, x, y);
+        const hit = [117, 435, 156, 54];
+        if (p.x >= hit[0] && p.x <= hit[0] + hit[2] && p.y >= hit[1] && p.y <= hit[1] + hit[3]) {
+          opts.onHome?.();
+          return;
+        }
+      }
+      return clickAt(x, y);
+    }
     if (!main()) {
       const p = g.preview;
       const px = (x - p.x) / p.sx,
@@ -1019,7 +1095,8 @@ export function createGame(
       if (px >= 0 && px < 520 && py >= 0 && py < 1024) clickAt(px, py);
       return;
     }
-    const { x: u, y: v } = gardenPoint(g, x, y);
+    const { x: u, y: v } = g.maple ? maplePoint(g, x, y) : gardenPoint(g, x, y);
+    const ultimate = state.attack?.k === 4;
     if (state.won) {
       if (state.now - state.wonAt >= VICTORY_READY_MS) {
         const action = victoryHit(g, u, v);
@@ -1036,9 +1113,44 @@ export function createGame(
       if (typeof action === 'number' && !state.attack) {
         opts.levels.run.index = action;
         init();
+        opts.audio?.cue('ok');
         return;
       }
       if (state.over) return;
+    }
+    if (g.maple) {
+      // Browser-only fallback regions. In Cocos the native BattleHUD buttons
+      // intercept these touches before the board layer sees them. During the
+      // full-screen 10+ ultimate the HUD is hidden in both paths, so those
+      // regions must be inert instead of falling through to the fallback.
+      if (!ultimate && v >= 60 && v <= 114) {
+        if (u >= 7 && u < 54) {
+          session.togglePause();
+          return;
+        }
+        if (u >= 54 && u <= 102) {
+          session.toggleSound();
+          return;
+        }
+      }
+      if (!ultimate && v >= MAPLE_GOAL_Y && v <= MAPLE_GOAL_Y + 75 && opts.mapleHud?.tap(u, v, hudState() as any)) return;
+      const tid = ultimate ? -1 : mapleToolAt(g, x, y);
+      if (tid >= 0) {
+        const before = state.stock[tid];
+        const was = state.tool;
+        session.chooseTool(tid);
+        if (!before) opts.mapleHud?.notify('道具已用完', state);
+        else if (tid === 0) {
+          if (state.stock[0] < before) opts.mapleHud?.notify('已重新打乱', state);
+        } else if (state.tool === tid && was !== tid) opts.mapleHud?.notify(mapleToolHint(tid, state), state);
+        return;
+      }
+      const ci = mapleCell(g, x, y);
+      if (ci >= 0) {
+        const p = mapleBoardPoint(g, x, y);
+        clickAt(p.x, p.y);
+      }
+      return;
     }
     if (v >= g.hud - 3 && v < g.hud + 47) {
       if (u >= 9 && u <= 60) clickAt(480, 42);
@@ -1062,22 +1174,33 @@ export function createGame(
   }
   function press(x: number, y: number) {
     cancelAim();
-    if (main() && !state.paused && !state.won && state.tool > 0 && gardenCell(layout, x, y) >= 0) {
+    const cellAt = (px: number, py: number) => {
+      const g = layout;
+      if (!g) return -1;
+      return g.maple ? mapleCell(g, px, py) : gardenCell(g, px, py);
+    };
+    if (main() && !state.paused && !state.won && state.tool > 0 && cellAt(x, y) >= 0) {
       aiming = true;
-      session.aim(gardenCell(layout, x, y));
+      session.aim(cellAt(x, y));
     } else tap(x, y);
   }
   function aim(x: number, y: number) {
-    if (aiming) session.aim(gardenCell(layout, x, y));
+    if (!aiming) return;
+    if (layout?.maple) session.aim(mapleCell(layout, x, y));
+    else if (layout) session.aim(gardenCell(layout, x, y));
   }
   function release(x: number, y: number) {
     if (!aiming) return;
     cancelAim();
-    if (gardenCell(layout, x, y) >= 0 && !state.paused && !state.won && state.tool > 0) tap(x, y);
+    if (!layout) return;
+    const cell = layout.maple ? mapleCell(layout, x, y) : gardenCell(layout, x, y);
+    if (cell >= 0 && !state.paused && !state.won && state.tool > 0) tap(x, y);
   }
   paper();
-  init();
-  render();
+  if (!opts.defer) {
+    init();
+    render();
+  }
   const core: GameApi = {
     clickAt: tap,
     press,
@@ -1092,12 +1215,32 @@ export function createGame(
     render,
     init,
     setSound,
+    toggleSound: session.toggleSound,
+    togglePause: session.togglePause,
+    chooseTool: session.chooseTool,
+    uiState: () => ({
+      s: { b: state.s.b.slice(), hp: state.s.hp, max: state.s.max, moves: state.s.moves, round: state.s.round },
+      stock: state.stock.slice(),
+      tool: state.tool,
+      target: state.target,
+      paused: state.paused,
+      won: state.won,
+      over: state.over,
+      showing: state.showing,
+      // The full-screen 10+ ultimate owns the screen; native HUD and Canvas
+      // fallback controls both yield to it for the length of the attack.
+      ultimate: state.attack?.k === 4,
+      sound: state.sound,
+      now: state.now,
+      level: opts.levels?.run,
+      levelProgress: opts.levels?.progress,
+    }),
     isPaused: () => state.paused,
     canPromptUpdate: () => !state.attack && !state.auto && !state.paused && !state.won,
   };
-  // Release builds return only the core API: no inspect/debug/key surface is
-  // reachable from the shipped WeChat package.
-  if (opts.dev === false) return core;
+  // Build-time release variants always return only the core API, even if a
+  // caller passes dev:true or WeChat runs the package in the develop env.
+  if (opts.dev === false || !DIAGNOSTICS_BUILD) return core;
   return {
     ...core,
     key: session.key,
@@ -1135,6 +1278,14 @@ export function createGame(
       },
       start,
       preview,
+      /** Dev/test helper: put a 10+ group on the current board and start it. */
+      forceUltimate(cat = 0) {
+        if (!main() || state.paused || state.won || state.over || state.attack) return;
+        const c = ((Math.floor(cat) % 4) + 4) % 4;
+        const b = state.s.b;
+        for (let i = 0; i < b.length; i++) b[i] = i < 10 ? c : (c + 1 + (i % 3)) % 4;
+        start(0);
+      },
       rests: duo.rests,
       cx: (i) => (main() ? layout.board.x + cx(i) * layout.board.sx : cx(i)),
       cy: (i) => (main() ? layout.board.y + cy(i) * layout.board.sy : cy(i)),

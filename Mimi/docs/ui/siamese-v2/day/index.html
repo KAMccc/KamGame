@@ -1,0 +1,64 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>暹罗猫 · 午后小憩 | 喵了个咪</title>
+  <link rel="stylesheet" href="../walk/walk.css">
+  <link rel="stylesheet" href="day.css">
+</head>
+<body>
+  <main>
+    <header>
+      <div><p class="eyebrow">喵了个咪　 /　 动作小院　 D</p><h1>暹罗猫 · 午后小憩</h1></div>
+      <nav><a href="../follow/index.html">慢走随动</a><a href="../../siamese-v1/cycle/index.html">第一轮</a></nav>
+    </header>
+    <section id="player">
+      <div id="yard" class="yard">
+        <canvas width="680" height="510" aria-label="点猫耳转耳，摸脸闭眼，睡着后可点醒"></canvas>
+        <output id="pose">正在加载…</output>
+      </div>
+      <div class="bar">
+        <div class="row">
+          <button id="play">暂停</button>
+          <button id="back" aria-label="上一帧">‹</button>
+          <button id="next" aria-label="下一帧">›</button>
+          <output id="clock">0.0 / 16 s</output>
+          <span class="spacer"></span>
+          <button id="slow" aria-pressed="false">半速</button>
+          <button id="reset">重播</button>
+        </div>
+        <input type="range" min="0" max="15999" value="0" id="seek" aria-label="循环时间">
+      </div>
+    </section>
+    <aside>
+      <section class="chapters">
+        <h2>动作回看 <small>16 秒循环</small></h2>
+        <div id="cues"></div>
+        <p class="tip" id="hint">轻点脸颊或耳朵，看看它的反应。</p>
+      </section>
+      <section class="size">
+        <div class="row">
+          <button id="flip" aria-pressed="false">换朝向</button>
+          <button id="scale" aria-pressed="false">小院 165 px</button>
+        </div>
+      </section>
+    </aside>
+    <footer>空格播放或暂停　 · 　← → 逐帧查看　 · 　点动作名跳到对应片段</footer>
+  </main>
+  <script src="../rig.js"></script>
+  <script src="../draw.js"></script>
+  <script src="../../siamese-v1/actor.js"></script>
+  <script src="../../siamese-v1/sleep/hit.js"></script>
+  <script src="../../siamese-v1/sleep/nap.js"></script>
+  <script src="../../siamese-v1/cycle/motion.js"></script>
+  <script src="../../siamese-v1/cycle/paint.js"></script>
+  <script src="../walk/gait.js"></script>
+  <script src="../walk/face.js"></script>
+  <script src="../walk/render.js"></script>
+  <script src="../follow/motion.js"></script>
+  <script src="sequence.js"></script>
+  <script src="paint.js"></script>
+  <script src="player.js"></script>
+</body>
+</html>

@@ -1,0 +1,725 @@
+{
+  "startedAt": "2026-12-16T12:14:04.222Z",
+  "project": "E:\\KamGame\\Mimi\\build\\wechatgame",
+  "checks": [
+    {
+      "name": "WeChat DevTools logged in",
+      "ok": true,
+      "detail": "郑珂"
+    },
+    {
+      "name": "component start -> interactive boot time recorded",
+      "ok": true,
+      "detail": {
+        "bootMs": 1549,
+        "env": "develop",
+        "screen": [
+          390,
+          844
+        ],
+        "font": "\"MimiRoundedSubset\", KaiTi, STKaiti, \"Microsoft YaHei\", sans-serif"
+      }
+    },
+    {
+      "name": "maple top bar clears capsule",
+      "ok": true,
+      "detail": 47
+    },
+    {
+      "name": "custom font loaded (TangYuan subset)",
+      "ok": true,
+      "detail": "\"MimiRoundedSubset\", KaiTi, STKaiti, \"Microsoft YaHei\", sans-serif"
+    },
+    {
+      "name": "font weight normal",
+      "ok": true,
+      "detail": "normal"
+    },
+    {
+      "name": "WeChat env develop + diagnostics",
+      "ok": true,
+      "detail": "develop"
+    },
+    {
+      "name": "safe area: content clears capsule",
+      "ok": true,
+      "detail": {
+        "content": {
+          "left": 9.6484375,
+          "top": 80,
+          "width": 370.703125,
+          "height": 730,
+          "scale": 0.712890625
+        },
+        "safe": {
+          "left": 0,
+          "top": 80,
+          "right": 390,
+          "bottom": 810,
+          "width": 390,
+          "height": 730
+        }
+      }
+    },
+    {
+      "name": "simulator screen 390x844",
+      "ok": true,
+      "detail": {
+        "w": 390,
+        "h": 844
+      }
+    },
+    {
+      "name": "home layout clears capsule and fits safe area",
+      "ok": true,
+      "detail": {
+        "y0": 47,
+        "bottom": 810,
+        "u": 0.9040284360189573
+      }
+    },
+    {
+      "name": "standalone launch is the first screen",
+      "ok": true,
+      "detail": {
+        "mode": "launch",
+        "launch": {
+          "pressed": false,
+          "modal": false,
+          "closePressed": false,
+          "started": false,
+          "pointer": null,
+          "now": 0,
+          "copyApproved": false
+        },
+        "layout": {
+          "x0": 0,
+          "y0": 0,
+          "u": 1,
+          "H": 844
+        }
+      }
+    },
+    {
+      "name": "launch cold start does not auto-play audio",
+      "ok": true,
+      "detail": {
+        "track": "",
+        "mix": "normal",
+        "plays": 0,
+        "last": "",
+        "lastAttack": "",
+        "attackSlices": 0,
+        "failed": [],
+        "error": "",
+        "muted": false,
+        "suspended": false,
+        "cached": 0,
+        "created": false,
+        "disabled": false,
+        "state": "none"
+      }
+    },
+    {
+      "name": "launch 8+ is at the top-left and at least 10% of the short side",
+      "ok": true,
+      "detail": {
+        "rect": {
+          "x": 12,
+          "y": 54,
+          "w": 46.666666666666664,
+          "h": 60
+        },
+        "screen": 46.666666666666664
+      }
+    },
+    {
+      "name": "launch foreground clears capsule and fits the safe area",
+      "ok": true,
+      "detail": {
+        "capsule": {
+          "top": 44,
+          "bottom": 76,
+          "left": 292,
+          "right": 380
+        },
+        "titleTop": 82,
+        "button": {
+          "x": 40,
+          "y": 543,
+          "w": 310,
+          "h": 145.3125
+        },
+        "advice": {
+          "x": 23,
+          "y": 752.6,
+          "w": 344,
+          "h": 54
+        },
+        "H": 844
+      }
+    },
+    {
+      "name": "8+ badge opens the age-rating modal",
+      "ok": true,
+      "detail": {
+        "pressed": false,
+        "modal": true,
+        "closePressed": false,
+        "started": false,
+        "pointer": null,
+        "now": 8844,
+        "copyApproved": false
+      }
+    },
+    {
+      "name": "8+ modal keeps the launch audio silent",
+      "ok": true,
+      "detail": {
+        "track": "",
+        "mix": "normal",
+        "plays": 0,
+        "last": "",
+        "lastAttack": "",
+        "attackSlices": 0,
+        "failed": [],
+        "error": "",
+        "muted": false,
+        "suspended": false,
+        "cached": 0,
+        "created": true,
+        "disabled": false,
+        "state": "running"
+      }
+    },
+    {
+      "name": "8+ modal owns input (panel/title taps neither close nor start)",
+      "ok": true,
+      "detail": {
+        "mode": "launch",
+        "launch": {
+          "pressed": false,
+          "modal": true,
+          "closePressed": false,
+          "started": false,
+          "pointer": null,
+          "now": 15711,
+          "copyApproved": false
+        }
+      }
+    },
+    {
+      "name": "8+ close button returns to the launch page",
+      "ok": true,
+      "detail": {
+        "pressed": false,
+        "modal": false,
+        "closePressed": false,
+        "started": false,
+        "pointer": null,
+        "now": 21352,
+        "copyApproved": false
+      }
+    },
+    {
+      "name": "8+ modal can be opened and closed repeatedly",
+      "ok": true,
+      "detail": {}
+    },
+    {
+      "name": "start plate switches to pressed state on touch",
+      "ok": true,
+      "detail": {
+        "pressed": true,
+        "modal": false,
+        "closePressed": false,
+        "started": false,
+        "pointer": 1,
+        "now": 33998,
+        "copyApproved": false
+      }
+    },
+    {
+      "name": "moving off the start plate restores the normal state",
+      "ok": true,
+      "detail": {
+        "pressed": false,
+        "modal": false,
+        "closePressed": false,
+        "started": false,
+        "pointer": 1,
+        "now": 34603,
+        "copyApproved": false
+      }
+    },
+    {
+      "name": "releasing outside the plate stays on launch",
+      "ok": true,
+      "detail": {
+        "mode": "launch",
+        "launch": {
+          "pressed": false,
+          "modal": false,
+          "closePressed": false,
+          "started": false,
+          "pointer": null,
+          "now": 34784.666666666664,
+          "copyApproved": false
+        }
+      }
+    },
+    {
+      "name": "start button enters home, not battle",
+      "ok": true,
+      "detail": {
+        "mode": "home",
+        "levelIndex": null
+      }
+    },
+    {
+      "name": "first home entry starts home music without a close cue",
+      "ok": true,
+      "detail": {
+        "track": "home",
+        "mix": "normal",
+        "plays": 1,
+        "last": "home",
+        "lastAttack": "",
+        "attackSlices": 0,
+        "failed": [],
+        "error": "",
+        "muted": false,
+        "suspended": false,
+        "cached": 0,
+        "created": true,
+        "disabled": false,
+        "state": "running"
+      }
+    },
+    {
+      "name": "campaign resets to level 1",
+      "ok": true,
+      "detail": {
+        "unlocked": 1,
+        "current": 1,
+        "completed": false
+      }
+    },
+    {
+      "name": "home diagnostics expose no placeholder entries or sample values",
+      "ok": true,
+      "detail": {
+        "now": 38445,
+        "toast": null,
+        "cats": [
+          {
+            "name": "奶牛猫",
+            "active": false
+          },
+          {
+            "name": "布偶猫",
+            "active": false
+          }
+        ],
+        "selector": false,
+        "progress": {
+          "unlocked": 1,
+          "current": 1,
+          "completed": false
+        }
+      }
+    },
+    {
+      "name": "removed placeholder positions are inert",
+      "ok": true,
+      "detail": {
+        "mode": "home",
+        "toast": null,
+        "selector": false,
+        "cats": [
+          {
+            "name": "奶牛猫",
+            "active": false
+          },
+          {
+            "name": "布偶猫",
+            "active": false
+          }
+        ]
+      }
+    },
+    {
+      "name": "home settings toggles sound",
+      "ok": true,
+      "detail": {
+        "before": true,
+        "after": false
+      }
+    },
+    {
+      "name": "home settings shows sound feedback",
+      "ok": true,
+      "detail": "音效已关闭"
+    },
+    {
+      "name": "home settings restores sound",
+      "ok": true,
+      "detail": {
+        "sound": true
+      }
+    },
+    {
+      "name": "home cats react to touch",
+      "ok": true,
+      "detail": {
+        "cats": [
+          {
+            "name": "奶牛猫",
+            "active": true
+          },
+          {
+            "name": "布偶猫",
+            "active": false
+          }
+        ],
+        "cue": "cow"
+      }
+    },
+    {
+      "name": "courtyard plays home music and cat response",
+      "ok": true,
+      "detail": {
+        "track": "home",
+        "mix": "normal",
+        "plays": 4,
+        "last": "cow",
+        "lastAttack": "",
+        "attackSlices": 0,
+        "failed": [],
+        "error": "",
+        "muted": false,
+        "suspended": false,
+        "cached": 2,
+        "created": true,
+        "disabled": false,
+        "state": "running"
+      }
+    },
+    {
+      "name": "centered home level nav opens level map",
+      "ok": true,
+      "detail": {
+        "selector": true
+      }
+    },
+    {
+      "name": "locked level cannot start",
+      "ok": true,
+      "detail": {
+        "mode": "home",
+        "selector": true
+      }
+    },
+    {
+      "name": "home main button enters level 1",
+      "ok": true,
+      "detail": {
+        "mode": "battle",
+        "level": 0,
+        "goal": "boxes",
+        "moves": 15,
+        "stock": [
+          3,
+          3,
+          2,
+          2
+        ]
+      }
+    },
+    {
+      "name": "campaign plays normal music",
+      "ok": true,
+      "detail": {
+        "track": "play",
+        "mix": "normal",
+        "plays": 9,
+        "last": "start",
+        "lastAttack": "",
+        "attackSlices": 0,
+        "failed": [],
+        "error": "",
+        "muted": false,
+        "suspended": false,
+        "cached": 6,
+        "created": true,
+        "disabled": false,
+        "state": "running"
+      }
+    },
+    {
+      "name": "level 1 starts with tools and 15 moves",
+      "ok": true,
+      "detail": {
+        "moves": 15,
+        "stock": [
+          3,
+          3,
+          2,
+          2
+        ]
+      }
+    },
+    {
+      "name": "campaign level starts with 15 moves and four tools",
+      "ok": true,
+      "detail": {
+        "level": 0,
+        "moves": 15,
+        "stock": [
+          3,
+          3,
+          2,
+          2
+        ]
+      }
+    },
+    {
+      "name": "hammer opens a box and costs one move",
+      "ok": true,
+      "detail": {
+        "moves": 14,
+        "hp": 6,
+        "stock": [
+          3,
+          2,
+          2,
+          2
+        ]
+      }
+    },
+    {
+      "name": "shuffle keeps the piece multiset and costs one move",
+      "ok": true,
+      "detail": {
+        "moves": 14,
+        "stock": [
+          2,
+          3,
+          2,
+          2
+        ]
+      }
+    },
+    {
+      "name": "row tool costs one move",
+      "ok": true,
+      "detail": {
+        "moves": 13,
+        "stock": [
+          2,
+          3,
+          1,
+          2
+        ]
+      }
+    },
+    {
+      "name": "level victory content",
+      "ok": true,
+      "detail": {
+        "title": "关卡胜利",
+        "heading": "第 1 关",
+        "rows": [
+          {
+            "icon": "box",
+            "label": "拆除纸箱",
+            "value": "7 / 7"
+          },
+          {
+            "icon": "paw",
+            "label": "剩余步数",
+            "value": "10 步"
+          }
+        ],
+        "next": "下一关",
+        "cat": 0
+      }
+    },
+    {
+      "name": "level win unlocks level 2",
+      "ok": true,
+      "detail": {
+        "unlocked": 2,
+        "current": 2,
+        "completed": false
+      }
+    },
+    {
+      "name": "level 2 starts after victory",
+      "ok": true,
+      "detail": {
+        "level": 1,
+        "moves": 15,
+        "stock": [
+          3,
+          3,
+          2,
+          2
+        ],
+        "progress": {
+          "unlocked": 2,
+          "current": 2,
+          "completed": false
+        }
+      }
+    },
+    {
+      "name": "progress persisted to storage",
+      "ok": true,
+      "detail": {
+        "unlocked": 2,
+        "current": 2,
+        "completed": false
+      }
+    },
+    {
+      "name": "pause button pauses",
+      "ok": true,
+      "detail": {}
+    },
+    {
+      "name": "tap resumes from pause",
+      "ok": true,
+      "detail": {}
+    },
+    {
+      "name": "pause card has a small home exit",
+      "ok": true,
+      "detail": {
+        "mode": "home"
+      }
+    },
+    {
+      "name": "home restarts the saved level after pause exit",
+      "ok": true,
+      "detail": {
+        "mode": "battle",
+        "level": 1,
+        "moves": 15,
+        "paused": false,
+        "stock": [
+          3,
+          3,
+          2,
+          2
+        ]
+      }
+    },
+    {
+      "name": "selected WebAudio samples played without load errors",
+      "ok": true,
+      "detail": {
+        "track": "play",
+        "mix": "normal",
+        "plays": 109,
+        "last": "start",
+        "lastAttack": "cat02",
+        "attackSlices": 37,
+        "failed": [],
+        "error": "",
+        "muted": false,
+        "suspended": false,
+        "cached": 73,
+        "created": true,
+        "disabled": false,
+        "state": "running"
+      }
+    },
+    {
+      "name": "no captured runtime errors",
+      "ok": true,
+      "detail": []
+    },
+    {
+      "name": "simulator console has no error lines",
+      "ok": true
+    }
+  ],
+  "shots": [
+    {
+      "file": "E:\\KamGame\\outputs\\Mimi\\wechat-test\\screens-2026-12-16T12-14-04-221Z\\01-launch.jpg",
+      "width": 324,
+      "height": 701,
+      "sha256": "0e72b637803f3f461a7b9500ea1b646e0dd29aa3d5d8076b1edd07d376afe2f2"
+    },
+    {
+      "file": "E:\\KamGame\\outputs\\Mimi\\wechat-test\\screens-2026-12-16T12-14-04-221Z\\02-launch-rating.jpg",
+      "width": 324,
+      "height": 701,
+      "sha256": "3e6d277dd9266b9d4461b24ad183f368adec834d9ba24073d1734e8f7baf9a57"
+    },
+    {
+      "file": "E:\\KamGame\\outputs\\Mimi\\wechat-test\\screens-2026-12-16T12-14-04-221Z\\03-launch-pressed.jpg",
+      "width": 324,
+      "height": 701,
+      "sha256": "983b49cbc935aeab4f511a3560069497b0c6e0da7b7cbc0d4d0024135dd96df3"
+    },
+    {
+      "file": "E:\\KamGame\\outputs\\Mimi\\wechat-test\\screens-2026-12-16T12-14-04-221Z\\04-home-after-launch.jpg",
+      "width": 324,
+      "height": 701,
+      "sha256": "c38c081157e08ec787c29b151becb738a3d93ae3b54d330d0f0d0cc42a4313ad"
+    },
+    {
+      "file": "E:\\KamGame\\outputs\\Mimi\\wechat-test\\screens-2026-12-16T12-14-04-221Z\\05-home.jpg",
+      "width": 324,
+      "height": 701,
+      "sha256": "c38c081157e08ec787c29b151becb738a3d93ae3b54d330d0f0d0cc42a4313ad",
+      "duplicate": "home-after-launch"
+    },
+    {
+      "file": "E:\\KamGame\\outputs\\Mimi\\wechat-test\\screens-2026-12-16T12-14-04-221Z\\06-home-level-map.jpg",
+      "width": 324,
+      "height": 701,
+      "sha256": "4ff0ad578073f599b2a480c3da17f7a6e7000014850fd7df71777c82c79bb1c2"
+    },
+    {
+      "file": "E:\\KamGame\\outputs\\Mimi\\wechat-test\\screens-2026-12-16T12-14-04-221Z\\07-battle-start.jpg",
+      "width": 324,
+      "height": 701,
+      "sha256": "4ff280bab402d9dd49bc971da4cc8f440f0ed2edb3dc54fe805b96368a4af277"
+    },
+    {
+      "file": "E:\\KamGame\\outputs\\Mimi\\wechat-test\\screens-2026-12-16T12-14-04-221Z\\08-level-victory.jpg",
+      "width": 324,
+      "height": 701,
+      "sha256": "ceee562846b042291782030c4799dfcf55e2da53f2f2c8c29525ada7f7687b75"
+    },
+    {
+      "file": "E:\\KamGame\\outputs\\Mimi\\wechat-test\\screens-2026-12-16T12-14-04-221Z\\09-paused.jpg",
+      "width": 324,
+      "height": 701,
+      "sha256": "87b31964eaaf1e5c9ff25ee8d12e9189d9f8cf02e7ca33fcef00d7bd4790fd2b"
+    }
+  ],
+  "perf": [],
+  "attacks": [],
+  "warnings": [
+    {
+      "name": "home",
+      "duplicate": "home-after-launch",
+      "file": "E:\\KamGame\\outputs\\Mimi\\wechat-test\\screens-2026-12-16T12-14-04-221Z\\05-home.jpg",
+      "reason": "DevTools returned a cached frame after three attempts"
+    }
+  ],
+  "boot": {
+    "bootMs": 1549,
+    "env": "develop",
+    "screen": [
+      390,
+      844
+    ],
+    "font": "\"MimiRoundedSubset\", KaiTi, STKaiti, \"Microsoft YaHei\", sans-serif"
+  },
+  "finishedAt": "2026-12-16T12:18:53.495Z"
+}

@@ -1,0 +1,58 @@
+{
+  "checks": [
+    {
+      "cat": 1,
+      "k": 4,
+      "nativeHud": false,
+      "held": 0,
+      "ok": true,
+      "shot": {
+        "file": "E:\\KamGame\\outputs\\Mimi\\home-cleanup-harness\\wechat-ultimate-cat1.jpg",
+        "width": 324,
+        "height": 701
+      },
+      "restored": true
+    },
+    {
+      "cat": 2,
+      "k": 4,
+      "nativeHud": false,
+      "held": 1,
+      "ok": true,
+      "shot": {
+        "file": "E:\\KamGame\\outputs\\Mimi\\home-cleanup-harness\\wechat-ultimate-cat2.jpg",
+        "width": 324,
+        "height": 701
+      },
+      "restored": true
+    },
+    {
+      "cat": 3,
+      "k": 4,
+      "nativeHud": false,
+      "held": 2,
+      "ok": true,
+      "shot": {
+        "file": "E:\\KamGame\\outputs\\Mimi\\home-cleanup-harness\\wechat-ultimate-cat3.jpg",
+        "width": 324,
+        "height": 701
+      },
+      "restored": true
+    },
+    {
+      "cat": 4,
+      "k": 4,
+      "nativeHud": false,
+      "held": 3,
+      "ok": true,
+      "shot": {
+        "file": "E:\\KamGame\\outputs\\Mimi\\home-cleanup-harness\\wechat-ultimate-cat4.jpg",
+        "width": 324,
+        "height": 701
+      },
+      "restored": true
+    }
+  ],
+  "at": "2026-12-16T12:09:19.419Z",
+  "finishedAt": "2026-12-16T12:10:31.603Z"
+}

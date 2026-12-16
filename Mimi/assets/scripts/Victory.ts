@@ -596,7 +596,9 @@ export function drawVictory(c: Ctx, g: GardenLayout, A: Art, content: VictoryCon
     shade.addColorStop(0.66, 'rgba(33,19,33,' + (0.8 * dim).toFixed(3) + ')');
     shade.addColorStop(1, 'rgba(23,15,26,' + (0.92 * dim).toFixed(3) + ')');
     c.fillStyle = shade;
-    c.fillRect(-g.margin, 0, g.span, g.height);
+    if (g.viewLeft != null && g.viewTop != null && g.viewRight != null && g.viewBottom != null)
+      c.fillRect(g.viewLeft, g.viewTop, g.viewRight - g.viewLeft, g.viewBottom - g.viewTop);
+    else c.fillRect(-g.margin, 0, g.span, g.height);
     c.restore();
   }
 

@@ -1,7 +1,15 @@
 const { chromium } = require('playwright-core');
 const fs = require('node:fs');
 const path = require('node:path');
-module.exports = async (fn, preview = 'FourPaws.html', hash = 'studio') => {
+
+// Launch options:
+//   start: 'battle' (default) - the mainline #studio entry is walked through the
+//           real launch page with a real touch, then startRun() opens battle for
+//           the legacy battle regressions (same debug entry as before launch).
+//   start: 'home'   - walk through the real launch page and stop on home.
+//   start: 'launch' - leave the page on launch; the test drives the whole flow.
+// Wave/archive/levels previews keep their original first screen.
+module.exports = async (fn, preview = 'FourPaws.html', hash = 'studio', options = {}) => {
   const exe = [
     process.env.CHROME_PATH,
     'C:/Program Files/Google/Chrome/Application/chrome.exe',
@@ -53,8 +61,30 @@ module.exports = async (fn, preview = 'FourPaws.html', hash = 'studio') => {
     });
     await p.goto(url);
     await p.waitForFunction(() => window.loaded);
-    // The shipped game opens on the courtyard home; battle regressions opt in.
-    await p.evaluate(() => window.mimi.startRun?.());
+    const start = options.start || 'battle';
+    const initialMode = await p.evaluate(() => window.mimi.inspect?.().mode ?? window.mimi.mode?.());
+    if (initialMode === 'launch') {
+      if (start !== 'launch') {
+        // Real touch on the visible wooden plate (visible plate = buttonHit).
+        const pt = await p.evaluate(() => {
+          const g = mimi.inspect().launchLayout,
+            r = document.querySelector('canvas').getBoundingClientRect();
+          return [
+            r.left + g.x0 + (g.buttonHit.x + g.buttonHit.w / 2) * g.u,
+            r.top + g.y0 + (g.buttonHit.y + g.buttonHit.h / 2) * g.u,
+          ];
+        });
+        await p.touchscreen.tap(...pt);
+        await p.waitForFunction(() => mimi.inspect().mode === 'home');
+        // First-entry input shield; the home screen is only usable after it.
+        await p.waitForTimeout(380);
+        if (start === 'battle') await p.evaluate(() => window.mimi.startRun?.());
+      }
+    } else if (start === 'battle') {
+      // Shipped game opens on the courtyard home (wave/archive/levels modes
+      // keep their original entry); battle regressions opt in explicitly.
+      await p.evaluate(() => window.mimi.startRun?.());
+    }
     await fn(p, url);
     if (errors.length) throw errors[0];
   } finally {

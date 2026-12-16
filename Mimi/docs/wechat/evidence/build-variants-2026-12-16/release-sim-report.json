@@ -1,0 +1,169 @@
+{
+  "startedAt": "2026-12-16T12:32:56.922Z",
+  "project": "E:\\KamGame\\Mimi\\build\\wechatgame-release",
+  "screens": "E:\\KamGame\\outputs\\Mimi\\release-check\\screens-2026-12-16T12-32-56-920Z",
+  "checks": [
+    {
+      "name": "WeChat DevTools logged in",
+      "ok": true,
+      "detail": "郑珂"
+    },
+    {
+      "name": "review build runs in WeChat develop environment",
+      "ok": true,
+      "detail": "develop"
+    },
+    {
+      "name": "review build installs no __MIMI__ global alias",
+      "ok": true,
+      "detail": {
+        "globalThis": false,
+        "wx": false,
+        "GameGlobal": false,
+        "window": false
+      }
+    },
+    {
+      "name": "review build writes no diagnostic storage keys",
+      "ok": true,
+      "detail": []
+    },
+    {
+      "name": "review build has no mimi.diag output",
+      "ok": true,
+      "detail": null
+    },
+    {
+      "name": "review build has no mimi.errors output",
+      "ok": true,
+      "detail": null
+    },
+    {
+      "name": "queued mimi.cmd is not polled or answered",
+      "ok": true,
+      "detail": {
+        "cmdResult": null,
+        "diagnosticKeys": [
+          "mimi.cmd"
+        ]
+      }
+    },
+    {
+      "name": "queued mimi.cmd result file absent",
+      "ok": true,
+      "detail": null
+    },
+    {
+      "name": "normal launch tap does not create diagnostic storage",
+      "ok": true,
+      "detail": []
+    },
+    {
+      "name": "normal launch tap writes no mimi.diag",
+      "ok": true,
+      "detail": null
+    },
+    {
+      "name": "simulator console has no error lines",
+      "ok": true,
+      "detail": {
+        "ok": true,
+        "text": ""
+      }
+    }
+  ],
+  "warnings": [],
+  "buildInfo": {
+    "variant": "release",
+    "diagnostics": false,
+    "outputName": "wechatgame-release",
+    "version": "0.5.0",
+    "artifact": "build/wechatgame-release",
+    "time": "2026-12-16T12:26:27.572Z"
+  },
+  "openedAt": "2026-12-16T12:33:46.236Z",
+  "launchReady": {
+    "file": "E:\\KamGame\\outputs\\Mimi\\release-check\\screens-2026-12-16T12-32-56-920Z\\wait-launch.jpg",
+    "size": 51460,
+    "hash": "0e72b637803f3f461a7b9500ea1b646e0dd29aa3d5d8076b1edd07d376afe2f2",
+    "width": 324,
+    "height": 701,
+    "waitedMs": 12133
+  },
+  "launchShot": {
+    "file": "E:\\KamGame\\outputs\\Mimi\\release-check\\screens-2026-12-16T12-32-56-920Z\\01-launch.jpg",
+    "width": 324,
+    "height": 701
+  },
+  "initial": {
+    "env": "develop",
+    "globals": {
+      "globalThis": false,
+      "wx": false,
+      "GameGlobal": false,
+      "window": false
+    },
+    "keys": [],
+    "diagnosticKeys": [],
+    "diag": null,
+    "errors": null,
+    "trace": null,
+    "cmdResult": null
+  },
+  "afterCommand": {
+    "env": "develop",
+    "globals": {
+      "globalThis": false,
+      "wx": false,
+      "GameGlobal": false,
+      "window": false
+    },
+    "keys": [
+      "mimi.cmd"
+    ],
+    "diagnosticKeys": [
+      "mimi.cmd"
+    ],
+    "diag": null,
+    "errors": null,
+    "trace": null,
+    "cmdResult": null
+  },
+  "homeReady": {
+    "file": "E:\\KamGame\\outputs\\Mimi\\release-check\\screens-2026-12-16T12-32-56-920Z\\wait-home.jpg",
+    "size": 45560,
+    "hash": "44f74053ad73e6489d9b52c621fb3784d268b75972719d23e1f5156ff48f2ced",
+    "width": 324,
+    "height": 701,
+    "waitedMs": 2098
+  },
+  "homeShot": {
+    "file": "E:\\KamGame\\outputs\\Mimi\\release-check\\screens-2026-12-16T12-32-56-920Z\\02-home-after-launch.jpg",
+    "width": 324,
+    "height": 701
+  },
+  "afterTouch": {
+    "env": "develop",
+    "globals": {
+      "globalThis": false,
+      "wx": false,
+      "GameGlobal": false,
+      "window": false
+    },
+    "keys": [],
+    "diagnosticKeys": [],
+    "diag": null,
+    "errors": null,
+    "trace": null,
+    "cmdResult": null
+  },
+  "console": {
+    "ok": true,
+    "text": ""
+  },
+  "finishedAt": "2026-12-16T12:34:22.785Z",
+  "summary": {
+    "checks": 11,
+    "failures": 0
+  }
+}

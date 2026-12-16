@@ -1,0 +1,115 @@
+{
+  "checks": [
+    {
+      "name": "launch start enters home",
+      "ok": true,
+      "detail": "home"
+    },
+    {
+      "name": "Play enters level 1",
+      "ok": true,
+      "detail": {
+        "mode": "battle",
+        "progress": {
+          "unlocked": 1,
+          "current": 1,
+          "completed": false
+        }
+      }
+    },
+    {
+      "name": "forceUltimate accepted",
+      "ok": true,
+      "detail": {
+        "id": "cmd-3-1797422930552",
+        "action": "forceUltimate",
+        "result": "ok",
+        "time": 1797422931784
+      }
+    },
+    {
+      "name": "10+ attack is k=4",
+      "ok": true,
+      "detail": {
+        "k": 4,
+        "cat": 0
+      }
+    },
+    {
+      "name": "native HUD hidden under ultimate",
+      "ok": true,
+      "detail": {
+        "nativeHud": false,
+        "k": 4,
+        "captured": 0
+      }
+    },
+    {
+      "name": "native HUD returns after ultimate",
+      "ok": true,
+      "detail": {
+        "nativeHud": true,
+        "mode": "battle"
+      }
+    }
+  ],
+  "shots": [
+    {
+      "file": "E:\\KamGame\\outputs\\Mimi\\home-cleanup-harness\\wechat-ultimate-hud-fixed-2026-12-16T12-08-07-216Z.jpg",
+      "width": 324,
+      "height": 701
+    },
+    {
+      "file": "E:\\KamGame\\outputs\\Mimi\\home-cleanup-harness\\wechat-after-ultimate-2026-12-16T12-08-07-216Z.jpg",
+      "width": 324,
+      "height": 701
+    }
+  ],
+  "startedAt": "2026-12-16T12:08:07.217Z",
+  "boot": {
+    "mode": "launch",
+    "at": "2026-12-16T12:08:29.204Z"
+  },
+  "held": {
+    "time": 1797422932944,
+    "mode": "battle",
+    "attack": {
+      "k": 4,
+      "cat": 0,
+      "delay": 288,
+      "d": 20,
+      "hits": 1
+    },
+    "k": 4,
+    "cat": 0,
+    "captured": 0,
+    "nativeHud": false,
+    "home": {
+      "now": 6610,
+      "toast": null,
+      "cats": [
+        {
+          "name": "奶牛猫",
+          "active": false
+        },
+        {
+          "name": "布偶猫",
+          "active": false
+        }
+      ],
+      "selector": false,
+      "progress": {
+        "unlocked": 1,
+        "current": 1,
+        "completed": false
+      }
+    },
+    "progress": {
+      "unlocked": 1,
+      "current": 1,
+      "completed": false
+    },
+    "errors": []
+  },
+  "finishedAt": "2026-12-16T12:09:06.440Z"
+}

@@ -42,7 +42,28 @@ for (const file of sprites) {
   assert.equal(meta.importer, 'image');
   assert.equal(meta.userData.type, 'raw');
 }
-console.log('Scene links, camera, script UUID and 27 image imports checked.');
+const mapleSprites = fs.readdirSync('assets/art/maple').filter((p) => p.endsWith('.png'));
+assert.equal(mapleSprites.length, 60);
+for (const file of mapleSprites) {
+  const meta = json('assets/art/maple/' + file + '.meta');
+  assert.equal(meta.importer, 'image');
+  assert.equal(meta.userData.type, 'sprite-frame');
+}
+const launchSprites = fs.readdirSync('assets/art/launch').filter((p) => p.endsWith('.png'));
+assert.equal(launchSprites.length, 7);
+for (const file of launchSprites) {
+  const meta = json('assets/art/launch/' + file + '.meta');
+  assert.equal(meta.importer, 'image');
+  assert.equal(meta.userData.type, 'sprite-frame');
+  // Transparent source rectangles are authoritative; never auto-trim them.
+  const frame = meta.subMetas.f9941.userData;
+  assert.equal(frame.trimType, 'none');
+  assert.equal(frame.pivotX, 0.5);
+  assert.equal(frame.pivotY, 0.5);
+}
+const cadpa = json('assets/art/launch/launch_cadpa8.png.meta').subMetas.f9941.userData;
+assert.deepEqual([cadpa.width, cadpa.height, cadpa.rawWidth, cadpa.rawHeight], [91, 117, 91, 117]);
+console.log('Scene links, camera, script UUID and 27 + 60 + 7 image imports checked.');
 // Run every pose with reduced Canvas APIs. This exercises fallback paths in Chrome only.
 require('./run.cjs')(async (p, url) => {
   await p.addInitScript(() => {

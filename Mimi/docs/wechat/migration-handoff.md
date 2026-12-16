@@ -45,7 +45,7 @@
 - **生命周期**：`onHide`/`onShow`/`onWindowResize`/音频中断；隐藏时跳过 tick/render/upload；恢复时重算布局；暂停状态不被自动解除；更新提示避开攻击中。
 - **系统能力**：`setKeepScreenOn`、`onMemoryWarning` + `triggerGC`、`getUpdateManager`、隐私钩子注册、`onError`/`onUnhandledRejection` 本地记录与 console。
 - **兼容回退**：微信端强制关闭原生 `Path2D`（走经验证的绝对段路径）；`c.filter` 不支持时只取消受击闪白，不使用 `lighter`；圆角/椭圆有回退；未用 `wx.createOffscreenCanvas`。
-- **诊断**：仅 `envVersion` 为 `develop`/`trial` 时启用；`createGame({dev:false})` 在 release 下只返回 `clickAt/tick/render/init/setSound/isPaused/canPromptUpdate`，FourPaws 不暴露 `__MIMI__`、不写 `mimi.diag`、不轮询测试命令。
+- **诊断**：由构建期变体决定（2026-12-16 起）：开发/体验构建（`npm run build:wechat`）在 `envVersion` 为 `web`/`develop`/`trial` 时启用；提审/发布构建（`npm run release:wechat`）在构建期把 `Diagnostics` 替换为 no-op、`DIAGNOSTICS_BUILD=false`，即使审核环境为 `develop` 也不暴露 `__MIMI__`、不写 `mimi.diag`、不轮询测试命令，`createGame` 不返回 `inspect/debug/key/currentAttack`。见 [build-variants.md](build-variants.md)。
 - **交互**：Canvas 节点触摸 → board UITransform 反算设计坐标；安全区缩放/偏移正确；首触自动解锁音频。
 
 ### 2.3 素材、字体与体积
@@ -80,12 +80,12 @@ Main.scene
        ├─ 非暂停帧：game.tick(dt) → game.render() → texture.uploadData(canvas)
        ├─ 触摸：TOUCH_START → board UITransform 坐标换算 → game.clickAt(x,y)
        ├─ Layout.ts / Platform.ts / Perf.ts / Art.ts
-       └─ 仅 develop/trial：__MIMI__、mimi.diag、mimi.cmd 桥
+       └─ 开发/体验构建（develop/trial）：__MIMI__、mimi.diag、mimi.cmd 桥；提审/发布构建无诊断
 ```
 
 | 文件 | 职责 | 修改注意 |
 | --- | --- | --- |
-| `assets/scripts/FourPaws.ts` | 唯一 Cocos/wx 宿主：加载 art 分包、字体、动态纹理、布局、触摸、生命周期、音频、诊断/命令桥、更新/内存/错误 | 改平台能力先看 `Platform.ts`；release 不暴露诊断；不要引入每帧存储读写（当前仅 dev 且按间隔） |
+| `assets/scripts/FourPaws.ts` | 唯一 Cocos/wx 宿主：加载 art 分包、字体、动态纹理、布局、触摸、生命周期、音频、诊断委托、更新/内存/错误 | 改平台能力先看 `Platform.ts`；诊断实现在 `Diagnostics.ts`（提审构建为 no-op）；不要引入每帧存储读写（当前仅开发构建且按间隔） |
 | `assets/scripts/Session.ts` | 对局、预览、输入、队列、命中与音效调度 | 无渲染回归见 tests/session.cjs |
 | `assets/scripts/Game.ts` | 画面、待机与对局接口 | 改玩法/视觉需用户批准；保持浏览器与微信共用；`inspect()` 只在 dev 暴露 |
 | `assets/scripts/Board.ts` | 6×6 连通块、下落、随机种子、档位、伤害 | **`group()` 必须 `Array.from(s)`**；不要用 `[...set]`（Cocos Babel 坑）；改后跑微信测试 |
@@ -93,7 +93,7 @@ Main.scene
 | `assets/scripts/SunAndMoon.ts` | 四猫动作/特效/全屏终极（橘猫/暹罗/奶牛/布偶） | 视觉不要简化；改后看 4 张终极截图 |
 | `assets/scripts/BallAndBear.ts` | 布偶猫熊/玩偶/梦境、随机待机 `rests` | 待机时长/状态与诊断采样相关 |
 | `assets/scripts/Tail.ts` / `Drawing.ts` | 尾巴；路径/渐变/回退绘制 | 微信禁用原生 Path2D；`c.filter` 不可靠 |
-| `assets/scripts/Platform.ts` | wx 适配：envVersion、safe area/capsule、WebAudio、存储、错误、生命周期、更新、隐私、内存 | 新增系统 API 需同步隐私/权限与 release 行为 |
+| `assets/scripts/Platform.ts` | wx 适配：envVersion、safe area/capsule、WebAudio、存储、错误、生命周期、更新、隐私、内存 | 新增系统 API 需同步隐私/权限与两种构建变体行为 |
 | `assets/scripts/Layout.ts` | 安全区/胶囊布局 | 改 UI 后跑 `tests/layout.cjs` 与真机比例 |
 | `assets/scripts/Perf.ts` | 帧耗时环形采样 | 模拟器数据来自这里 |
 | `assets/scripts/Sound.ts` / `Art.ts` | WebAudio 合成音效；21 素材 key | 改素材 key 要同步 `assets/art` 与 `assets-wechat/art` |
@@ -145,6 +145,8 @@ npm test                 # 浏览器回归 + 布局
 npm run test:archive     # 若改动影响浏览器画面（应为 29/29；依赖本地 archive）
 npm run build:wechat     # Cocos 构建 + 字体/素材后处理 + 体积审计
 npm run test:build       # 静态审计（含 Babel 守卫）
+npm run release:wechat   # 提审/发布构建（诊断关闭）+ 静态审计 -> build/wechatgame-release
+npm run test:wechat:release # 在 DevTools develop 环境检查提审构建无诊断
 npm run test:wechat      # 微信模拟器真实触摸回归（约 6–8 分钟；需登录）
 ```
 
@@ -166,7 +168,7 @@ npm run test:wechat      # 微信模拟器真实触摸回归（约 6–8 分钟�
 | Cocos 重编码 PNG | 体积从 27.5→38.2 MiB，主包超限 | 构建后 `optimize-art` 替换；`npm run build:wechat` 已自动执行；`--skip-art` 仅调试 |
 | `c.filter` / `lighter` / 原生 `Path2D` | 微信 2D 效果不一致/报错；受击闪白失败 | `c.filter` 仅可选；禁用 lighter；微信强制绝对路径回退 |
 | 新增文案不补字体 | 缺字/回退系统字体 | 重跑子集脚本；检查 `diag.font` 与截图 |
-| release 暴露诊断 | 审核风险/信息泄露 | `diagnosticsEnabled` 仅在 web/develop/trial；`dev:false` 的 API 隔离；不要加隐藏调试入口 |
+| 提审构建暴露诊断 | 审核风险/信息泄露 | 审核默认 develop，不能用 `envVersion=release` 当边界；必须用 `npm run release:wechat` 生成 `build/wechatgame-release`，构建期替换 `Diagnostics` 为 no-op 且 `DIAGNOSTICS_BUILD=false`；`test:build:release`/`test:wechat:release` 检查；不要加隐藏调试入口 |
 | 默认 1.5x/2x | 上传带宽/渲染翻倍，真机未知 | 1x 为默认；真机数据后再评估；1.5x 4.79 MB/帧、2x 8.52 MB/帧 |
 | 首包放 WebP | 微信包白名单不支持 | 本地包只用 PNG/JPEG/TTF |
 
@@ -184,7 +186,8 @@ npm run test:wechat      # 微信模拟器真实触摸回归（约 6–8 分钟�
 cd E:\KamGame\Mimi
 git log -3 --oneline            # 应看到 394c3f8 迁移提交及之后的交接文档提交
 npm test                        # 浏览器 + 布局
-npm run test:build              # 微信构建审计（build/wechatgame 需存在）
+npm run test:build              # 开发/体验构建审计（build/wechatgame 需存在）
+npm run test:build:release      # 提审/发布构建审计（build/wechatgame-release 需存在）
 npm run test:wechat             # 微信模拟器 84 项（需 DevTools 登录；冷启动 20–30s）
 npm run art:verify              # 素材质量/体积复核（写入 experiments/verify）
 ```

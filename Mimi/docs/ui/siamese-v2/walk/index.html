@@ -1,0 +1,82 @@
+<!doctype html>
+<html lang="zh-CN">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width,initial-scale=1" />
+    <title>暹罗猫 · 原地慢走 | 喵了个咪</title>
+    <link rel="stylesheet" href="walk.css" />
+  </head>
+  <body>
+    <main>
+      <header>
+        <div>
+          <p class="eyebrow">喵了个咪　 /　 动作小院　 B1</p>
+          <h1>暹罗猫 · 原地慢走</h1>
+        </div>
+        <nav><a href="../index.html">A 分层</a>　<a href="../follow/index.html">B4 随动 ↗</a></nav>
+      </header>
+      <section id="player">
+        <div id="stage" class="yard">
+          <div id="oldView" class="view" hidden>
+            <canvas aria-label="稳定视线"></canvas>
+            <span>稳定视线</span>
+          </div>
+          <div id="mainView" class="view">
+            <canvas aria-label="暹罗猫的侧面慢走循环"></canvas>
+            <span>眨眼动耳</span>
+          </div>
+          <p id="loading">正在加载部件…</p>
+        </div>
+        <div class="bar">
+          <div id="heads" class="row" role="group" aria-label="头部动作对照">
+            <button data-head="live" aria-pressed="true">眨眼动耳</button>
+            <button data-head="stable" aria-pressed="false">稳定视线</button>
+            <button data-head="original" aria-pressed="false">初版</button>
+            <button data-head="nod" aria-pressed="false" title="随步点头">点头</button>
+            <button data-head="pair" aria-pressed="false">同步对比</button>
+          </div>
+          <div class="row">
+            <button id="play">暂停</button><button id="back" aria-label="上一帧">‹</button
+            ><button id="next" aria-label="下一帧">›</button> <output id="count">01 / 96</output
+            ><span class="spacer"></span><button id="slow" aria-pressed="false">半速</button
+            ><button id="normal" aria-pressed="true">原速</button>
+          </div>
+          <input type="range" aria-label="逐帧查看" id="seek" value="0" min="0" max="95" />
+        </div>
+      </section>
+      <aside>
+        <section class="chart">
+          <h2>四爪节奏 <small>1.6 秒一圈</small></h2>
+          <div id="steps"></div>
+          <p class="tip">点任一行，停在这只爪落地的瞬间。</p>
+        </section>
+        <section class="options">
+          <h2>观察角度</h2>
+          <div class="grid">
+            <button id="sway" aria-pressed="true">尾巴随动</button>
+            <button id="guides" aria-pressed="false">关节连线</button>
+            <button id="coat" aria-pressed="true">星纹披风</button>
+            <button id="flip" aria-pressed="false">向左走</button>
+            <button id="small" aria-pressed="false">小院 165 px</button>
+          </div>
+          <p class="tip">选「眨眼动耳」，点脸眨眼，点哪只耳朵哪只先动。暂停时点按可定格。</p>
+          <div class="row" id="bg">
+            <button aria-pressed="true" data-bg="yard">小院</button
+            ><button aria-pressed="false" data-bg="light">浅色底</button
+            ><button aria-pressed="false" data-bg="dark">深色底</button>
+          </div>
+        </section>
+      </aside>
+      <footer>空格播放或暂停　 · 　← → 逐帧查看　 · 　拖动进度条可停在任意一帧</footer>
+    </main>
+    <script src="../rig.js"></script>
+    <script src="../draw.js"></script>
+    <script src="../../siamese-v1/actor.js"></script>
+    <script src="../../siamese-v1/sleep/nap.js"></script>
+    <script src="../../siamese-v1/cycle/motion.js"></script>
+    <script src="gait.js"></script>
+    <script src="face.js"></script>
+    <script src="render.js"></script>
+    <script src="studio.js"></script>
+  </body>
+</html>

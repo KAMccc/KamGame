@@ -1,0 +1,126 @@
+<!doctype html>
+<html lang="zh-CN">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width,initial-scale=1" />
+    <title>暹罗猫 · 星纹披风 | 喵了个咪</title>
+    <link rel="stylesheet" href="../walk/walk.css" />
+    <style>
+      #details button {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        text-align: left;
+        padding: 11px 15px;
+      }
+      #details button::after {
+        content: '';
+        width: 32px;
+        height: 18px;
+        border-radius: 9px;
+        background: radial-gradient(circle at 9px 50%, white 5px, transparent 6px), #b4afa1;
+      }
+      #details button[aria-pressed=true]::after {
+        background: radial-gradient(circle at 23px 50%, #264638 5px, transparent 6px), #ffdc88;
+      }
+      #details button:disabled { opacity: .54; cursor: default }
+      #details h2 small { color: var(--jade); }
+      #heads button { flex: 1; }
+      #oldView canvas { touch-action: manipulation; }
+      #steps button { padding-block: 3px; }
+      .options { gap: 10px; }
+      #bg { padding-top: 10px; }
+      @media (min-width: 861px) {
+        main { margin: clamp(14px, 3vh, 36px) auto; gap: 16px 20px; }
+      }
+      @media (min-width: 861px) and (max-height: 900px) {
+        main { margin: 14px auto; gap: 12px 20px; }
+        aside { gap: 10px; }
+        aside section { padding: 12px 18px; gap: 8px; }
+        #details button { padding-block: 8px; }
+        .grid button { padding-block: 6px; }
+      }
+      @media (min-width: 861px) and (max-height: 770px) {
+        main { margin-block: 8px; }
+        header .eyebrow { display: none; }
+        h1 { margin-top: 0; font-size: 32px; }
+        #details .tip { display: none; }
+        #details { gap: 6px; }
+      }
+    </style>
+  </head>
+  <body>
+    <main>
+      <header>
+        <div>
+          <p class="eyebrow">喵了个咪　 /　 动作小院　 B4</p>
+          <h1>暹罗猫 · 星纹披风</h1>
+        </div>
+        <a href="../walk/index.html">回看 B1 慢走 ↗</a>
+      </header>
+      <section id="player">
+        <div id="stage" class="yard">
+          <div id="oldView" class="view" hidden>
+            <canvas aria-label="B1 原版慢走"></canvas>
+            <span>B1 · 原版</span>
+          </div>
+          <div id="mainView" class="view">
+            <canvas aria-label="暹罗猫慢走，点脸眨眼，点耳朵转耳"></canvas>
+            <span>B4 · 随动</span>
+          </div>
+          <p id="loading">正在加载部件…</p>
+        </div>
+        <div class="bar">
+          <div id="heads" class="row" role="group" aria-label="随动对照">
+            <button data-head="follow" aria-pressed="true">B4 随动</button>
+            <button data-head="live" aria-pressed="false">B1 原版</button>
+            <button data-head="pair" aria-pressed="false">同步对比</button>
+          </div>
+          <div class="row">
+            <button id="play">暂停</button><button id="back" aria-label="上一帧">‹</button>
+            <button id="next" aria-label="下一帧">›</button><output id="count">01 / 96</output>
+            <span class="spacer"></span><button id="slow" aria-pressed="false">半速</button>
+            <button id="normal" aria-pressed="true">原速</button>
+          </div>
+          <input type="range" aria-label="逐帧查看" id="seek" value="0" min="0" max="95" />
+        </div>
+      </section>
+      <aside>
+        <section id="details">
+          <h2>随动细节 <small>仅影响 B4</small></h2>
+          <button id="drape" data-effect aria-pressed="true">披风起伏</button>
+          <button id="swing" data-effect aria-pressed="true">金扣轻摆</button>
+          <button id="belly" data-effect aria-pressed="true">腹部收放</button>
+          <p class="tip">试试半速对比。看金边沿着后背起伏，再看衣摆尖端何时落下。</p>
+        </section>
+        <section class="options">
+          <h2>四爪节奏 <small>点按定位落地帧</small></h2>
+          <div id="steps"></div>
+          <div class="grid">
+            <button id="sway" aria-pressed="true">尾巴随动</button>
+            <button id="guides" aria-pressed="false">关节连线</button>
+            <button id="coat" aria-pressed="true">星纹披风</button>
+            <button id="flip" aria-pressed="false">向左走</button>
+            <button id="small" aria-pressed="false">小院 165 px</button>
+          </div>
+          <div class="row" id="bg">
+            <button aria-pressed="true" data-bg="yard">小院</button>
+            <button aria-pressed="false" data-bg="light">浅色底</button>
+            <button aria-pressed="false" data-bg="dark">深色底</button>
+          </div>
+        </section>
+      </aside>
+      <footer>空格播放或暂停　 · 　← → 逐帧查看　 · 　点脸眨眼，点耳朵转耳</footer>
+    </main>
+    <script src="../rig.js"></script>
+    <script src="../draw.js"></script>
+    <script src="../../siamese-v1/actor.js"></script>
+    <script src="../../siamese-v1/sleep/nap.js"></script>
+    <script src="../../siamese-v1/cycle/motion.js"></script>
+    <script src="../walk/gait.js"></script>
+    <script src="../walk/face.js"></script>
+    <script src="../walk/render.js"></script>
+    <script src="motion.js"></script>
+    <script src="../walk/studio.js"></script>
+  </body>
+</html>

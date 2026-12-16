@@ -23,6 +23,8 @@ V1 · 2026-12-15 · 浏览器与微信小游戏共用。目标是让玩家知道
 
 ## 时间线与参数
 
+2026-12-16 已接入五档 B 果冻泡泡。下表的音高和主音增益用于旧振荡器回退。当前入选音源按 [AudioCues.ts](../../assets/scripts/AudioCues.ts) 分段，音色与响度调整见[音乐与音效维护手册](../design/audio.md)。
+
 时间从有效出招开始计算，单位为对局毫秒。半速时实际耗时翻倍。换猫的 288 毫秒只延后战斗时间，不延后消除。
 
 | 时刻 | 画面 | 声音与调节入口 |
@@ -48,9 +50,9 @@ V1 · 2026-12-15 · 浏览器与微信小游戏共用。目标是让玩家知道
 
 ## 下一轮怎么改
 
-- [ClearFeedback.ts](../../assets/scripts/ClearFeedback.ts) 集中管理 `CLEAR`、`levels`、缩放、补位偏移和 `clearSounds`。调声音用 `pitch` 和 `gain`，调画面优先改 `peak`、`particles`、`reach` 和 `size`。不在这里改伤害或技能档位。
+- [ClearFeedback.ts](../../assets/scripts/ClearFeedback.ts) 集中管理 `CLEAR`、`levels`、缩放、补位偏移和 `clearSounds`。调回退音用 `pitch` 和 `gain`，调画面优先改 `peak`、`particles`、`reach` 和 `size`。不在这里改伤害或技能档位。
 - [ClearDrawing.ts](../../assets/scripts/ClearDrawing.ts) 负责描边、猫爪、各猫粒子和数字。只读取攻击快照，使用 [Grid.ts](../../assets/scripts/Grid.ts) 的坐标。粒子方向由格子和序号确定，不调用棋盘随机数。将来迁移原生节点时可以复用时间、档位和落点函数。
-- [Session.ts](../../assets/scripts/Session.ts) 在有效输入和每次推进时检查跨过的音效时刻，静音期间跳过的音符不会补放。暂停冻结推进，已响起的短音自然衰减。[Game.ts](../../assets/scripts/Game.ts) 用同一个 `now - attack.t` 绘制。音效与视觉共用触发帧，扬声器和屏幕实际输出延迟仍需真机测量。
+- [Session.ts](../../assets/scripts/Session.ts) 在有效输入和每次推进时检查跨过的音效时刻，静音期间跳过的音符不会补放。暂停冻结推进，停止尚在播放的采样短音。[Game.ts](../../assets/scripts/Game.ts) 用同一个 `now - attack.t` 绘制。音效与视觉共用触发帧，扬声器和屏幕实际输出延迟仍需真机测量。
 - [调试页逻辑](../../tools/clear-preview.ts) 内的 `phases` 管理节点名与解释文案。若修改节奏，同步更新本页表格、专项断言和评审图。保留上一版样例便于比较。
 
 ## 验收与记录

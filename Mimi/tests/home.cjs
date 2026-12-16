@@ -1,4 +1,4 @@
-// Courtyard home: first screen, buttons/toasts, cat reactions, battle entry
+// Courtyard home: launch entry, removed placeholders, cat reactions, battle entry
 // and both return paths (pause and the victory dialog's 返回 button).
 const assert = require('node:assert/strict');
 const fs = require('node:fs');
@@ -44,6 +44,18 @@ const { chromium } = require('playwright-core');
         for (let left = ms; left > 0; left -= 40) mimi.tick(Math.min(40, left));
         mimi.render();
       }, ms);
+    const launchStart = async () => {
+      const pt = await page.evaluate(() => {
+        const g = mimi.inspect().launchLayout,
+          r = document.querySelector('canvas').getBoundingClientRect();
+        return [r.left + g.x0 + (g.buttonHit.x + g.buttonHit.w / 2) * g.u, r.top + g.y0 + (g.buttonHit.y + g.buttonHit.h / 2) * g.u];
+      });
+      await page.touchscreen.tap(...pt);
+      await page.evaluate(() => mimi.render());
+      await page.waitForFunction(() => mimi.inspect().mode === 'home');
+      // Home ignores taps for 320ms after the launch -> home transition.
+      await page.waitForTimeout(360);
+    };
     const homePoint = (x, y) =>
       page.evaluate(
         ([x, y]) => {
@@ -70,6 +82,8 @@ const { chromium } = require('playwright-core');
       assert.equal(h.toast, text);
     };
 
+    assert.equal(await mode(), 'launch');
+    await launchStart();
     assert.equal(await mode(), 'home');
     const initial = await page.evaluate(() => ({
       sound: mimi.inspect().sound,
@@ -78,55 +92,63 @@ const { chromium } = require('playwright-core');
     }));
     assert.equal(initial.homeLayout, true);
     assert.deepEqual(initial.cats, ['奶牛猫', '布偶猫']);
+    assert.equal((await home()).toast, null);
+    assert.equal((await home()).selector, false);
+    assert.equal(await page.evaluate(() => /18\/30|2,680|展示样例|暂未开放/.test(document.body.innerText)), false);
+    assert.equal(await page.evaluate(() => /18\/30|2,680|展示样例|暂未开放/.test(JSON.stringify(mimi.inspect().home))), false);
     await shot('start');
 
-    // Every placeholder button reports what is (or is not) wired.
-    await homeTap(60, 20);
-    await expectToast('体力为展示样例，正式系统暂未接入');
-    await homeTap(176, 20);
-    await expectToast('猫爪币为展示样例，商店暂未开放');
-    await homeTap(275, 20);
-    await expectToast('水晶鱼为展示样例，衣橱暂未开放');
-    await homeTap(355, 75);
-    await expectToast('礼盒奖励暂未开放');
-    const tabs = [
-      [150.5, '猫咪养成暂未开放'],
-      [239.5, '衣橱暂未开放'],
-      [328.5, '商店暂未开放'],
+    // 1.0 removed the sample resource row, gift, cats/wardrobe/shop tabs and
+    // the old left-aligned map slot. Their former positions must be inert:
+    // no toast, no sound change, no cat hop, no map and no mode change.
+    const removedSlots = [
+      ['energy', 58, 81],
+      ['coin', 158, 81],
+      ['crystal', 260, 81],
+      ['gift', 355.5, 142.4],
+      ['old-map', 53.1, 754],
+      ['cats', 147.7, 754],
+      ['wardrobe', 242.3, 754],
+      ['shop', 337.0, 754],
     ];
-    for (const [x, text] of tabs) {
-      await homeTap(x, 728);
-      await expectToast(text);
+    for (const [name, x, y] of removedSlots) {
+      await homeTap(x, y);
+      const current = await home();
+      assert.equal(current.toast, null, name + ' must not show a toast');
+      assert.equal(current.selector, false, name + ' must not open the level map');
+      assert.equal(current.cats.some((cat) => cat.active), false, name + ' must not trigger a cat');
+      assert.equal(await mode(), 'home', name + ' must not leave home');
+      assert.equal(await page.evaluate(() => mimi.inspect().sound), initial.sound, name + ' must not toggle sound');
     }
-    // The first nav opens the unlocked-level map; locked or unlocked levels are
-    // chosen here, and Play always starts the saved current level.
-    await homeTap(61.5, 728);
-    assert.equal((await home()).selector, true);
-    await shot('selector');
-    await homeTap(195, 580);
-    assert.equal((await home()).selector, false);
-    await shot('toast');
 
     // Settings is real: it toggles the shared game sound and saves through the host.
-    await homeTap(355, 20);
+    await homeTap(358.5, 80.5);
     assert.equal(await state('sound'), !initial.sound);
     await expectToast(initial.sound ? '音效已关闭' : '音效已开启');
-    await homeTap(355, 20);
+    await shot('toast');
+    await homeTap(358.5, 80.5);
     assert.equal(await state('sound'), initial.sound);
     await expectToast(initial.sound ? '音效已开启' : '音效已关闭');
 
     // Both cats react once and settle; a second tap during the reaction is ignored.
-    await homeTap(106, 400);
+    await homeTap(94, 445);
     assert.equal((await home()).cats[0].active, true);
     await advance(1100);
     assert.equal((await home()).cats[0].active, false);
-    await homeTap(271, 400);
+    await homeTap(287, 465);
     await advance(320);
-    await homeTap(271, 400);
+    await homeTap(287, 465);
     assert.equal((await home()).cats[1].active, true);
     await advance(1100);
     assert.equal((await home()).cats[1].active, false);
     await shot('cats');
+
+    // The centered level map opens the unlocked-level selector.
+    await homeTap(195, 754);
+    assert.equal((await home()).selector, true);
+    await shot('selector');
+    await homeTap(195, 580);
+    assert.equal((await home()).selector, false);
 
     // Main button starts the saved current level (level 4 in this fixture).
     await homeTap(195, 625);
@@ -137,16 +159,21 @@ const { chromium } = require('playwright-core');
     assert.equal(await page.evaluate(() => mimi.inspect().won), false);
 
     // Pause keeps the original card and adds one small home exit.
+    const pageTap = async (x, y) => {
+      const pt = await homePoint(x, y);
+      await page.touchscreen.tap(...pt);
+      await page.evaluate(() => mimi.render());
+    };
     const pause = await page.evaluate(() => {
       const g = mimi.inspect().layout,
         r = document.querySelector('canvas').getBoundingClientRect();
-      return [r.left + g.x0 + 34 * g.u, r.top + (g.hud + 20) * g.u];
+      return [r.left + g.x0 + 31.5 * g.u, r.top + g.y0 + 87 * g.u];
     });
     await page.touchscreen.tap(...pause);
     await page.evaluate(() => mimi.render());
     assert.equal(await state('paused'), true);
     await shot('pause');
-    await rawTap(260, 567);
+    await pageTap(195, 462);
     assert.equal(await mode(), 'home');
     assert.equal(await page.evaluate(() => mimi.isPaused()), false);
 
@@ -171,7 +198,7 @@ const { chromium } = require('playwright-core');
       const b = mimi.inspect().victory.buttons.home,
         g = mimi.inspect().layout,
         r = document.querySelector('canvas').getBoundingClientRect();
-      return [r.left + g.x0 + (b.x + b.w / 2) * g.u, r.top + (b.y + b.h / 2) * g.u];
+      return [r.left + g.x0 + (b.x + b.w / 2) * g.u, r.top + g.y0 + (b.y + b.h / 2) * g.u];
     });
     await page.touchscreen.tap(...victoryHome);
     await page.evaluate(() => mimi.render());
@@ -192,7 +219,7 @@ const { chromium } = require('playwright-core');
     assert.equal(await page.evaluate(() => mimi.inspect().s.round), 5);
 
     assert.deepEqual(errors, []);
-    console.log('Home: startup, placeholder entries, sound, cat taps, battle entry, pause/victory return and resize OK');
+    console.log('Home: startup, removed placeholders, sound, cat taps, centered level map, battle entry, pause/victory return and resize OK');
   } finally {
     await browser.close();
   }

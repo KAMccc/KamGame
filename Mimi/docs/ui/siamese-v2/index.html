@@ -1,0 +1,69 @@
+<!doctype html>
+<html lang="zh-CN">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width,initial-scale=1" />
+    <title>暹罗猫 · 分层试衣间 | 喵了个咪</title>
+    <link rel="stylesheet" href="studio.css" />
+  </head>
+  <body>
+    <header>
+      <div class="brand">
+        <img src="parts/clasp.png" alt="" />
+        <div>
+          <small>喵了个咪 · 四猫出击　 /　第二轮 A</small>
+          <h1>暹罗猫的分层小院</h1>
+        </div>
+      </div>
+      <a href="../siamese-v1/cycle/index.html">回看第一轮 ↗</a>
+    </header>
+    <main>
+      <article>
+        <nav id="modes">
+          <button id="rig">分层重组</button><button id="original">第一轮原画</button
+          ><button id="pair">并排对照</button><button id="pieces">部件拆解</button>
+        </nav>
+        <section id="stage" class="yard">
+          <div id="scene">
+            <canvas id="view" aria-label="点击猫耳、头部、尾巴、四爪或披风试动"></canvas>
+            <div id="labels" hidden><b>原画</b><b>重组</b></div>
+          </div>
+          <div id="gallery" hidden></div>
+        </section>
+        <div class="bar" id="scale">
+          <button id="large">放大</button><button id="small">小院 165 px</button
+          ><button id="flip">换朝向</button><button id="pins">看支点</button><button id="plain">浅色底</button
+          ><button id="dark">深色底</button>
+        </div>
+        <p id="hint" role="status">正在准备透明部件…</p>
+      </article>
+      <aside>
+        <div class="row">
+          <h2>局部试动</h2>
+          <button id="reset">全部复位</button>
+        </div>
+        <div id="targets"></div>
+        <div id="sliders"></div>
+        <div class="row actions">
+          <button id="play">试动一次</button><button id="half">半速</button
+          ><button id="outfit">脱下披风</button>
+        </div>
+        <div class="row line">
+          <h2>分层开关 <small id="count"></small></h2>
+          <button id="show">全部显示</button>
+        </div>
+        <div id="layers"></div>
+      </aside>
+    </main>
+    <footer>
+      近、远按镜头距离区分，换朝向后保持不变。<a href="comparison.png">对照图</a><a href="parts.png">拆件图</a
+      ><a href="finish.png">全身精修</a>
+    </footer>
+    <script src="../siamese-v1/actor.js"></script>
+    <script src="../siamese-v1/sleep/nap.js"></script>
+    <script src="../siamese-v1/cycle/motion.js"></script>
+    <script src="rig.js"></script>
+    <script src="draw.js"></script>
+    <script src="studio.js"></script>
+  </body>
+</html>

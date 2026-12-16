@@ -1,0 +1,415 @@
+{
+  "home": {
+    "group": "配乐",
+    "label": "小院 · 午后",
+    "choice": "B",
+    "timbre": "猫步摇摆 92",
+    "sha256": "b12a833d53b84c2d421ca796dda28c6e74443f9c1869abc637aac39d26c25476"
+  },
+  "play": {
+    "group": "配乐",
+    "label": "主线 · 一步一拍",
+    "choice": "A",
+    "timbre": "枫叶木琴 108",
+    "sha256": "1a52ac90af4a14d49b471e4b207214136039a076b737b11e2ddd86db1161f902"
+  },
+  "rush": {
+    "group": "配乐",
+    "label": "伤害关 · 加一层鼓",
+    "choice": "A",
+    "timbre": "枫叶木琴 108",
+    "sha256": "e593534675cab4e6ada8a5c2b433abf6086da4ee967731b313b5fdd583c99ed2"
+  },
+  "win": {
+    "group": "结算",
+    "label": "过关",
+    "choice": "B",
+    "timbre": "摇摆签名",
+    "sha256": "b297d5fd8f168c3d4a934688391c4124bc2fbcbde1b783274281033b2a69c1c6"
+  },
+  "lose": {
+    "group": "结算",
+    "label": "还差一点",
+    "choice": "B",
+    "timbre": "电钢留白",
+    "sha256": "246a95c7cda6f9269da5fd877f9f02db7df023244eca7fc89b94e5b20552f005"
+  },
+  "end": {
+    "group": "结算",
+    "label": "全部通关",
+    "choice": "B",
+    "timbre": "爵士尾奏",
+    "sha256": "b7c04ac51dc5e34604882d4ab93cc7716dbc51b90c509e01c55f3efaba557a68"
+  },
+  "cow": {
+    "group": "小院",
+    "label": "奶牛猫·点按",
+    "choice": "A",
+    "timbre": "轻扬喵",
+    "sha256": "ab98f206b2ef647f36f7065c4175c806450bcd8e951db380f4f5aa7819946b68"
+  },
+  "doll": {
+    "group": "小院",
+    "label": "布偶猫·点按",
+    "choice": "B",
+    "timbre": "低声呼噜",
+    "sha256": "b3100fce0ca72c387780d7bf2c5d300043b79de37395fc1c7d619ec7cce63ae5"
+  },
+  "ok": {
+    "group": "界面",
+    "label": "通用轻点",
+    "choice": "B",
+    "timbre": "毛毡键",
+    "sha256": "a3c22608b1074428c500ce06f25929f8018ee5257ff8444da74ed644a08ab494"
+  },
+  "open": {
+    "group": "界面",
+    "label": "打开选关",
+    "choice": "B",
+    "timbre": "和弦展开",
+    "sha256": "e7518819d9785f404d05da11fd49bb90d343dbc805d555c91d63f1204a480343"
+  },
+  "close": {
+    "group": "界面",
+    "label": "返回或收起",
+    "choice": "B",
+    "timbre": "软键回落",
+    "sha256": "2b37bd06b287c31170f928b963015cf5fca20fb48f6184beb798d195a11083a8"
+  },
+  "start": {
+    "group": "界面",
+    "label": "进入关卡",
+    "choice": "A",
+    "timbre": "木梯",
+    "sha256": "2f3be86fd5655c864a9afcacda83928c6f72edfd142f3bf76482736de46bba75"
+  },
+  "deny": {
+    "group": "界面",
+    "label": "未解锁或不可用",
+    "choice": "B",
+    "timbre": "软双音",
+    "sha256": "7408505c9be0e89cf216fa25a13b21032ba3aa60c49ba22ab96cf1cc350edb78"
+  },
+  "muteoff": {
+    "group": "界面",
+    "label": "开启声音",
+    "choice": "B",
+    "timbre": "暖键确认",
+    "sha256": "16f46ee560ea2b9a2a5d9ba9a4f3e0c2c48e4b04367fd85d1bc517f6cedc1a77"
+  },
+  "pause": {
+    "group": "界面",
+    "label": "暂停",
+    "choice": "B",
+    "timbre": "软垫落下",
+    "sha256": "5b73c7877b057e7c2170a70114c7b45ac338b53461e4f85aa58de582ef143482"
+  },
+  "resume": {
+    "group": "界面",
+    "label": "继续",
+    "choice": "B",
+    "timbre": "软垫抬起",
+    "sha256": "33d7e2bed0bb04eb9f40f8f0be8c82b9ccbfee69f48996a2be18aa2afa33431b"
+  },
+  "miss": {
+    "group": "棋盘",
+    "label": "无效单点",
+    "choice": "B",
+    "timbre": "闷键",
+    "sha256": "5208c99854cfec80c8308cfca3b6f01a9da51ccf5fc9fb0d4ab7faedcf86d236"
+  },
+  "swap": {
+    "group": "棋盘",
+    "label": "换猫",
+    "choice": "B",
+    "timbre": "布料擦过",
+    "sha256": "f1d2194d2647168d046280f41bbc9ab09e0e5fba8e4d0409a3fc8d10b6bbce71"
+  },
+  "fix": {
+    "group": "棋盘",
+    "label": "自动补出一组",
+    "choice": "A",
+    "timbre": "木块就位",
+    "sha256": "8254aa620a0fa5cea906d470cb2839a0a893a29c3b7b639ea6c7dfc54894ecac"
+  },
+  "box": {
+    "group": "目标",
+    "label": "纸箱打开",
+    "choice": "A",
+    "timbre": "纸板裂响",
+    "sha256": "c2d0cfb757a12a380f35ec8e881381bdf6b4ec09125bfc2f761f389269a72aa2"
+  },
+  "ice": {
+    "group": "目标",
+    "label": "破冰",
+    "choice": "C",
+    "timbre": "冰壳松脱",
+    "sha256": "c6c2c4d175b5768676181a52876af325948b1145fb4c7df648e0c06b35d04d59"
+  },
+  "fish": {
+    "group": "目标",
+    "label": "收到小鱼干",
+    "choice": "A",
+    "timbre": "双水滴",
+    "sha256": "868cfa6a30b588c491a05100f30bb8c29818c4d4b190144581a38392602af2bb"
+  },
+  "bonus": {
+    "group": "目标",
+    "label": "集鱼加伤",
+    "choice": "B",
+    "timbre": "琴键上扬",
+    "sha256": "c7f3a959d247a846f8b1cad77b338c08469b013c82d2f816019e996f9733cd01"
+  },
+  "goal": {
+    "group": "目标",
+    "label": "目标进展",
+    "choice": "A",
+    "timbre": "木签",
+    "sha256": "469deb5db8c384d662278f2d4c5d5da4f7eac1f569f759bb01ee8870f8dd8c24"
+  },
+  "low": {
+    "group": "目标",
+    "label": "仅剩三步",
+    "choice": "B",
+    "timbre": "电钢提醒",
+    "sha256": "95b5288ad881a4815cd951ef05bd4a7a5a606a9de0f4e32177af8c50c3aa440a"
+  },
+  "rabbit": {
+    "group": "伙伴",
+    "label": "兔子帮忙",
+    "choice": "A",
+    "timbre": "双跳",
+    "sha256": "6e3e90516c30c63180978eaa3d5f7fbfcb47562d84bf2d0deaed3f58619dcb40"
+  },
+  "owl": {
+    "group": "伙伴",
+    "label": "猫头鹰帮忙",
+    "choice": "A",
+    "timbre": "低咕咕",
+    "sha256": "dda36c48876062725562d14621dfcb67d9cd1fe5f7eaa7430fd618904dfd590c"
+  },
+  "select": {
+    "group": "道具",
+    "label": "进入瞄准",
+    "choice": "A",
+    "timbre": "木扣抬起",
+    "sha256": "5fcb872e7eaa8f62cf919b572dfd7b300e112cce7763be047b06711d471aeae3"
+  },
+  "cancel": {
+    "group": "道具",
+    "label": "取消瞄准",
+    "choice": "A",
+    "timbre": "木扣收回",
+    "sha256": "634f303370dd503b276cddb715995d7788a9dbadc6b40279848388c8dcf24be5"
+  },
+  "shuffle": {
+    "group": "道具",
+    "label": "重新打乱",
+    "choice": "A",
+    "timbre": "洗木牌",
+    "sha256": "dee5e8ef0613e673c6d88d7e071b90056a04151908da7070d222b1fff479be4e"
+  },
+  "hammer": {
+    "group": "道具",
+    "label": "猫爪锤",
+    "choice": "B",
+    "timbre": "厚垫",
+    "sha256": "b8158e11c44db213e47abd3451c9f662e56755a87a187dccb91c05236fefe111"
+  },
+  "row": {
+    "group": "道具",
+    "label": "消一行",
+    "choice": "A",
+    "timbre": "木片横扫",
+    "sha256": "163bb89fbdef63080a38aa74cbb662746bba49b8a993b16b12857702a460884f"
+  },
+  "col": {
+    "group": "道具",
+    "label": "消一列",
+    "choice": "A",
+    "timbre": "木片上挑",
+    "sha256": "bca7d3f60c194ef7da973e6d3de06ccf89bab0c3d107c26e8b1bfcc7dc5c282d"
+  },
+  "unlock": {
+    "group": "结算",
+    "label": "新关解锁",
+    "choice": "B",
+    "timbre": "软键跳起",
+    "sha256": "e7b1caaeebfc8e740056c0f9ecb527129abb66a1cb9e5c90268ada7fca6036c5"
+  },
+  "pop0": {
+    "group": "消除",
+    "label": "2–3 颗",
+    "choice": "B",
+    "timbre": "果冻泡泡",
+    "sha256": "b4e3e2537cc88cf403088cf7ff979d243d3ef32ae7af51a70b1bfad9cba244b1"
+  },
+  "pop1": {
+    "group": "消除",
+    "label": "4–5 颗",
+    "choice": "B",
+    "timbre": "果冻泡泡",
+    "sha256": "b231227828f249a6c78dc37f3c93a803e48c7ef5e5514d7bbf05a2f94cc98b8d"
+  },
+  "pop2": {
+    "group": "消除",
+    "label": "6–7 颗",
+    "choice": "B",
+    "timbre": "果冻泡泡",
+    "sha256": "807583ac7611abc3cc31bdf2766a4dc8fcd8bdaf948345f341b47de23b64a462"
+  },
+  "pop3": {
+    "group": "消除",
+    "label": "8–9 颗",
+    "choice": "B",
+    "timbre": "果冻泡泡",
+    "sha256": "1a66c5be4cabd19701097f06d391b766853c8271fc194d4fe66f61e4d3a72dd9"
+  },
+  "pop4": {
+    "group": "消除",
+    "label": "10+ 颗",
+    "choice": "B",
+    "timbre": "果冻泡泡",
+    "sha256": "e67b71f8dc0dbcf002bb2d9706031217be0ad13d7416b06724152e4dcd960bc2"
+  },
+  "cat00": {
+    "group": "橘猫",
+    "label": "肉垫直拳",
+    "choice": "A",
+    "timbre": "肉垫木鼓",
+    "sha256": "d08125a4a88945d450690b7bc9d4dd02bccfb4cf86986c8cb836f237a441855c"
+  },
+  "cat01": {
+    "group": "橘猫",
+    "label": "双爪撼地",
+    "choice": "A",
+    "timbre": "肉垫木鼓",
+    "sha256": "ca66bfa057f21f24bb437f95c6d3fc4611781d90b6932e0c14c20fc2ead1b0d2"
+  },
+  "cat02": {
+    "group": "橘猫",
+    "label": "火轮三撞",
+    "choice": "A",
+    "timbre": "肉垫木鼓",
+    "sha256": "076a1c685c465343676505757bf411cb43f5d4bf72628181b1afd6c3f2664382"
+  },
+  "cat03": {
+    "group": "橘猫",
+    "label": "升龙坠击",
+    "choice": "A",
+    "timbre": "肉垫木鼓",
+    "sha256": "c93ad996d5540f29c3c7dc9b826ab29650f54bb6210362d640f90f8f3ffdaf2b"
+  },
+  "cat04": {
+    "group": "橘猫",
+    "label": "大橘压顶",
+    "choice": "A",
+    "timbre": "肉垫木鼓",
+    "sha256": "9b1a9061a076fbbfdb164d59795fcb1032a28ee4ad812e081095f9afe9ae12f9"
+  },
+  "cat10": {
+    "group": "暹罗猫",
+    "label": "轻爪快拍",
+    "choice": "B",
+    "timbre": "月光脆铃",
+    "sha256": "96a8c4157c4ebad5b6f371fe4ee2561d7fac9286289fb5bdfb6e18ac5927127a"
+  },
+  "cat11": {
+    "group": "暹罗猫",
+    "label": "破空重扑",
+    "choice": "B",
+    "timbre": "月光脆铃",
+    "sha256": "ca9b50b0c108242c6f4cfc8faa8e3a63564f9d7d01363bc02edf9882e3e226c5"
+  },
+  "cat12": {
+    "group": "暹罗猫",
+    "label": "纸鱼三连",
+    "choice": "B",
+    "timbre": "月光脆铃",
+    "sha256": "8adff8704278046e78eb44cb3c4ab50380387e662599c3b37a20ea2a652bb63d"
+  },
+  "cat13": {
+    "group": "暹罗猫",
+    "label": "月影分身",
+    "choice": "B",
+    "timbre": "月光脆铃",
+    "sha256": "9bd7b5351b0f95856ad3bc393710db744f42382767bd1af8ab52d77a70ac38e6"
+  },
+  "cat14": {
+    "group": "暹罗猫",
+    "label": "星河神爪",
+    "choice": "B",
+    "timbre": "月光脆铃",
+    "sha256": "01dc96bbcded57d1543ed1821053193f072c9eb9d2bcd58752f95dea041b8c6f"
+  },
+  "cat20": {
+    "group": "奶牛猫",
+    "label": "喵喵发球",
+    "choice": "A",
+    "timbre": "皮球空腔",
+    "sha256": "64568ec3d6fe48a919881ef219ee8a75e563c56c85ae20b4fcfd1f28038fc1c5"
+  },
+  "cat21": {
+    "group": "奶牛猫",
+    "label": "强力扣杀",
+    "choice": "A",
+    "timbre": "皮球空腔",
+    "sha256": "1e50e986b91a012b78573a783a356d8a29d832311a0292ff017a4fcac2914709"
+  },
+  "cat22": {
+    "group": "奶牛猫",
+    "label": "弹射三连",
+    "choice": "A",
+    "timbre": "皮球空腔",
+    "sha256": "5fae06413114bd782f9a7b23cd98b5dbcf07c2647860decdcecd0cac3a20c5cb"
+  },
+  "cat23": {
+    "group": "奶牛猫",
+    "label": "闪电回旋",
+    "choice": "A",
+    "timbre": "皮球空腔",
+    "sha256": "129986a64996ae7a5482e56700030a823924f297a2fb9871e74e8fbb1e254b23"
+  },
+  "cat24": {
+    "group": "奶牛猫",
+    "label": "超级世界波",
+    "choice": "A",
+    "timbre": "皮球空腔",
+    "sha256": "3fec185d7b5da0e51b41d284379059311aeb9be2eb21b990327e47961586df32"
+  },
+  "cat30": {
+    "group": "布偶猫",
+    "label": "小熊出击",
+    "choice": "A",
+    "timbre": "棉绒闷扑",
+    "sha256": "4ab5f70b27bbf62dc3f459d72005758bbe31ae954f91bb44756a58340a29db29"
+  },
+  "cat31": {
+    "group": "布偶猫",
+    "label": "熊熊飞扑",
+    "choice": "A",
+    "timbre": "棉绒闷扑",
+    "sha256": "e87dff0577d450d0edcf627c57a46f14bb9aeabc5090b2353809aa6f6bc1ada4"
+  },
+  "cat32": {
+    "group": "布偶猫",
+    "label": "玩偶连击",
+    "choice": "A",
+    "timbre": "棉绒闷扑",
+    "sha256": "edcdfddc43cd0b1507ca5e70a01a596009edb3e58a80eb672363aab6c3c9b663"
+  },
+  "cat33": {
+    "group": "布偶猫",
+    "label": "梦境游行",
+    "choice": "A",
+    "timbre": "棉绒闷扑",
+    "sha256": "70c49f3e5c04bb207660a38d1d8af83b74e4c2cc0cc19ccac79b8560e64cfa16"
+  },
+  "cat34": {
+    "group": "布偶猫",
+    "label": "巨熊抱抱",
+    "choice": "A",
+    "timbre": "棉绒闷扑",
+    "sha256": "ca2fd0a421b74021e5761788dca30230549acc70459cfd1d837aa14053c0a3b0"
+  }
+}

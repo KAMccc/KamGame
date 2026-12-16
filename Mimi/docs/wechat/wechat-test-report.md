@@ -1,5 +1,66 @@
 # 微信开发者工具模拟器自动化回归报告
 
+> **诊断/命令桥基于开发/体验构建**：本文使用 `mimi.diag`、`mimi.cmd`、`__MIMI__` 的测试均运行在 `npm run build:wechat` 的开发/体验构建（`build/wechatgame`）上；提审/发布构建（`npm run release:wechat`，产物 `build/wechatgame-release`）在构建期关闭诊断，即使审核环境为 `develop` 也不暴露这些通道。见 [build-variants.md](build-variants.md)。
+
+## 2026-12-16 · 10+ 全屏终极 HUD 遮挡修复（本地构建）
+
+- 问题：实际主线战斗中，四只猫的第五档（10+，k=4）全屏终极播放时，原生 `BattleHUD` 仍在 Canvas 上方，顶部栏、目标区、四道具和提示条盖住终极画面。修复见[终极 HUD 计划](../plans/active/2026-12-16-ultimate-hud-layering.md)与[证据目录](evidence/ultimate-hud-2026-12-16/README.md)。
+- 修复：`Game.uiState().ultimate` 在 `attack.k===4` 时为真；`mapleBattleHudVisible` 统一判定原生 HUD 显隐；`FourPaws` 隐藏 `battleRoot`，Canvas 路径跳过 HUD 绘制并屏蔽顶部/目标/道具命中。终极结束/暂停/胜负恢复原逻辑；未改终极动画、时长、伤害/节奏、关卡、音频。
+- 模拟器验证（当前 20:06 构建，`build/wechatgame` 主包 1.97 MiB / art 11.44 MiB / 总包 20.54 MiB）：
+  - 四猫实际战斗 k=4 逐只触发（`holdUltimate` + 仅诊断可用的 `forceUltimate`）：`nativeHud=false` 4/4，终极结束后恢复 `true` 4/4；截图见 [cat1](evidence/ultimate-hud-2026-12-16/wechat-ultimate-cat1-ginger.jpg)、[cat2](evidence/ultimate-hud-2026-12-16/wechat-ultimate-cat2-siamese.jpg)、[cat3](evidence/ultimate-hud-2026-12-16/wechat-ultimate-cat3-cow.jpg)、[cat4](evidence/ultimate-hud-2026-12-16/wechat-ultimate-cat4-ragdoll.jpg)，均无顶部/目标/道具残留。
+  - `npm run test:wechat -- --garden-only`：**51 项检查、0 失败、1 个截图缓存警告**（`home` 旧帧）；日志 `outputs/Mimi/logs/ultimate-fix-wechat-garden.log`，报告副本 [wechat-report-garden-only.json](evidence/ultimate-hud-2026-12-16/wechat-report-garden-only.json)。
+  - 启动页、8+、首页清理、选关、第 1 关工具/路线/胜利/解锁、暂停/回院、音频与无错误检查均在本次回归中通过；启动页 8+ 用例首次运行受 DevTools 触控抖动影响，重跑通过。
+- 浏览器/主机回归：新增 `tests/maple-ultimate.cjs`（真实 k=4 下 HUD 命中屏蔽、结束后恢复）与 `tests/host.cjs` 原生 HUD 显隐用例；`npm test` **46 项 Node + 全部浏览器/启动页回归**通过，`test:levels` **49 项 + 20 条路线**通过，`test:archive` **29/29**，`npm run build:wechat` 与 `npm run test:build` 通过。日志 `outputs/Mimi/logs/ultimate-fix-*.log`。
+- 未验证：真机触控/性能/观感；模拟器截图窗口 324×701、固定 390×844；未上传、未提审、未推送。
+
+## 2026-12-16 · 独立启动页「奶油棋盘」+ 首页清理 + 20 关主线（本地构建，未上传）
+
+- 范围：主线/微信冷启动先进入独立启动页（A 奶油棋盘，`assets/art/launch/LaunchView.prefab` + 7 张分层图），真实点「开始游戏」只进现有小院；8+ 官方标识可打开适龄说明；首页按[首页清理计划](../plans/active/2026-12-16-home-placeholder-cleanup.md)移除占位入口/样例值；原 20 关主线、四道具、暂停/回院、静音、字体与音频保持。实现见 [launch-board.md](../ui/launch-board.md)，证据见 [launch-board-2026-12-16](evidence/launch-board-2026-12-16/README.md)。
+- 构建：`npm run build:wechat` 成功；主包 **1.97 MiB（2,063,686 B）**、art 分包 **11.44 MiB / 94 图**（27 + 60 枫林 + 7 启动页）、总包 **20.54 MiB（21,534,042 B）**；字体 461/461、129,852 B；启动页 `launch art: 7/7 | CADPA SHA OK | hashes verified`。`npm run test:build` 通过（含启动页 7 图/CADPA/art bundle config/首页清理断言）；`npm run art:verify` status OK（仍只覆盖 27 原图）。日志：`outputs/Mimi/logs/launch-build-2.log`、`launch-test-build-2.log`、`launch-art-verify-2.log`，报告 `outputs/Mimi/reports/build-latest.json`。当前 `build/wechatgame` 为并行首页清理会话 18:44 在同一共享树上的等价重建（字节数相同，`home-cleanup-build.log`；`build-latest` 指向该次），`test:build` 与 `art:verify` 已在该 18:44 构建上复跑通过。
+- 全量 `npm run test:wechat`（模拟器，非真机）：**162 项检查、0 失败、5 个截图缓存警告**；20 招全部命中，采样 **50–56 FPS**，最慢招 `火轮三撞` 最大帧 112 ms / p95 19 ms，每招 1 个长帧；`bootMs=1616 ms`；无运行错误、无控制台 error。报告 [report-2026-12-16T10-25-06-446Z.json](evidence/launch-board-2026-12-16/wechat/report.json)，日志 `outputs/Mimi/logs/launch-wechat-full.log`。
+- 启动页实测：首屏为 `launch`；未触摸时 `track='' / plays=0 / created=false`；空白/8+ 不播放小院/战斗音乐；8+ 弹窗独占输入（面板点击不关闭/不开始，关闭钮回启动页，可反复开关）；木牌按下换图、移出恢复常态、移出抬起不进入；真实点开始后 `mode='home'` 且 `levelIndex=null`，首次只播 home 音乐、无 `close` 提示音；模拟器胶囊/安全区下 8+、标题、木牌、忠告均在屏内。
+- 首页清理与回归：清理后的首页无占位入口/样例值，原占位位置无 toast/音效；设置、双猫、居中关卡入口、选关、主线进入正常；暂停/回院、静音、20 招、待机打断、布局、字体、WebAudio 全通过。证据截图见 [证据目录](evidence/launch-board-2026-12-16/README.md)（含 8+、按下、小院、暂停、最终棋盘）；部分截图因 DevTools 缓存重复仅记录 warning，未用重复帧冒充独立画面。
+- 原主线战役（关卡 1 工具/路线/胜利/解锁/自动下一关/暂停回院）由 `--garden-only` 在同一构建上复跑：**51 项检查、0 失败、3 个截图缓存警告、9 张截图、bootMs=1633 ms**；报告 `report-2026-12-16T10-25-09-052Z.json`（证据副本 `wechat/report-garden-only.json`），日志 `outputs/Mimi/logs/home-cleanup-wechat-garden-3.log`（并行首页清理会话执行，使用同一 `wechat-test.cjs`）。已知 devtools 截图/触控桥偶发抖动；短招采用 `start.begin` 轨迹与真实触摸双重观测，胜利就绪状态在胜利窗内以 250ms 诊断发布，未修改玩法时序或放宽产品断言。
+- 浏览器门禁（当前树重跑）：`npm test`（44 项 Node + 全部浏览器回归，含 `tests/launch.cjs` 11 项静态 + 7 屏型真实触摸）、`npm run test:levels`（48 项 + 20 条路线）、`npm run test:archive`（29/29）、`npm run test:audio`。日志 `outputs/Mimi/logs/launch-final-npm-test.log`、`launch-final-levels.log`、`launch-final-archive.log`、`launch-final-audio.log`、`launch-final-evidence.log`。
+- 未验证：真机触控/音频/字体/性能/安全区；8+ 弹窗正文仍为 `approved:false` 待核；模拟器固定 390×844，长短屏由浏览器截图 + 布局单测覆盖。
+
+## 2026-12-16 · 枫林小径首页与二十关战斗原生 UI（本地实现，未上传）
+
+- 范围：按 [实装交接](../ui/maple-cocos-handoff.md)把 Cocos/微信首页和 20 关主线战斗 UI 替换为原生 Prefab
+  （`assets/art/maple/HomeView.prefab`、`BattleHUD.prefab` + `MapleHomeView.ts` / `MapleBattleHUD.ts`）。
+  顶栏、五种目标（箱/花、冰/芽、青/金鱼、完整火力条、伤害+可选鱼加成）、四道具、选关、暂停/静音、失败与
+  现有胜利流程均接真实 `Levels / Session / LevelRun`；浏览器预览仍走 Canvas 兼容路径。实现见
+  [maple-ui.md](../ui/maple-ui.md)。
+- 资源：art 分包共 87 图（27 张既有 gameplay 图 + 60 张枫林 UI Sprite），主包 1.94 MiB / art 10.56 MiB /
+  总包 19.60 MiB；字体子集 409/409、113,148 B。`npm run build:wechat` 成功，`npm run test:build` 23 项通过，
+  `npm run art:verify` status OK（27 张原图 PSNR/SSIM 仅有既有的 alpha 量化警告；87 图引用完整）。
+- 浏览器门禁：`npm test` 37 项 Node 用例（含新增 [tests/maple.cjs](../../tests/maple.cjs) 6 项模型/Prefab 检查）
+  与全部浏览器回归通过；`npm run test:levels` 46 项 + 20 条触摸路线通过；`npm run test:archive` 29/29。
+  日志：`outputs/Mimi/logs/maple-final-test.log`、`maple-final-levels.log`、`maple-final-archive.log`。
+- 原生 Cocos 运行时检查（额外本地脚本，Cocos 3.8.8 web-mobile 调试构建）：40 项通过。覆盖首页 Prefab、选关与
+  锁关、第 1 关 7 箱/3 花 4 箱换帧、第 2 关 9 冰/7 芽 2 冰、第 3 关金鱼、第 4 关 0→44/90 填充、第 5 关
+  0→66/140→116/140/已加 30、正常路线与 `l5NoFish` 均胜、18 目标两行（17/19 关）、四道具选中/结算扣量、失败重试、
+  胜利下一关/返回与进度恢复；结果见[证据目录](evidence/maple-ui-2026-12-16/README.md)。
+- 微信模拟器：新增 native 首页/战斗 HUD 的 Prefab 加载与输入；完整 `npm run test:wechat` **144 项 0 失败、
+  0 截图缓存警告**，报告 [report-full-wechat.json](evidence/maple-ui-2026-12-16/report-full-wechat.json)。首页提示、
+  猫点按、锁关、进入第 1 关、四道具、暂停/回小院、重进、四猫×20 招、WebAudio、布局/字体等全部通过。主线专项
+  另以 `npm run test:wechat -- --garden-only` 验证过同路径，最终状态以本报告为准。测试脚本在冷启动/输入前把
+  微信开发者工具项目窗口置前，并用持久音效 cue 识别瞬时猫动作，消除 DevTools 后台节流造成的偶发误判。
+  四猫 20 招采样 50–56 FPS（平均 54，20 次；最长单帧 141 ms），与既有模拟器记录同一量级，真机仍待验证。
+- 截图与状态：[maple-ui-2026-12-16](evidence/maple-ui-2026-12-16/README.md) 含 18 张微信模拟器截图（含首页、
+  五种目标开局/进行中、混合关两种结局、第 17/19 关两行 18 目标）、20 张 Cocos web-mobile 原生截图、对照图与
+  每次截图的 diag 状态。证据采集时预置 `unlocked=20` 以在单轮覆盖所有关卡；新玩家锁关/进度由自动化测试覆盖。
+- 未验证：真机性能/触感/音频、上传体验版、提审/发布/推送。既有胜利弹窗在通关时隐藏原生 HUD，完成态目标条
+  由运行时断言覆盖，未另拼“完成”截图。
+
+## 2026-12-16 · 入选配乐与音效接入（本地构建）
+
+- [构建报告](../../../outputs/Mimi/reports/build-2026-12-16T04-13-26-674Z.json)及静态审计通过。主包 1.90 MiB，art 分包 16.14 MiB，总包 18.04 MiB。分包中 59 个 WAV 共 7,214,168 B，与[入选清单](../../audio/manifest.json)逐一核对。构建与自动化报告保存在本机。
+- [首次回归](../../../outputs/Mimi/wechat-test/report-2026-12-16T04-09-53-169Z.json)等候「火轮三撞」结束时未取得新诊断，超时退出。该次未完成，未确定超时原因。测试脚本增加临时开声和结束时恢复静音偏好，重新构建后完整复跑。
+- [完整回归](../../../outputs/Mimi/wechat-test/report-2026-12-16T04-13-50-205Z.json)通过 144 项，失败 0。四猫 20 招均核对音源 ID，38 个命中点通过时序检查。最后一次开声诊断有 365 次播放调度、170 个招式片段，音源读取失败 0，未捕获运行异常。暂停恢复、静音切换和持久化通过。结束后复查模拟器的 mimi.sound 为 false，与测试前一致。脚本会重置模拟器主线进度。
+- 招式采样 50–56 FPS。「超级世界波」最长单帧 125 ms，P95 为 19 ms。8 次截图有 4 条缓存帧警告，涉及入场和橘猫、奶牛猫、布偶猫大招，不能用这四张截图验收视觉。命中与播放判断读取运行诊断。
+- 桌面浏览器另测音频输出非零、静音归零、刷新保持静音。模拟器数据只覆盖调度和读取。未上传或推送手机预览。真机首响、外放、来电恢复及长时间循环留待实听。调整与验证步骤见[音乐与音效维护手册](../design/audio.md)。
+
 ## 0.5.0 主线 20 关发布 · 2026-12-15（速度优先）
 
 - 范围：小院首页主按钮改为 20 关主线；接入关卡进度/解锁/当前关存档、首页动态关号、20 关选择（仅解锁可进）、通关后下一关、暂停与结算回小院；波次和自由切关保留为开发预览。新增特殊棋子图集后 **27 张素材**，字体子集 **404/404、111,840 B**。
@@ -85,7 +146,7 @@
 - 改法：仅庭院主模式（`live && !opts.levels && k in {2,3}`）把战斗裁剪与背景填充扩展到整屏宽、屏幕顶到花环下沿；HUD、棋盘、花环、道具栏仍按原顺序绘制在上层；旧预览/归档模式与五关页不受影响；k=4 全屏终极不变。详见 [skill-backdrop.md](../ui/skill-backdrop.md)。
 - 回归：新增 [tests/skill-backdrop.cjs](../../tests/skill-backdrop.cjs)（随 `npm test`）：四只猫 × k=2/k=3 合成对应数量连通块，校验顶部左/中/右及两侧像素相对庭院底图基线变化（阈值 >40）；`npm test` 全过（18 Node 用例、320 组档位/伤害、81 格触摸、70 帧消除、四道具/满花、新背景测试、8 种布局）；`npm run test:archive` 29/29；`npm run test:levels` 未受本次改动影响（`bleed` 不用于关卡）。
 - 微信 0.4.1：构建审计 21 项通过（主包 **1.86 MiB**、art 8.65 MiB、总包 10.50 MiB）；模拟器冻结实拍 k=2（布偶 6–7，真触摸）与 k=3（暹罗 8–9，真触摸）：天空/紫色背景覆盖到屏幕顶边与左右边缘，HUD/花环/棋盘/道具保持上层；见 [wechat-k2.jpg](evidence/skill-backdrop/wechat-k2.jpg)、[wechat-k3-clean.jpg](evidence/skill-backdrop/wechat-k3-clean.jpg)。浏览器四猫 k=2/k=3 全幅实拍同目录。
-- 为在模拟器可靠冻结 3/4 技能截图，开发/体验环境的 `holdUltimate` 命令扩展 `k`/`at` 参数（默认仍 k=4、1690ms）；诊断 `state` 增加 `rate`。release 不暴露。
+- 为在模拟器可靠冻结 3/4 技能截图，开发/体验环境的 `holdUltimate` 命令扩展 `k`/`at` 参数（默认仍 k=4、1690ms）；诊断 `state` 增加 `rate`。提审/发布构建（`release:wechat`）不暴露诊断。
 - 0.4.1 已于 17:44 上传开发版（管理员确认，`execution_success`；回执 `outputs/Mimi/upload/upload-0.4.1.json`）。未设置体验版、提审或公开发布；真机效果/帧率待确认。
 
 ## 庭院版 0.4.0 · 2026-12-15 17:17–17:29 · 微信开发版全量回归
@@ -180,7 +241,7 @@
 | 9 | 字体无缺字/风格一致 | ✅ 模拟器 + 字体单测 | `mimi.diag.font` 含 `MimiKaiSubset`；274/274 字符覆盖；截图中文正常 |
 | 10 | 版本更新提示与冷启动进度 | 🟡 代码/部分 | 加载页显示 art 分包进度（`onFileProgress`）；`wx.getUpdateManager` 已接入，空闲时提示；**模拟器无新版本可触发** |
 | 11 | 弱网/分包下载失败提示重试 | ❌ 未验证 | art 分包 8.3 MiB 首次下载；失败会进错误日志并显示加载失败提示（需真机弱网验证） |
-| 12 | 隐私/合规：无隐私 API/广告/登录/支付；本地仅设置+错误日志 | ✅ 代码审计 | 无相关 API；隐私钩子已注册；本地仅 `mimi.sound`、错误日志与开发/体验诊断；release 不暴露诊断与命令桥 |
+| 12 | 隐私/合规：无隐私 API/广告/登录/支付；本地仅设置+错误日志 | ✅ 代码审计 | 无相关 API；隐私钩子已注册；本地仅 `mimi.sound`、错误日志与开发/体验诊断；提审/发布构建（`release:wechat`）不暴露诊断与命令桥，开发/体验构建保留 |
 
 说明：✅=本轮实测通过；🟡=部分验证（代码/浏览器/模拟器可测部分通过，真机或不可自动化项未测）；❌=未测/待用户配合。没有把未测项写成通过。
 

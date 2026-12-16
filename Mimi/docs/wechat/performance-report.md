@@ -1,5 +1,17 @@
 # 性能实测与评估报告（Canvas 2D + 动态纹理）
 
+## 2026-12-16 本地音频版
+
+本次[构建报告](../../../outputs/Mimi/reports/build-2026-12-16T04-13-26-674Z.json)记录主包 1,990,072 B，总包 18,917,526 B。art 分包包含 27 张图及 59 个 WAV，其中音频占 7,214,168 B（6.88 MiB）。首次使用时按需读取文件，复用已播放的短音片段。同曲切关复用音乐节点。[模拟器回归](wechat-test-report.md)中 20 招采样为 50–56 FPS，最长单帧 125 ms。包体数据仅代表磁盘大小，内存峰值、首响延迟、来电恢复与真机外放待测。见[音频维护手册](../design/audio.md)。
+
+## 2026-12-16 独立启动页 / 首页清理 / 主线本地构建（模拟器，非真机）
+
+- 构建（`outputs/Mimi/reports/build-latest.json`）：主包 **1.97 MiB**、art 分包 **11.44 MiB / 94 图**（27 原图 + 60 枫林 UI + 7 启动页）、总包 **20.54 MiB**；相对改动前基线（主包 1.94 / art 10.56 / 总包 19.60 MiB）增加约 0.03 / 0.88 / 0.94 MiB。启动页 7 图合计 926,153 B（pngquant 6 图 + CADPA 原字节），字体 461/461、129,852 B（+16,704 B）。art 仍在 12 MiB 预算内、总包在 30/29 MiB 余量内。
+- 启动耗时：模拟器冷启动窗口下 `bootMs=1616 ms`（`FourPaws.start` 加载 art 分包/资源/Prefab 到可交互；`envVersion=develop`、390×844、Windows 桌面宿主）。该指标**不是完整微信冷启动**，且未与旧版做同条件 A/B 对照，不能当作真机启动时间。启动页加载/首帧未观察到额外阻塞；启动期间不初始化战斗、不播音乐，首次点击「开始游戏」后才进入 home。
+- 真机性能、内存、首响与持续帧率仍待测；20 招模拟器数据见本次[微信测试报告](wechat-test-report.md)，与历史同量级。
+
+## 历史基线
+
 更新：2026-12-15。数据严格区分三层：**桌面浏览器**、**微信开发者工具模拟器**、**真实手机**。真实手机数据目前**尚未采集**（需用户扫码体验后配合），本报告不虚构任何手机数据。
 
 ## 庭院版 0.4.0 全量回归 · 2026-12-15 17:17–17:29
@@ -36,7 +48,7 @@
 指标定义：
 - `frameMs`：相邻 `update` 之间的实际墙钟间隔（`nowMs`），不是 Cocos `dt`；`p95`/`max` 在日常诊断中取最近 240 帧，在 lastMove 中取该次完整招式的样本。
 - `renderMs`：`game.render()`（Canvas 2D 绘制）耗时；`uploadMs`：`texture.uploadData(canvas)` 耗时；`tickMs`：游戏状态推进。
-- 模拟器数据来自 `tools/wechat-test.cjs` 诊断桥（`mimi.diag.perf`）；浏览器数据来自 `docs/wechat/evidence/browser-render-bench.json` 与 `canvas-op-counts.json`。
+- 模拟器数据来自 `tools/wechat-test.cjs` 诊断桥（`mimi.diag.perf`，仅开发/体验构建 `npm run build:wechat`）；提审/发布构建（`npm run release:wechat`）无诊断；浏览器数据来自 `docs/wechat/evidence/browser-render-bench.json` 与 `canvas-op-counts.json`。
 
 ## 3. 桌面浏览器数据
 
@@ -103,7 +115,7 @@ RGBA 整图上传量（每帧）：
 ## 6. 真机验证方案（待用户配合）
 
 1. 上传体验版（`npm run upload:experience`）或生成预览（`npm run preview:phone` / `npm run preview:qr`），用户在 iOS/Android 各一台真机打开。
-2. 体验版 `envVersion=trial`、开发版 `develop` 会写诊断：`wx.getStorageSync('mimi.diag')` 含 `bootMs/renderScale/layout/perf/audio/state/errors`；在微信开发者工具「真机调试」或 vConsole 中可读取；也可通过 `__MIMI__.perf()/info()/state()` 读取。
+2. 开发/体验构建（`npm run build:wechat`，`envVersion` develop/trial）会写诊断：`wx.getStorageSync('mimi.diag')` 含 `bootMs/renderScale/layout/perf/audio/state/errors`；在微信开发者工具「真机调试」或 vConsole 中可读取；也可通过 `__MIMI__.perf()/info()/state()` 读取。提审/发布构建（`npm run release:wechat`）在构建期关闭诊断，即使审核环境是 `develop` 也没有这些通道。
 3. 必测场景：四猫 10+ 终极（橘@~1533ms、暹罗@~1567ms、奶牛@~1567ms、布偶@~1550ms 命中峰值）、待机 3.5s 后 `shadowBlur` 高亮、四猫随机待机、切后台/来电/静音、连续多局。
 4. 记录：机型/系统/微信版本/基础库/是否高性能模式；FPS、平均/最大帧间隔、`renderMs`、`uploadMs`、内存告警、发热/耗电、观感清晰度。
 5. 将真实数据补入本节并据此决定是否启用 30fps/1.5x/预渲染光晕等优化；真机未测前不声称达到「主流 60 / 低端 30」。

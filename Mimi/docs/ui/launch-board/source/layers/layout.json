@@ -1,0 +1,79 @@
+{
+  "width": 390,
+  "height": 844,
+  "scale": 3,
+  "origin": "top-left",
+  "layers": [
+    {
+      "file": "board.png",
+      "x": 0,
+      "y": 0,
+      "w": 390,
+      "h": 844,
+      "rawWidth": 1170,
+      "rawHeight": 2532
+    },
+    {
+      "file": "title.png",
+      "x": 7,
+      "y": 82,
+      "w": 376,
+      "h": 215.95897,
+      "rawWidth": 1170,
+      "rawHeight": 672
+    },
+    {
+      "file": "four-cats.png",
+      "x": 0,
+      "y": 276,
+      "w": 390,
+      "h": 288,
+      "rawWidth": 1170,
+      "rawHeight": 864
+    },
+    {
+      "file": "gold.png",
+      "x": 155,
+      "y": 291,
+      "w": 80,
+      "h": 80,
+      "rawWidth": 240,
+      "rawHeight": 240
+    },
+    {
+      "file": "button.png",
+      "x": 40,
+      "y": 543,
+      "w": 310,
+      "h": 145.3125,
+      "rawWidth": 960,
+      "rawHeight": 450
+    },
+    {
+      "file": "advice.png",
+      "x": 23,
+      "y": 753,
+      "w": 344,
+      "h": 54,
+      "rawWidth": 1032,
+      "rawHeight": 162
+    },
+    {
+      "file": "cadpa-8.png",
+      "x": 12,
+      "y": 54,
+      "w": 46.666666666666664,
+      "h": 60,
+      "rawWidth": 91,
+      "rawHeight": 117
+    }
+  ],
+  "variants": {
+    "button": {
+      "pressed": "button-down.png",
+      "empty": "wood.png",
+      "emptyPressed": "wood-down.png"
+    }
+  },
+  "guidance": "Use whole original sprite rectangles. Keep the gold fish upright as supplied. Never stack button text over labeled button art."
+}

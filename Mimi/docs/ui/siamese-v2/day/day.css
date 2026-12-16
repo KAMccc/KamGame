@@ -1,0 +1,36 @@
+main { width: min(1020px, 95%); grid-template-columns: minmax(0,1fr) 294px; margin: 2.5vh auto; gap: 16px; }
+header nav { display: flex; gap: 16px; }
+#yard { position: relative; display: grid; place-items: center; flex: 1; min-height: 0; }
+#yard::before { content: ""; display: block; grid-area: 1/1; width: 100%; aspect-ratio: 4/3; }
+#yard canvas { grid-area: 1/1; position: static; width: 100%; height: auto; max-width: 100%; touch-action: manipulation; }
+#yard.small canvas { width: 208px; align-self: end; margin-bottom: 8%; }
+#pose {
+  position: absolute; top: 14px; left: 12px; padding: 6px 15px;
+  background: #fff9eaf2; border-radius: 20px; font: bold 14px 'Microsoft YaHei', sans-serif;
+}
+aside { gap: 12px; }
+aside .size { flex: none; padding: 12px; }
+.size button { flex: 1; padding-inline: 4px; }
+#cues { display: grid; gap: 5px; }
+#cues button { display: flex; justify-content: space-between; align-items: center; gap: 6px; }
+#cues time { font: 13px monospace; opacity: .86; }
+#cues button[aria-current=true] { background: var(--jade); color: white; }
+#hint { min-height: 43px; }
+@media (max-width: 860px) {
+  main { max-width: 680px; }
+  aside { display: flex; gap: 0; }
+  aside .size { padding-block: 10px; }
+  .chapters h2 { font-size: 16px; }
+  #cues { grid-template-columns: repeat(5, minmax(0, 1fr)); }
+  #cues button { justify-content: center; padding: 8px 2px; font-size: 13px; }
+  #cues time { display: none; }
+  #hint { min-height: 0; }
+}
+@media (max-width: 610px) {
+  main { margin: 10px auto; }
+  header nav { display: flex; flex-direction: column; gap: 4px; text-align: right; }
+  #pose { font-size: 12px; top: 6px; left: 3px; padding: 4px 10px; }
+  #clock { font-size: 11px; }
+  #yard.small canvas { margin-bottom: 4%; }
+  aside section { padding: 11px; }
+}

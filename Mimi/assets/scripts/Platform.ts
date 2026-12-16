@@ -1,6 +1,7 @@
 // Thin WeChat Mini Game adapter. Only this module (and FourPaws) touches the
 // `wx` host; the game core stays platform independent.
 import { ScreenMetrics, computeLayout, GameLayout } from './Layout';
+import { DIAGNOSTICS_BUILD } from './BuildVariant';
 
 declare const wx: any;
 declare const window: any;
@@ -28,8 +29,13 @@ export function getEnvVersion(): EnvVersion {
   return environment;
 }
 
-/** Diagnostics stay available in development/trial builds; release builds do not expose them. */
+/**
+ * Diagnostics depend on the build-time variant, never on envVersion alone:
+ * the review/release build compiles Diagnostics.ts to a no-op and this returns
+ * false even when WeChat runs the package in the develop/trial environment.
+ */
 export function diagnosticsEnabled() {
+  if (!DIAGNOSTICS_BUILD) return false;
   const version = getEnvVersion();
   return version === 'web' || version === 'develop' || version === 'trial';
 }
@@ -89,6 +95,11 @@ export function layout(): GameLayout {
   return computeLayout(getMetrics());
 }
 
+// The art subpackage has already loaded by the first interactive frame.
+export function readAudio(id: string): ArrayBuffer {
+  return wx.getFileSystemManager().readFileSync('subpackages/art/audio/' + id + '.wav');
+}
+
 export function createAudioContext(): AudioContext | undefined {
   try {
     if (isWechat) {
@@ -141,7 +152,6 @@ export function setStored(key: string, value: any) {
 }
 
 export const SETTING_SOUND = 'mimi.sound';
-export const SETTING_ERRORS = 'mimi.errors';
 
 export function loadSoundSetting() {
   return getStored<boolean>(SETTING_SOUND, true) !== false;
@@ -160,7 +170,13 @@ export interface LoggedError {
   stack?: string;
 }
 
-const errors: LoggedError[] = [];
+export type ErrorSink = (entry: LoggedError) => void;
+// The dev diagnostics module registers the sink (memory list + error storage).
+// Release builds never register one and never reference that storage key.
+let errorSink: ErrorSink | undefined;
+export function setErrorSink(sink: ErrorSink | undefined) {
+  errorSink = sink;
+}
 let errorHandlersInstalled = false;
 
 function describe(error: any): { message: string; stack?: string } {
@@ -176,14 +192,8 @@ function describe(error: any): { message: string; stack?: string } {
 export function logError(source: string, error: any) {
   const detail = describe(error);
   const entry: LoggedError = { time: Date.now(), source, message: detail.message, stack: detail.stack };
-  errors.push(entry);
-  if (errors.length > 20) errors.shift();
   try {
-    if (isWechat && diagnosticsEnabled())
-      wx.setStorageSync(
-        SETTING_ERRORS,
-        errors.map((e) => ({ time: e.time, source: e.source, message: e.message }))
-      );
+    errorSink?.(entry);
   } catch {
     /* ignore */
   }
@@ -210,10 +220,6 @@ export function installErrorHandlers() {
       logError('unhandledrejection', event?.reason)
     );
   }
-}
-
-export function getLoggedErrors() {
-  return errors.slice();
 }
 
 // ---------------------------------------------------------------- lifecycle

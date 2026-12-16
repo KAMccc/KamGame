@@ -15,7 +15,7 @@
 - `BallAndBear.ts` 的 `backdrop(id,k,t,bleed?)`、`Game.ts` 的 `sky(...)` 与橘猫火焰渐变：有 `bleed` 时填充整块区域；渐变仍锚定原来的 `77..350` 区间，画布对区间外自动使用首/尾颜色，因此顶部延伸与原背景顶端颜色连续、底部到花环前连续。
 - `SunAndMoon.ts` 的 `heavy(t, bleed?)`：暹罗 4–5 的蓝色罩层有 `bleed` 时填充整块区域；`Game.ts` 的 `battle(t, bleed?)` 仅在该档位把 `bleed` 传给 `heavy`。其他三猫的 4–5 原本没有背景层，保持原样。
 - 旧预览/归档模式（`!live`）和二十关验证页（`opts.levels`）不启用 `bleed`，像素回归与关卡画面不受影响；k=4 全屏终极不变。
-- 仅开发/体验环境的 `holdUltimate` 命令扩展了 `k` / `at` 参数（默认仍为 k=4、1690ms），用于在模拟器冻结并截图 3/4 技能；诊断 `state` 增加 `rate`。release 不暴露这些能力。
+- 仅开发/体验构建（`npm run build:wechat`）的 `holdUltimate` 命令扩展了 `k` / `at` 参数（默认仍为 k=4、1690ms），用于在模拟器冻结并截图 3/4 技能；诊断 `state` 增加 `rate`。提审/发布构建（`npm run release:wechat`）在构建期关闭诊断，不暴露这些能力。
 
 ## 验证
 

@@ -1,0 +1,295 @@
+{
+  "initial": {
+    "now": 0,
+    "toast": null,
+    "cats": [
+      {
+        "name": "奶牛猫",
+        "active": false
+      },
+      {
+        "name": "布偶猫",
+        "active": false
+      }
+    ],
+    "selector": false,
+    "progress": {
+      "unlocked": 20,
+      "current": 4,
+      "completed": false
+    }
+  },
+  "inert": {
+    "now": 0,
+    "toast": null,
+    "cats": [
+      {
+        "name": "奶牛猫",
+        "active": false
+      },
+      {
+        "name": "布偶猫",
+        "active": false
+      }
+    ],
+    "selector": false,
+    "progress": {
+      "unlocked": 20,
+      "current": 4,
+      "completed": false
+    }
+  },
+  "settingsOff": {
+    "now": 0,
+    "toast": "音效已关闭",
+    "cats": [
+      {
+        "name": "奶牛猫",
+        "active": false
+      },
+      {
+        "name": "布偶猫",
+        "active": false
+      }
+    ],
+    "selector": false,
+    "progress": {
+      "unlocked": 20,
+      "current": 4,
+      "completed": false
+    }
+  },
+  "selector": {
+    "now": 2200,
+    "toast": null,
+    "cats": [
+      {
+        "name": "奶牛猫",
+        "active": false
+      },
+      {
+        "name": "布偶猫",
+        "active": false
+      }
+    ],
+    "selector": true,
+    "progress": {
+      "unlocked": 20,
+      "current": 4,
+      "completed": false
+    }
+  },
+  "battle": {
+    "mode": "battle",
+    "round": 4,
+    "level": 3,
+    "goal": "damage",
+    "won": false
+  },
+  "checks": [
+    {
+      "name": "cold start is launch",
+      "ok": true,
+      "detail": "launch"
+    },
+    {
+      "name": "launch start enters home",
+      "ok": true,
+      "detail": "home"
+    },
+    {
+      "name": "home shows saved level 4",
+      "ok": true,
+      "detail": {
+        "unlocked": 20,
+        "current": 4,
+        "completed": false
+      }
+    },
+    {
+      "name": "home starts with no toast and closed selector",
+      "ok": true,
+      "detail": {
+        "now": 0,
+        "toast": null,
+        "cats": [
+          {
+            "name": "奶牛猫",
+            "active": false
+          },
+          {
+            "name": "布偶猫",
+            "active": false
+          }
+        ],
+        "selector": false,
+        "progress": {
+          "unlocked": 20,
+          "current": 4,
+          "completed": false
+        }
+      }
+    },
+    {
+      "name": "home debug state has no placeholder strings/values",
+      "ok": true,
+      "detail": {
+        "now": 0,
+        "toast": null,
+        "cats": [
+          {
+            "name": "奶牛猫",
+            "active": false
+          },
+          {
+            "name": "布偶猫",
+            "active": false
+          }
+        ],
+        "selector": false,
+        "progress": {
+          "unlocked": 20,
+          "current": 4,
+          "completed": false
+        }
+      }
+    },
+    {
+      "name": "removed placeholder positions are inert",
+      "ok": true,
+      "detail": {
+        "now": 0,
+        "toast": null,
+        "cats": [
+          {
+            "name": "奶牛猫",
+            "active": false
+          },
+          {
+            "name": "布偶猫",
+            "active": false
+          }
+        ],
+        "selector": false,
+        "progress": {
+          "unlocked": 20,
+          "current": 4,
+          "completed": false
+        }
+      }
+    },
+    {
+      "name": "settings toggles sound and shows toast",
+      "ok": true,
+      "detail": {
+        "now": 0,
+        "toast": "音效已关闭",
+        "cats": [
+          {
+            "name": "奶牛猫",
+            "active": false
+          },
+          {
+            "name": "布偶猫",
+            "active": false
+          }
+        ],
+        "selector": false,
+        "progress": {
+          "unlocked": 20,
+          "current": 4,
+          "completed": false
+        }
+      }
+    },
+    {
+      "name": "settings restores sound",
+      "ok": true,
+      "detail": {
+        "sound": true,
+        "toast": "音效已开启"
+      }
+    },
+    {
+      "name": "cow cat reacts and settles",
+      "ok": true,
+      "detail": {
+        "cowActive": true,
+        "cowSettled": false
+      }
+    },
+    {
+      "name": "ragdoll cat reacts and settles",
+      "ok": true,
+      "detail": {
+        "ragdollActive": true,
+        "ragdollSettled": false
+      }
+    },
+    {
+      "name": "centered level map opens selector",
+      "ok": true,
+      "detail": {
+        "now": 2200,
+        "toast": null,
+        "cats": [
+          {
+            "name": "奶牛猫",
+            "active": false
+          },
+          {
+            "name": "布偶猫",
+            "active": false
+          }
+        ],
+        "selector": true,
+        "progress": {
+          "unlocked": 20,
+          "current": 4,
+          "completed": false
+        }
+      }
+    },
+    {
+      "name": "selector close returns home",
+      "ok": true,
+      "detail": {
+        "now": 2200,
+        "toast": null,
+        "cats": [
+          {
+            "name": "奶牛猫",
+            "active": false
+          },
+          {
+            "name": "布偶猫",
+            "active": false
+          }
+        ],
+        "selector": false,
+        "progress": {
+          "unlocked": 20,
+          "current": 4,
+          "completed": false
+        }
+      }
+    },
+    {
+      "name": "Play starts the saved level 4",
+      "ok": true,
+      "detail": {
+        "mode": "battle",
+        "round": 4,
+        "level": 3,
+        "goal": "damage",
+        "won": false
+      }
+    },
+    {
+      "name": "no page errors",
+      "ok": true,
+      "detail": []
+    }
+  ],
+  "errors": []
+}

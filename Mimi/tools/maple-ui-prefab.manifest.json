@@ -1,0 +1,14 @@
+{
+  "homePrefabUuid": "df9dad3e-4ba8-4109-822a-09f48fb6f1cd",
+  "battlePrefabUuid": "68c65fb3-c022-450b-84f6-b858b8e42ee5",
+  "homeNodes": 105,
+  "battleNodes": 136,
+  "scriptTypes": {
+    "MapleHomeView": "b3fbduBnSpE5o/09mBO5wfG",
+    "MapleBattleHUD": "54314yPCPBJgo5Sjmk9Nf4c",
+    "MapleCanvasHud": "5fe55OvrKJHc4E6Q2agYi7q",
+    "MapleLayout": "bdcdbIQB5pFwYr/LnQP81JU",
+    "MapleUI": "c5980wXu9hEOIJVVbBti6rl",
+    "LevelHints": "841f9TPHuRBlo+cEk8/DJQV"
+  }
+}

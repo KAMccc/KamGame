@@ -1,6 +1,7 @@
 import { durations, marks, tierSizes } from './Catalog';
 import { pickCell } from './Grid';
-import { clearSounds } from './ClearFeedback';
+import { actionSounds } from './AudioCues';
+import type { GameAudio } from './AudioBank';
 import {
   SIDE,
   ids,
@@ -40,6 +41,7 @@ export interface Attack {
   d: number;
   prev: number;
   slam: boolean;
+  sampled?: boolean;
   began?: boolean;
   dive?: boolean;
   chime?: boolean;
@@ -81,6 +83,8 @@ export interface SessionOptions {
   garden?: boolean;
   sound?: boolean;
   playTone?: Tone;
+  audio?: GameAudio;
+  victoryCue?: () => 'win' | 'end' | 'unlock';
   onSoundChange?: (on: boolean) => void;
   onIdleReset?: () => void;
   trace?: (event: string, data?: any) => void;
@@ -91,6 +95,23 @@ export interface SessionOptions {
 export function createSession(opts: SessionOptions = {}) {
   const levels = opts.levels;
   const trace = opts.trace;
+  const audio = opts.audio;
+  let unlockAt = -1;
+  const cue = (id: string, volume?: number) => sound && audio?.cue(id, volume);
+  function finishLoss() {
+    over = '再试一次';
+    queue = -1;
+    audio?.mix('result');
+    cue('lose', 0.86);
+  }
+  function stepFeedback() {
+    if (levels && s.moves === 3 && !won && !over) cue('low', 0.46);
+  }
+  function pause(on: boolean) {
+    paused = on;
+    audio?.mix(on ? 'paused' : attack?.k === 4 ? 'ultimate' : 'normal');
+    cue(on ? 'pause' : 'resume');
+  }
   let active = 1;
   let stock = [3, 3, 2, 2],
     tool = -1,
@@ -106,6 +127,7 @@ export function createSession(opts: SessionOptions = {}) {
     target = -1;
     won = false;
     wonAt = 0;
+    unlockAt = -1;
     winnerCat = -1;
     queue = -1;
     shuffledAt = -5000;
@@ -120,7 +142,8 @@ export function createSession(opts: SessionOptions = {}) {
     started = now;
     badtime = -5000;
     opts.onIdleReset?.();
-    tone(0, 660, 880, 0.15, 0.12);
+    audio?.scene('play');
+    if (!cue('ok')) tone(0, 660, 880, 0.15, 0.12);
   }
   function shuffleLevelCats(state: Board) {
     const movable = ids.filter((i) => state.b[i] >= 0);
@@ -147,7 +170,11 @@ export function createSession(opts: SessionOptions = {}) {
     return false;
   }
   function chooseTool(index: number) {
-    if (attack || over || won || showing || paused || !free || !stock[index]) return;
+    if (attack || over || won || showing || paused || !free) return;
+    if (!stock[index]) {
+      cue('deny');
+      return;
+    }
     if (levels && (!s.moves || !s.hp)) return;
     target = -1;
     badtime = -5000;
@@ -161,19 +188,17 @@ export function createSession(opts: SessionOptions = {}) {
         stock[0]--;
         s.turn++;
         shuffledAt = now;
-        tone(0, 290, 810, 0.17, 0.13);
+        if (!cue('shuffle')) tone(0, 290, 810, 0.17, 0.13);
         if (levels) {
           levels.used = -1;
           levels.action = undefined;
           s.moves--;
-          if (!s.moves) {
-            over = '再试一次';
-            queue = -1;
-          }
+          if (!s.moves) finishLoss();
+          else stepFeedback();
         }
       }
       tool = -1;
-    } else tone(0, 550, tool === -1 ? 330 : 720, 0.07, 0.07);
+    } else if (!cue(tool === -1 ? 'cancel' : 'select')) tone(0, 550, tool === -1 ? 330 : 720, 0.07, 0.07);
   }
   function aim(i: number) {
     if (tool > 0 && !paused && !attack && !won) target = i;
@@ -243,6 +268,7 @@ export function createSession(opts: SessionOptions = {}) {
     };
     s.hp = s.max;
     levels?.reset(s);
+    audio?.scene(levels?.level.goal === 'damage' ? 'rush' : 'play');
     if (!free) refill(s);
     active = free ? 2 : 1;
     selected = active;
@@ -270,6 +296,7 @@ export function createSession(opts: SessionOptions = {}) {
     }
   }
   function prepare(k: number, continuous = false, n = tierSizes[k], cat = selected) {
+    audio?.scene(levels?.level.goal === 'damage' ? 'rush' : 'play');
     if (!showing) saved = { s, active, stock, flowers, level: levels ? levels.snapshot() : undefined };
     tool = target = -1;
     stage = k;
@@ -300,6 +327,8 @@ export function createSession(opts: SessionOptions = {}) {
   function setSound(on: boolean) {
     sound = !!on;
     opts.onSoundChange?.(sound);
+    if (sound) cue('muteoff');
+    else unlockAt = -1;
   }
   function toggleSound() {
     setSound(!sound);
@@ -318,7 +347,7 @@ export function createSession(opts: SessionOptions = {}) {
       seed: s.seed,
     });
     if (paused) {
-      paused = false;
+      pause(false);
       return;
     }
     if (won) return;
@@ -328,7 +357,7 @@ export function createSession(opts: SessionOptions = {}) {
       return;
     }
     if (x > 444 && y < 78) {
-      paused = true;
+      pause(true);
       return;
     }
     if (!showing && attack?.k === 4 && now - attack.t - attack.delay < 1745) return;
@@ -390,6 +419,7 @@ export function createSession(opts: SessionOptions = {}) {
         levels.used = -1;
         levels.action = undefined;
       }
+      cue(['', 'hammer', 'row', 'col'][tool], 0.68);
       stock[tool]--;
       tool = target = -1;
       start(i, forced);
@@ -421,6 +451,7 @@ export function createSession(opts: SessionOptions = {}) {
     if (levelActive && !forced) {
       const plan = levels!.resolve(s, i);
       if (!plan) {
+        cue('miss', 0.45);
         if (s.b[i] < 0) return;
         wrong = i;
         badtime = now;
@@ -434,7 +465,7 @@ export function createSession(opts: SessionOptions = {}) {
     if (!forced && g.length < 2) {
       wrong = i;
       badtime = now;
-      tone(0, 170, 90, 0.13, 0.085);
+      if (!cue('miss', 0.45)) tone(0, 170, 90, 0.13, 0.085);
       return;
     }
     const old = s.b.slice(),
@@ -456,29 +487,36 @@ export function createSession(opts: SessionOptions = {}) {
     s.turn++;
     if (!free || levelActive) s.moves--;
     badtime = -5000;
-    clearSounds(-1, 0, k, g, tone);
+    if (k === 4) audio?.mix('ultimate');
+    if (sound) actionSounds(audio, attack, levelActive ? levels : undefined, -1, 0, tone);
   }
   function tick(dt: number) {
     if (paused) return;
     const previous = now;
     now += dt * rate;
+    if (won && unlockAt >= 0 && now >= unlockAt) {
+      unlockAt = -1;
+      cue('unlock', 0.57);
+    }
     if (attack) {
       const a = attack,
         t = now - a.t - a.delay,
         k = a.k;
-      clearSounds(previous - a.t, now - a.t, k, a.g, tone);
+      if (sound) actionSounds(audio, a, showing ? undefined : levels, previous - a.t, now - a.t, tone);
+      // Legacy oscillator cues remain a fallback for hosts without sample playback.
+      const attackTone: typeof tone = a.sampled ? () => {} : tone;
       if (t >= 95 && !a.began) {
         a.began = true;
-        tone(0, active ? 160 : 91, active ? 670 : 322, k > 1 ? 0.39 : 0.15, 0.075, 'triangle');
+        attackTone(0, active ? 160 : 91, active ? 670 : 322, k > 1 ? 0.39 : 0.15, 0.075, 'triangle');
         if (k === 4) {
-          tone(0.08, 74, 145, 0.72, 0.13);
-          tone(0.14, 330, 660, 0.62, 0.055);
+          attackTone(0.08, 74, 145, 0.72, 0.13);
+          attackTone(0.14, 330, 660, 0.62, 0.055);
         }
       }
       if (k === 1 && active === 1 && t >= 297 && !a.dive) {
         a.dive = true;
-        tone(0, 1160, 192, 0.195, 0.089, 'triangle');
-        tone(0.021, 708, 120, 0.19, 0.044);
+        attackTone(0, 1160, 192, 0.195, 0.089, 'triangle');
+        attackTone(0.021, 708, 120, 0.19, 0.044);
       }
       if (k === 4 && t > 630 && !a.chime) {
         a.chime = true;
@@ -489,37 +527,54 @@ export function createSession(opts: SessionOptions = {}) {
             : active
               ? [392, 523, 659, 784, 1046, 1320]
               : [146, 196, 220, 294, 370, 440]
-        ).forEach((f, i) => tone(0.074 * i, f, f * 1.015, 0.56, 0.08, active ? 'sine' : 'triangle'));
+        ).forEach((f, i) => attackTone(0.074 * i, f, f * 1.015, 0.56, 0.08, active ? 'sine' : 'triangle'));
       }
       if (k === 4 && t > 1240 && !a.fall) {
         a.fall = true;
-        tone(0, active ? 1150 : 740, 77, 0.35, 0.165, 'triangle');
+        attackTone(0, active ? 1150 : 740, 77, 0.35, 0.165, 'triangle');
       }
       a.hits.forEach((h, j) => {
         if (t >= h.t - 109 && !h.cast) {
           h.cast = true;
-          tone(0, active ? 780 : 485, k === 2 && active ? 1150 : 106, 0.148, 0.086, 'triangle');
+          attackTone(0, active ? 780 : 485, k === 2 && active ? 1150 : 106, 0.148, 0.086, 'triangle');
         }
         if (t < h.t || h.done) return;
         h.done = true;
         h.settledAt = t;
         h.hp0 = s.hp;
         s.hp =
-          levels && !showing
-            ? levels.remaining(s, h.d, j === a.hits.length - 1)
-            : Math.max(0, s.hp - h.d);
+          levels && !showing ? levels.remaining(s, h.d, j === a.hits.length - 1) : Math.max(0, s.hp - h.d);
+        if (levels && !showing && j === a.hits.length - 1) {
+          if (levels.bonus) cue('bonus', 0.52);
+          else if (
+            s.hp > 0 &&
+            s.hp < h.hp0 &&
+            levels.level.goal === 'damage' &&
+            !levels.caught.length &&
+            !levels.opened.length &&
+            !levels.cracked.length
+          )
+            cue('goal', 0.3);
+        }
         if (opts.garden && !showing && free) {
           const a0 = Math.floor((10 * (s.max - h.hp0)) / s.max);
           for (let n = a0; n < Math.floor((10 * (s.max - s.hp)) / s.max); n++)
             flowers[n] = now + 45 * (n - a0);
         }
-        tone(0, active ? 217 : 142, 39, k === 4 ? 0.6 : 0.26, k === 4 ? 0.35 : 0.25);
-        tone(0.008, active ? 947 + j * 120 : 548 + j * 35, active ? 306 : 97, 0.117, 0.12, 'triangle');
+        attackTone(0, active ? 217 : 142, 39, k === 4 ? 0.6 : 0.26, k === 4 ? 0.35 : 0.25);
+        attackTone(0.008, active ? 947 + j * 120 : 548 + j * 35, active ? 306 : 97, 0.117, 0.12, 'triangle');
         if (active > 1) {
           const f = (active === 2 ? 502 : 803) * 1.13 ** j;
-          tone(0.012, f, active === 2 ? f * 0.44 : f * 1.15, 0.24, 0.12, active === 2 ? 'triangle' : 'sine');
+          attackTone(
+            0.012,
+            f,
+            active === 2 ? f * 0.44 : f * 1.15,
+            0.24,
+            0.12,
+            active === 2 ? 'triangle' : 'sine'
+          );
         } else if (k === 2 || k === 3)
-          tone(
+          attackTone(
             0.02,
             active ? [658, 784, 988, 1318][j] : 167,
             active ? [658, 784, 988, 1318][j] : 68,
@@ -527,11 +582,12 @@ export function createSession(opts: SessionOptions = {}) {
             0.103
           );
         if (k === 4 || k === 1) {
-          tone(0.063, 117, 32, 0.43, 0.21, 'triangle');
-          tone(0.09, active ? 1568 : 295, active ? 784 : 71, 0.5, 0.08);
+          attackTone(0.063, 117, 32, 0.43, 0.21, 'triangle');
+          attackTone(0.09, active ? 1568 : 295, active ? 784 : 71, 0.5, 0.08);
         }
       });
       if (t >= durations[active][k]) {
+        if (k === 4) audio?.mix('normal');
         trace?.('attack.end', { k, t });
         attack = null;
         started = now;
@@ -551,7 +607,11 @@ export function createSession(opts: SessionOptions = {}) {
                 // Result art follows the cat that landed the final hit, never a random pick.
                 winnerCat = active;
                 queue = -1;
-                [523, 659, 784, 1046].forEach((hz, i) => tone(0.085 * i, hz, hz, 0.24, 0.09));
+                audio?.mix('result');
+                const win = opts.victoryCue?.() || 'win';
+                if (win === 'unlock' && sound) unlockAt = now + 2020;
+                if (!cue(win === 'end' ? 'end' : 'win', 0.91))
+                  [523, 659, 784, 1046].forEach((hz, i) => tone(0.085 * i, hz, hz, 0.24, 0.09));
                 return;
               }
               s.round++;
@@ -559,11 +619,14 @@ export function createSession(opts: SessionOptions = {}) {
             }
             if (levels) {
               if (!s.moves) {
-                over = '再试一次';
-                queue = -1;
+                finishLoss();
               } else {
                 levels.ensurePlayable(s);
-                if (levels.shuffled) queue = -1;
+                if (levels.shuffled) {
+                  queue = -1;
+                  cue('fix');
+                }
+                stepFeedback();
               }
             } else if (!options(s).length) refill(s, true);
           } else if (!s.hp || !s.moves) {
@@ -588,7 +651,7 @@ export function createSession(opts: SessionOptions = {}) {
       return;
     }
     if (code === 'c' && !attack && !paused && !showing) init(!free);
-    if (code === ' ' && !over && !won) paused = !paused;
+    if (code === ' ' && !over && !won) pause(!paused);
     if (code === 'r') init();
     if (code === 's') rate = rate === 1 ? 0.5 : 1;
   }
@@ -673,6 +736,14 @@ export function createSession(opts: SessionOptions = {}) {
     state,
     nextWave,
     chooseTool,
+    togglePause() {
+      if (paused) {
+        pause(false);
+        return;
+      }
+      if (won || over) return;
+      pause(true);
+    },
     aim,
     toggleSound,
     init,

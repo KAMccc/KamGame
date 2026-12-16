@@ -240,6 +240,7 @@ async function command(action, extra = {}, timeout = 8000) {
     const written = storageGet('mimi.cmdResult');
     if (written && written.id === id) result = written;
     else {
+      focusProjectWindow();
       await send();
       try {
         result = await poll();
@@ -260,6 +261,40 @@ function tapCanvas(x, y) {
     '--y', String(Math.round(y * 10) / 10),
     '--wait', '0.08',
   ]);
+}
+
+function touchCanvas(action, x, y, wait = 0.06) {
+  wechatTool('automation_game_action', [
+    '--project', project,
+    '--action', action,
+    '--x', String(Math.round(x * 10) / 10),
+    '--y', String(Math.round(y * 10) / 10),
+    '--wait', String(wait),
+  ]);
+}
+
+function focusProjectWindow() {
+  // DevTools can throttle input/rendering while its window is behind the
+  // terminal. Bring the visible project window back before critical actions;
+  // this is a local test-environment issue, not a game behavior.
+  const ps = `
+Add-Type @"
+using System;
+using System.Runtime.InteropServices;
+public class MimiFocus {
+  [DllImport("user32.dll")] public static extern bool ShowWindow(IntPtr hWnd, int nCmdShow);
+  [DllImport("user32.dll")] public static extern bool SetForegroundWindow(IntPtr hWnd);
+  [DllImport("user32.dll")] public static extern bool BringWindowToTop(IntPtr hWnd);
+}
+"@
+$ps = Get-Process | Where-Object { $_.MainWindowTitle -eq 'mimi' }
+foreach($p in $ps){ [MimiFocus]::ShowWindow($p.MainWindowHandle, 9) | Out-Null; [MimiFocus]::BringWindowToTop($p.MainWindowHandle) | Out-Null; [MimiFocus]::SetForegroundWindow($p.MainWindowHandle) | Out-Null }
+`;
+  spawnSync('powershell.exe', ['-NoProfile', '-NonInteractive', '-Command', ps], {
+    encoding: 'utf8',
+    timeout: 15000,
+    windowsHide: true,
+  });
 }
 
 let shotSeq = 0;
@@ -298,12 +333,18 @@ async function shot(name) {
 }
 
 const results = { startedAt: new Date().toISOString(), project, checks: [], shots: [], perf: [], attacks: [], warnings: [] };
+function checkAudio(d) {
+  check('selected WebAudio samples played without load errors', d.audio?.plays > 0 &&
+    d.audio?.failed?.length === 0 && (!d.state.sound || !!d.audio?.track), d.audio);
+}
+
 function check(name, ok, detail) {
   results.checks.push({ name, ok: !!ok, detail });
   console.log((ok ? 'PASS' : 'FAIL') + '  ' + name + (detail ? '  ' + JSON.stringify(detail).slice(0, 160) : ''));
   if (!ok) results.failures = (results.failures || 0) + 1;
 }
 
+let restoreMute = false;
 (async () => {
   console.log('=== Mimi WeChat simulator test ===');
   await acquireTestLock();
@@ -326,30 +367,38 @@ function check(name, ok, detail) {
     // DevTools compiles the project and loads engine + art subpackage on a cold
     // window; give it time before the automation bridge starts polling.
     await sleep(22000);
+    focusProjectWindow();
   }
   const first = await waitDiag(
     'game loaded',
-    (d) => d.state && d.layout && typeof d.font === 'string' &&
-      ((d.state.mode === 'home' && d.homeLayout) || d.state.now > 1500) &&
+    (d) => d.state && d.layout && typeof d.font === 'string' && d.homeLayout && d.launchLayout &&
+      ((d.state.mode === 'launch' && d.state.launch) || (d.state.mode === 'home' && d.state.home)) &&
       d.time > (capturesOnly ? Date.now() - 6000 : openedAt - 500),
     90000
   );
   await storageRemove(['mimi.cmd', 'mimi.cmdResult', 'mimi.trace', 'mimi.errors']);
-  await command('resetProgress');
-  const reset = await waitDiag(
-    'campaign reset',
-    (d) => d.state.mode === 'home' && d.state.levelProgress && d.state.levelProgress.current === 1,
-    6000
-  );
-  check('campaign resets to level 1', reset.state.levelProgress.current === 1 && reset.state.levelProgress.unlocked === 1, reset.state.levelProgress);
   const layout = first.layout;
   const g=first.garden;
   const home=first.homeLayout;
+  const launch = first.launchLayout || null;
+  results.boot = {
+    bootMs: first.bootMs,
+    env: first.env,
+    screen: [layout.screenWidth, layout.screenHeight],
+    font: first.font,
+  };
+  check('component start -> interactive boot time recorded', typeof first.bootMs === 'number' && first.bootMs > 0, results.boot);
   const toLegacy=(x,y)=>[(x-layout.content.left)/layout.content.scale,(y-layout.content.top)/layout.content.scale];
-  const hudPoint=(x,y)=>toLegacy(g.x0+x*g.u,y*g.u);
+  const battlePoint=(x,y)=>toLegacy(g.x0+x*g.u,g.y0+y*g.u);
+  const launchPoint=(x,y)=>launch?toLegacy(launch.x0+x*launch.u,launch.y0+y*launch.u):[0,0];
+  const launchScreen=(x,y)=>launch?[launch.x0+x*launch.u,launch.y0+y*launch.u]:[0,0];
+  const previewPoint=(x,y)=>toLegacy(
+    (g.preview.x+x*g.preview.sx)*layout.screenWidth/520,
+    (g.preview.y+y*g.preview.sy)*layout.screenHeight/1024
+  );
   const gridPoint=i=>toLegacy((g.board.x+(36+i%9*56)*g.board.sx)*g.w/520,(g.board.y+(442+Math.floor(i/9)*56)*g.board.sy)*g.h/1024);
   const openPreview=async()=>{await command('key',{code:'p'});return waitDiag('preview mode',d=>d.state.showing===true,5000)};
-  check('garden HUD clears capsule',!g.capsule||g.hud*g.u>=g.capsule.bottom,g.hud);
+  check('maple top bar clears capsule',!g.capsule||g.y0+56*g.u>=g.capsule.bottom+4,g.y0);
   check('custom font loaded (TangYuan subset)', /MimiRoundedSubset/.test(first.font), first.font);
   check('font weight normal', first.fontWeight === 'normal', first.fontWeight);
   check('WeChat env develop + diagnostics', first.env === 'develop', first.env);
@@ -363,7 +412,7 @@ function check(name, ok, detail) {
     h: layout.screenHeight,
   });
   check('home layout clears capsule and fits safe area',
-    !!home && (!home.capsule || home.y0 >= home.capsule.bottom + 3.9) && home.y0 + 769 * home.u <= home.bottom + 0.5,
+    !!home && (!home.capsule || home.y0 + 56 * home.u >= home.capsule.bottom + 3.9) && home.y0 + 844 * home.u <= home.bottom + 0.5,
     home && { y0: home.y0, bottom: home.bottom, u: home.u });
 
   const toCanvas = (dx, dy) => [layout.content.left + dx * layout.content.scale, layout.content.top + dy * layout.content.scale];
@@ -373,6 +422,7 @@ function check(name, ok, detail) {
   };
   const tapRetry = async (dx, dy, label, predicate, timeout = 5000) => {
     for (let attempt = 0; attempt < 2; attempt++) {
+      focusProjectWindow();
       tapDesign(dx, dy);
       try {
         return await waitDiag(label, predicate, timeout);
@@ -384,21 +434,200 @@ function check(name, ok, detail) {
   };
   const homePoint = (x, y) => toLegacy(home.x0 + x * home.u, home.y0 + y * home.u);
 
-  // The home screen is the mainline entry. Verify real touches on its placeholder
-  // entries, the level map, one cat reaction, then Play entering level 1.
+  // Standalone launch page: first interactive screen, 8+ modal, pressed/cancel
+  // gestures, and a real "开始游戏" touch that enters home (never battle).
+  let reset;
+  if (first.state.mode === 'launch' && launch) {
+    results.shots.push(await shot('launch'));
+    check(
+      'standalone launch is the first screen',
+      first.state.launch?.pressed === false && first.state.launch?.modal === false && first.state.launch?.started === false,
+      { mode: first.state.mode, launch: first.state.launch, layout: launch && { x0: launch.x0, y0: launch.y0, u: launch.u, H: launch.H } }
+    );
+    check(
+      'launch cold start does not auto-play audio',
+      first.audio?.track === '' && first.audio?.plays === 0,
+      first.audio
+    );
+    check(
+      'launch 8+ is at the top-left and at least 10% of the short side',
+      Math.min(launch.rating.w * launch.u, launch.rating.h * launch.u) >= 0.1 * Math.min(layout.screenWidth, layout.screenHeight) - 0.01 &&
+        launch.rating.x >= 0 && launch.rating.y >= 0,
+      { rect: launch.rating, screen: launch.rating.w * launch.u }
+    );
+    check(
+      'launch foreground clears capsule and fits the safe area',
+      (!launch.capsule ||
+        (launch.rating.y * launch.u >= launch.capsule.top - 0.01 &&
+          launch.titleTop * launch.u >= launch.capsule.bottom - 0.01)) &&
+        launch.button.y + launch.button.h <= launch.H + 0.01 &&
+        launch.advice.y + launch.advice.h <= launch.H + 0.01,
+      { capsule: launch.capsule, titleTop: launch.titleTop, button: launch.button, advice: launch.advice, H: launch.H }
+    );
+
+    // 8+ modal: opens, owns input, closes via the explicit button, repeats.
+    const ratingPt = launchPoint(launch.rating.x + launch.rating.w / 2, launch.rating.y + launch.rating.h / 2);
+    const opened = await tapRetry(...ratingPt, 'launch rating open', (d) => d.state.mode === 'launch' && d.state.launch?.modal === true, 6000);
+    check('8+ badge opens the age-rating modal', opened.state.launch?.modal === true, opened.state.launch);
+    check('8+ modal keeps the launch audio silent', opened.audio?.track === '', opened.audio);
+    results.shots.push(await shot('launch-rating'));
+    tapDesign(...launchPoint(195, 260)); // inside the panel, above the close pill
+    await sleep(700);
+    const panelTap = await diag();
+    check(
+      '8+ modal owns input (panel/title taps neither close nor start)',
+      panelTap.state.mode === 'launch' && panelTap.state.launch?.modal === true && panelTap.state.launch?.started === false,
+      { mode: panelTap.state.mode, launch: panelTap.state.launch }
+    );
+    const closePt = launchPoint(launch.modal.close.x + launch.modal.close.w / 2, launch.modal.close.y + launch.modal.close.h / 2);
+    const closed = await tapRetry(...closePt, 'launch rating close', (d) => d.state.mode === 'launch' && d.state.launch?.modal === false, 6000);
+    check('8+ close button returns to the launch page', closed.state.launch?.modal === false, closed.state.launch);
+    await tapRetry(...ratingPt, 'launch rating reopen', (d) => d.state.launch?.modal === true, 6000);
+    await tapRetry(...closePt, 'launch rating reclose', (d) => d.state.launch?.modal === false, 6000);
+    check('8+ modal can be opened and closed repeatedly', true, {});
+
+    // Start plate: pressed image, move-off cancel, release outside stays launch.
+    const hit = launch.buttonHit;
+    const startX = hit.x + hit.w / 2;
+    const startY = hit.y + hit.h / 2;
+    const startScreen = launchScreen(startX, startY);
+    focusProjectWindow();
+    touchCanvas('touchstart', startScreen[0], startScreen[1]);
+    const pressed = await waitDiag(
+      'launch pressed state',
+      (d) => d.state.mode === 'launch' && d.state.launch?.pressed === true,
+      6000
+    );
+    check('start plate switches to pressed state on touch', pressed.state.launch?.pressed === true, pressed.state.launch);
+    results.shots.push(await shot('launch-pressed'));
+    const off = launchScreen(startX, hit.y - 90);
+    touchCanvas('touchmove', off[0], off[1]);
+    const moved = await waitDiag(
+      'launch press cancelled by move',
+      (d) => d.state.mode === 'launch' && d.state.launch?.pressed === false,
+      6000
+    );
+    check('moving off the start plate restores the normal state', moved.state.launch?.pressed === false, moved.state.launch);
+    touchCanvas('touchend', off[0], off[1]);
+    await sleep(800);
+    const cancelled = await diag();
+    check('releasing outside the plate stays on launch', cancelled.state.mode === 'launch', { mode: cancelled.state.mode, launch: cancelled.state.launch });
+
+    // A real tap on the start plate enters home only; no battle, no close cue.
+    const enteredHome = await tapRetry(
+      ...launchPoint(startX, startY),
+      'launch start -> home',
+      (d) => d.state.mode === 'home' && !!d.state.home,
+      8000
+    );
+    check(
+      'start button enters home, not battle',
+      enteredHome.state.mode === 'home' && !!enteredHome.state.home && enteredHome.state.levelIndex == null,
+      { mode: enteredHome.state.mode, levelIndex: enteredHome.state.levelIndex }
+    );
+    check(
+      'first home entry starts home music without a close cue',
+      enteredHome.audio?.track === 'home' && enteredHome.audio?.last !== 'close',
+      enteredHome.audio
+    );
+    results.shots.push(await shot('home-after-launch'));
+    await sleep(500);
+  } else {
+    check('standalone launch is the first screen', false, { mode: first.state.mode });
+  }
+
+  await command('resetProgress');
+  reset = await waitDiag(
+    'campaign reset',
+    (d) => d.state.mode === 'home' && d.state.levelProgress && d.state.levelProgress.current === 1,
+    6000
+  );
+  check('campaign resets to level 1', reset.state.levelProgress.current === 1 && reset.state.levelProgress.unlocked === 1, reset.state.levelProgress);
+
+  // The home screen is the mainline entry. Verify 1.0 has no placeholder
+  // entries (their old positions are inert), settings and the centered level
+  // map work, one cat reacts, then Play enters level 1.
   if (reset.state.mode === 'home') {
     results.shots.push(await shot('home'));
     if (!home) throw new Error('home layout missing from diagnostics');
+    const cleanHome = await waitDiag(
+      'clean home state',
+      (d) => d.state.mode === 'home' && d.state.home && d.state.home.selector === false && !d.state.home.toast,
+      6000
+    );
+    check(
+      'home diagnostics expose no placeholder entries or sample values',
+      !/18\/30|2,680|展示样例|暂未开放/.test(JSON.stringify(cleanHome.state.home || {})),
+      cleanHome.state.home
+    );
     // The first touch after a cold DevTools window can be swallowed while the
     // simulator pane takes focus. Spend it on empty sky, not on a real button.
     tapDesign(...homePoint(200, 190));
     await sleep(1200);
-    const navHint = await tapRetry(...homePoint(150.5, 728), 'home nav hint', (d) => d.state.home?.toast === '猫咪养成暂未开放', 5000);
-    check('home entries show lightweight hints', navHint.state.home?.toast === '猫咪养成暂未开放', navHint.state.home?.toast);
-    const catTap = await tapRetry(...homePoint(106, 400), 'home cat reaction', (d) => d.state.home?.cats?.[0]?.active === true, 5000);
-    check('home cats react to touch', catTap.state.home?.cats?.[0]?.active === true, catTap.state.home?.cats);
-    const map = await tapRetry(...homePoint(61.5, 728), 'home level map', (d) => d.state.home?.selector === true, 5000);
-    check('home level nav opens level map', map.state.home?.selector === true, { selector: map.state.home?.selector });
+    if (!cleanHome.state.sound) {
+      await command('setSound', {on:true});
+      restoreMute = true;
+    }
+    // Resource row, gift, old left map slot and cats/wardrobe/shop positions
+    // must do nothing: no toast, selector, cat hop or mode change.
+    focusProjectWindow();
+    for (const [x, y] of [
+      [58, 81], [158, 81], [260, 81], [355.5, 142.4],
+      [53.1, 754], [147.7, 754], [242.3, 754], [337.0, 754],
+    ]) tapDesign(...homePoint(x, y));
+    await sleep(1800);
+    const inert = await diag();
+    check(
+      'removed placeholder positions are inert',
+      inert.state.mode === 'home' &&
+        inert.state.home?.selector === false &&
+        inert.state.home?.toast === null &&
+        inert.state.home?.cats?.every((cat) => cat.active === false),
+      { mode: inert.state.mode, toast: inert.state.home?.toast, selector: inert.state.home?.selector, cats: inert.state.home?.cats }
+    );
+    // Settings is real on the native home too: toggle and restore the shared sound.
+    const soundBeforeSettings = (await diag()).state.sound;
+    const toggled = await tapRetry(
+      ...homePoint(358.5, 80.5),
+      'home settings toggle',
+      (d) => d.state.mode === 'home' && d.state.sound === !soundBeforeSettings,
+      5000
+    );
+    check('home settings toggles sound', toggled.state.sound === !soundBeforeSettings, {
+      before: soundBeforeSettings,
+      after: toggled.state.sound,
+    });
+    check(
+      'home settings shows sound feedback',
+      toggled.state.home?.toast === (soundBeforeSettings ? '音效已关闭' : '音效已开启'),
+      toggled.state.home?.toast
+    );
+    const restored = await tapRetry(
+      ...homePoint(358.5, 80.5),
+      'home settings restore',
+      (d) => d.state.mode === 'home' && d.state.sound === soundBeforeSettings,
+      5000
+    );
+    check('home settings restores sound', restored.state.sound === soundBeforeSettings, {
+      sound: restored.state.sound,
+    });
+    // The one-second cat hop can fall between two 1.5 s diagnostic publishes;
+    // the cow cue is written in the same publish and proves the same tap.
+    const catTap = await tapRetry(
+      ...homePoint(94, 445),
+      'home cat reaction',
+      (d) => d.state.home?.cats?.[0]?.active === true || d.audio?.last === 'cow',
+      5000
+    );
+    check(
+      'home cats react to touch',
+      catTap.state.home?.cats?.[0]?.active === true || catTap.audio?.last === 'cow',
+      { cats: catTap.state.home?.cats, cue: catTap.audio?.last }
+    );
+    check('courtyard plays home music and cat response',catTap.audio?.track==='home' && catTap.audio?.last==='cow',catTap.audio);
+    const map = await tapRetry(...homePoint(195, 754), 'home level map', (d) => d.state.home?.selector === true, 5000);
+    check('centered home level nav opens level map', map.state.home?.selector === true, { selector: map.state.home?.selector });
+    results.shots.push(await shot('home-level-map'));
     await tapDesign(...homePoint(133, 194)); // level 2 is locked
     await sleep(500);
     const locked = await diag();
@@ -417,10 +646,9 @@ function check(name, ok, detail) {
       moves: entered.state.moves,
       stock: entered.state.stock,
     });
+    check('campaign plays normal music',entered.audio?.track==='play',entered.audio);
     check('level 1 starts with tools and 15 moves', entered.state.moves === 15 && entered.state.stock?.join() === '3,3,2,2', { moves: entered.state.moves, stock: entered.state.stock });
-    check('courtyard home is first screen', true, {});
   } else {
-    if (!capturesOnly) check('courtyard home is first screen', false, { mode: reset.state.mode });
     results.shots.push(await shot('home'));
   }
 
@@ -430,10 +658,10 @@ function check(name, ok, detail) {
       if (!(await diag()).state.showing) {
         await openPreview();
       }
-      await tapRetry(68 + 127 * cat, 878, 'select capture cat', (d) => d.state.active === cat);
+      await tapRetry(...previewPoint(68 + 127 * cat, 878), 'select capture cat', (d) => d.state.active === cat);
       await command('holdUltimate', {cat});
       try {
-        tapDesign(462, 928);
+        tapDesign(...previewPoint(462, 928));
         const live = await waitDiag('frozen ultimate frame', d => d.captured === cat &&
           d.state.attack?.k === 4 && d.state.attack.cat === cat && d.state.showing, 8500);
         check('captured 10+ ' + NAMES[cat][4], live.captured === cat, { cat, captured: live.captured });
@@ -446,7 +674,7 @@ function check(name, ok, detail) {
   async function checkPause() {
     // ---- Pause / resume ----
     await waitDiag('ready to pause', (d) => d.state.mode === 'battle' && d.state.attack === null, 5000);
-    const paused = await tapRetry(...hudPoint(34,g.hud+20), 'pause', (d) => d.state.paused === true, 4000);
+    const paused = await tapRetry(...battlePoint(31.5, 87), 'pause', (d) => d.state.paused === true, 4000);
     check('pause button pauses', paused.state.paused === true, {});
     results.shots.push(await shot('paused'));
     const resumed = await tapRetry(260, 500, 'resume', (d) => d.state.paused === false, 4000);
@@ -457,8 +685,8 @@ function check(name, ok, detail) {
     // raw 520x1024 (260,567). Convert to screen logical coordinates, then to
     // the content-fit coordinates tapRetry expects.
     const before = await waitDiag('before pause home', (d) => d.state.mode === 'battle' && d.state.attack === null, 5000);
-    await tapRetry(...hudPoint(34, g.hud + 20), 'pause for home', (d) => d.state.paused === true, 4000);
-    const exit = toLegacy((260 / 520) * layout.screenWidth, (567 / 1024) * layout.screenHeight);
+    await tapRetry(...battlePoint(31.5, 87), 'pause for home', (d) => d.state.paused === true, 4000);
+    const exit = battlePoint(195, 462);
     const left = await tapRetry(...exit, 'pause exit to home', (d) => d.state.mode === 'home', 5000);
     check('pause card has a small home exit', left.state.mode === 'home', { mode: left.state.mode });
     const back = await tapRetry(...homePoint(195, 625), 'home re-entry', (d) => d.state.mode === 'battle' && d.state.paused === false, 6000);
@@ -485,7 +713,7 @@ function check(name, ok, detail) {
     check('campaign level starts with 15 moves and four tools',
       initial.state.levelIndex === 0 && initial.state.moves === 15 && initial.state.stock.join() === '3,3,2,2',
       { level: initial.state.levelIndex, moves: initial.state.moves, stock: initial.state.stock });
-    const useTool = (i, predicate) => tapRetry(...hudPoint(54 + 94 * i, g.foot - 24), 'tool ' + i, predicate);
+    const useTool = (i, predicate) => tapRetry(...battlePoint([54.3, 148.1, 241.9, 335.7][i], 771.5), 'tool ' + i, predicate);
 
     // Hammer: only cats in the 3x3 are cleared, the adjacent box opens and one step is spent.
     await useTool(1, (d) => d.state.tool === 1);
@@ -517,11 +745,28 @@ function check(name, ok, detail) {
     await command('init', { free: true });
     await waitDiag('level before route', (d) => d.state.levelIndex === 0 && d.state.moves === 15 && d.state.stock.join() === '3,3,2,2', 6000);
     for (const cell of routes[0]) {
-      await tapRetry(...gridPoint(cell), 'level 1 route ' + cell, (d) => !!d.state.attack, 5000);
+      // A k=1 attack can finish before the next 400ms diagnostic poll over the
+      // DevTools bridge. Accept the start.begin trace for this exact cell as
+      // proof of the real touch too; the attack-end wait below still requires
+      // the settled state.
+      await tapRetry(
+        ...gridPoint(cell),
+        'level 1 route ' + cell,
+        (d) =>
+          !!d.state.attack ||
+          (Array.isArray(d.trace) && d.trace.some((e) => e.event === 'start.begin' && e.data && e.data.i === cell)),
+        5000
+      );
       await waitDiag('level 1 route attack ends', (d) => d.state.attack === null, 7000);
     }
     const won = await waitDiag('level 1 win', (d) => d.state.won === true, 5000);
-    const ready = await waitDiag('level victory ready', (d) => d.state.victory && d.state.victory.ready, 5000);
+    // The first won diagnostic may already carry ready=true (victory is ready
+    // 0.9s after the winning hit, auto-next is 4s); avoid a needless second
+    // round-trip, and allow extra bridge latency while still inside that window.
+    let ready = won;
+    if (!ready.state.victory || !ready.state.victory.ready) {
+      ready = await waitDiag('level victory ready', (d) => d.state.victory && d.state.victory.ready, 8000);
+    }
     check('level victory content', ready.state.victory.content.title === '关卡胜利' &&
       ready.state.victory.content.heading === '第 1 关', ready.state.victory.content);
     check('level win unlocks level 2',
@@ -548,6 +793,7 @@ function check(name, ok, detail) {
     await checkPause();
     await checkPauseHome();
     const latest=await diag();
+    checkAudio(latest);
     check('no captured runtime errors',latest.errors.length===0,latest.errors);
     const consoleRes=tool('get_simulator_console',['--project',project,'--command','grep -in error']);
     check('simulator console has no error lines',consoleRes.json?.ok===true&&!/error/i.test(String(consoleRes.json?.result||'')));
@@ -561,7 +807,7 @@ function check(name, ok, detail) {
     await command('init',{free:true});
     results.shots.push(await shot('battle-start'));
     await captureUltimates();
-    await tapRetry(324,995,'back to board',d=>d.state.showing===false);
+    await tapRetry(...previewPoint(324,995),'back to board',d=>d.state.showing===false);
     await checkPause();
     results.finishedAt = new Date().toISOString();
     fs.writeFileSync(reportFile, JSON.stringify(results,null,2)+'\n');
@@ -577,15 +823,14 @@ function check(name, ok, detail) {
 
   for (let cat = 0; cat < 4; cat++) {
     // Selecting a cat in preview re-runs the current tier. Wait for that attack to settle first.
-    const before = await tapRetry(68 + 127 * cat, 878, 'select cat ' + cat, (d) => d.state.active === cat);
+    const before = await tapRetry(...previewPoint(68 + 127 * cat, 878), 'select cat ' + cat, (d) => d.state.active === cat);
     check('cat switch ' + (cat + 1) + '/4', before.state.active === cat, { cat, active: before.state.active });
     await waitDiag('settle after cat switch', (d) => d.state.attack === null, 6000);
 
     for (let stage = 0; stage < 5; stage++) {
       await command('resetPerf');
       const afterTap = await tapRetry(
-        58 + 101 * stage,
-        928,
+        ...previewPoint(58 + 101 * stage, 928),
         'stage ' + stage,
         (d) => d.state.attack && d.state.attack.k === stage && d.state.attack.cat === cat,
         5000
@@ -604,6 +849,9 @@ function check(name, ok, detail) {
         ended.state.hp === 36 - expectedDamage,
         { hp: ended.state.hp, expected: 36 - expectedDamage }
       );
+      check('sample playback ' + cat + '-' + stage, ended.audio?.lastAttack === 'cat' + cat + stage &&
+        ended.audio?.attackSlices > afterTap.audio?.attackSlices &&
+        ended.audio?.failed?.length === 0, ended.audio);
       const { perf, hits, overflow } = ended.lastMove;
       let hp = 36;
       const sync = hits.length === HITS[cat][stage] && hits.every(h => {
@@ -625,7 +873,7 @@ function check(name, ok, detail) {
   await captureUltimates();
 
   // ---- Back to board: normal attack + idle interruption ----
-  let boardDiag = await tapRetry(324, 995, 'back to board', (d) => d.state.showing === false && Array.isArray(d.state.board));
+  let boardDiag = await tapRetry(...previewPoint(324, 995), 'back to board', (d) => d.state.showing === false && Array.isArray(d.state.board));
   check('回到棋盘 restores board', boardDiag.state.showing === false, {});
   const groupOf = (b, i) => {
     const near = (x, y) => y >= 0 && y < 81 && Math.abs(Math.floor(x / 9) - Math.floor(y / 9)) + Math.abs((x % 9) - (y % 9)) === 1;
@@ -714,16 +962,17 @@ function check(name, ok, detail) {
   // ---- Sound toggle + persistence ----
   let d = await waitDiag('ready for sound toggle', (x) => x.state.mode === 'battle' && x.state.attack === null, 5000);
   const beforeSound = d.state.sound;
-  const muted = await tapRetry(...hudPoint(87,g.hud+20), 'mute', (x) => x.state.sound === !beforeSound, 4000);
+  const muted = await tapRetry(...battlePoint(75.5, 87), 'mute', (x) => x.state.sound === !beforeSound, 4000);
   const stored = storageGet('mimi.sound');
   check('mute button toggles sound', muted.state.sound === !beforeSound, { before: beforeSound, after: muted.state.sound });
   check('mute setting persisted to storage', stored === !beforeSound, { stored });
-  const unmuted = await tapRetry(...hudPoint(87,g.hud+20), 'unmute', (x) => x.state.sound === beforeSound, 4000);
+  const unmuted = await tapRetry(...battlePoint(75.5, 87), 'unmute', (x) => x.state.sound === beforeSound, 4000);
   check('sound toggle restores', unmuted.state.sound === beforeSound, { sound: unmuted.state.sound });
 
   // ---- Audio + errors ----
   d = await diag();
   check('WebAudio context created after first touch', d.audio && d.audio.created === true && d.audio.disabled === false, d.audio);
+  checkAudio(d);
   check('no captured runtime errors', Array.isArray(d.errors) && d.errors.length === 0, d.errors);
   const consoleRes = tool('get_simulator_console', ['--project', project, '--command', 'grep -in error']);
   const consoleText = consoleRes.json?.result || '';
@@ -760,4 +1009,15 @@ function check(name, ok, detail) {
     /* ignore */
   }
   process.exitCode = 1;
+}).finally(async () => {
+  if (restoreMute) {
+    try {
+      await command('setSound', {on:false});
+      if (storageGet('mimi.sound') !== false) throw Error('mute storage did not update');
+    } catch (err) {
+      storageSet('mimi.sound',false);
+      console.warn('Restored stored mute after bridge interruption:',err.message);
+      process.exitCode=1;
+    }
+  }
 });

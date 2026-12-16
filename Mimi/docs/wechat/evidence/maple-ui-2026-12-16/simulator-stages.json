@@ -1,0 +1,420 @@
+{
+  "capturedAt": "2026-12-16T08:30:55.601Z",
+  "project": "E:\\KamGame\\Mimi\\build\\wechatgame",
+  "mode": "WeChat DevTools simulator (liteMode, optimize=false)",
+  "stages": {
+    "home": {
+      "file": "docs/wechat/evidence/maple-ui-2026-12-16/01-home.jpg",
+      "width": 293,
+      "height": 633,
+      "state": {
+        "mode": "home",
+        "selector": false,
+        "progress": {
+          "unlocked": 20,
+          "current": 1,
+          "completed": false
+        }
+      }
+    },
+    "level-map": {
+      "file": "docs/wechat/evidence/maple-ui-2026-12-16/02-level-map.jpg",
+      "width": 293,
+      "height": 633,
+      "state": {
+        "mode": "home",
+        "selector": true,
+        "progress": {
+          "unlocked": 20,
+          "current": 1,
+          "completed": false
+        }
+      }
+    },
+    "level1-boxes-start": {
+      "file": "docs/wechat/evidence/maple-ui-2026-12-16/03-level1-boxes-start.jpg",
+      "width": 293,
+      "height": 633,
+      "state": {
+        "mode": "battle",
+        "level": 1,
+        "goal": "boxes",
+        "hp": 7,
+        "max": 7,
+        "moves": 15,
+        "fish": 0,
+        "fishTotal": 0,
+        "bonus": 0,
+        "won": false,
+        "over": "",
+        "progress": {
+          "unlocked": 20,
+          "current": 1,
+          "completed": false
+        },
+        "victoryTitle": null
+      }
+    },
+    "level1-boxes-mid-3-of-7": {
+      "file": "docs/wechat/evidence/maple-ui-2026-12-16/04-level1-boxes-mid-3-of-7.jpg",
+      "width": 293,
+      "height": 633,
+      "state": {
+        "mode": "battle",
+        "level": 1,
+        "goal": "boxes",
+        "hp": 4,
+        "max": 7,
+        "moves": 13,
+        "fish": 0,
+        "fishTotal": 0,
+        "bonus": 0,
+        "won": false,
+        "over": "",
+        "progress": {
+          "unlocked": 20,
+          "current": 1,
+          "completed": false
+        },
+        "victoryTitle": null
+      }
+    },
+    "level2-ice-start": {
+      "file": "docs/wechat/evidence/maple-ui-2026-12-16/05-level2-ice-start.jpg",
+      "width": 293,
+      "height": 633,
+      "state": {
+        "mode": "battle",
+        "level": 2,
+        "goal": "ice",
+        "hp": 9,
+        "max": 9,
+        "moves": 15,
+        "fish": 0,
+        "fishTotal": 0,
+        "bonus": 0,
+        "won": false,
+        "over": "",
+        "progress": {
+          "unlocked": 20,
+          "current": 2,
+          "completed": false
+        },
+        "victoryTitle": null
+      }
+    },
+    "level2-ice-mid": {
+      "file": "docs/wechat/evidence/maple-ui-2026-12-16/06-level2-ice-mid.jpg",
+      "width": 293,
+      "height": 633,
+      "state": {
+        "mode": "battle",
+        "level": 2,
+        "goal": "ice",
+        "hp": 2,
+        "max": 9,
+        "moves": 12,
+        "fish": 0,
+        "fishTotal": 0,
+        "bonus": 0,
+        "won": false,
+        "over": "",
+        "progress": {
+          "unlocked": 20,
+          "current": 2,
+          "completed": false
+        },
+        "victoryTitle": null
+      }
+    },
+    "level3-fish-start": {
+      "file": "docs/wechat/evidence/maple-ui-2026-12-16/07-level3-fish-start.jpg",
+      "width": 293,
+      "height": 633,
+      "state": {
+        "mode": "battle",
+        "level": 3,
+        "goal": "fish",
+        "hp": 3,
+        "max": 3,
+        "moves": 17,
+        "fish": 0,
+        "fishTotal": 3,
+        "bonus": 0,
+        "won": false,
+        "over": "",
+        "progress": {
+          "unlocked": 20,
+          "current": 3,
+          "completed": false
+        },
+        "victoryTitle": null
+      }
+    },
+    "level3-fish-mid": {
+      "file": "docs/wechat/evidence/maple-ui-2026-12-16/08-level3-fish-mid.jpg",
+      "width": 293,
+      "height": 633,
+      "state": {
+        "mode": "battle",
+        "level": 3,
+        "goal": "fish",
+        "hp": 2,
+        "max": 3,
+        "moves": 13,
+        "fish": 1,
+        "fishTotal": 3,
+        "bonus": 0,
+        "won": false,
+        "over": "",
+        "progress": {
+          "unlocked": 20,
+          "current": 3,
+          "completed": false
+        },
+        "victoryTitle": null
+      }
+    },
+    "level4-damage-start": {
+      "file": "docs/wechat/evidence/maple-ui-2026-12-16/09-level4-damage-start.jpg",
+      "width": 293,
+      "height": 633,
+      "state": {
+        "mode": "battle",
+        "level": 4,
+        "goal": "damage",
+        "hp": 90,
+        "max": 90,
+        "moves": 17,
+        "fish": 0,
+        "fishTotal": 0,
+        "bonus": 0,
+        "won": false,
+        "over": "",
+        "progress": {
+          "unlocked": 20,
+          "current": 4,
+          "completed": false
+        },
+        "victoryTitle": null
+      }
+    },
+    "level4-damage-44-of-90": {
+      "file": "docs/wechat/evidence/maple-ui-2026-12-16/10-level4-damage-44-of-90.jpg",
+      "width": 293,
+      "height": 633,
+      "state": {
+        "mode": "battle",
+        "level": 4,
+        "goal": "damage",
+        "hp": 46,
+        "max": 90,
+        "moves": 14,
+        "fish": 0,
+        "fishTotal": 0,
+        "bonus": 0,
+        "won": false,
+        "over": "",
+        "progress": {
+          "unlocked": 20,
+          "current": 4,
+          "completed": false
+        },
+        "victoryTitle": null
+      }
+    },
+    "level5-mixed-start": {
+      "file": "docs/wechat/evidence/maple-ui-2026-12-16/11-level5-mixed-start.jpg",
+      "width": 293,
+      "height": 633,
+      "state": {
+        "mode": "battle",
+        "level": 5,
+        "goal": "damage",
+        "hp": 140,
+        "max": 140,
+        "moves": 21,
+        "fish": 0,
+        "fishTotal": 3,
+        "bonus": 0,
+        "won": false,
+        "over": "",
+        "progress": {
+          "unlocked": 20,
+          "current": 5,
+          "completed": false
+        },
+        "victoryTitle": null
+      }
+    },
+    "level5-mixed-bonus-got": {
+      "file": "docs/wechat/evidence/maple-ui-2026-12-16/12-level5-mixed-bonus-got.jpg",
+      "width": 293,
+      "height": 633,
+      "state": {
+        "mode": "battle",
+        "level": 5,
+        "goal": "damage",
+        "hp": 24,
+        "max": 140,
+        "moves": 12,
+        "fish": 3,
+        "fishTotal": 3,
+        "bonus": 30,
+        "won": false,
+        "over": "",
+        "progress": {
+          "unlocked": 20,
+          "current": 5,
+          "completed": false
+        },
+        "victoryTitle": null
+      }
+    },
+    "level5-mixed-victory": {
+      "file": "docs/wechat/evidence/maple-ui-2026-12-16/13-level5-mixed-victory.jpg",
+      "width": 293,
+      "height": 633,
+      "state": {
+        "mode": "battle",
+        "level": 5,
+        "goal": "damage",
+        "hp": 0,
+        "max": 140,
+        "moves": 10,
+        "fish": 3,
+        "fishTotal": 3,
+        "bonus": 0,
+        "won": true,
+        "over": "",
+        "progress": {
+          "unlocked": 20,
+          "current": 6,
+          "completed": false
+        },
+        "victoryTitle": "关卡胜利"
+      }
+    },
+    "level5-direct-start": {
+      "file": "docs/wechat/evidence/maple-ui-2026-12-16/14-level5-direct-start.jpg",
+      "width": 293,
+      "height": 633,
+      "state": {
+        "mode": "battle",
+        "level": 5,
+        "goal": "damage",
+        "hp": 140,
+        "max": 140,
+        "moves": 21,
+        "fish": 0,
+        "fishTotal": 3,
+        "bonus": 0,
+        "won": false,
+        "over": "",
+        "progress": {
+          "unlocked": 20,
+          "current": 5,
+          "completed": false
+        },
+        "victoryTitle": null
+      }
+    },
+    "level5-direct-mid-no-fish": {
+      "file": "docs/wechat/evidence/maple-ui-2026-12-16/15-level5-direct-mid-no-fish.jpg",
+      "width": 293,
+      "height": 633,
+      "state": {
+        "mode": "battle",
+        "level": 5,
+        "goal": "damage",
+        "hp": 34,
+        "max": 140,
+        "moves": 12,
+        "fish": 0,
+        "fishTotal": 3,
+        "bonus": 0,
+        "won": false,
+        "over": "",
+        "progress": {
+          "unlocked": 20,
+          "current": 5,
+          "completed": false
+        },
+        "victoryTitle": null
+      }
+    },
+    "level5-direct-victory": {
+      "file": "docs/wechat/evidence/maple-ui-2026-12-16/16-level5-direct-victory.jpg",
+      "width": 293,
+      "height": 633,
+      "state": {
+        "mode": "battle",
+        "level": 5,
+        "goal": "damage",
+        "hp": 0,
+        "max": 140,
+        "moves": 9,
+        "fish": 0,
+        "fishTotal": 3,
+        "bonus": 0,
+        "won": true,
+        "over": "",
+        "progress": {
+          "unlocked": 20,
+          "current": 6,
+          "completed": false
+        },
+        "victoryTitle": "关卡胜利"
+      }
+    },
+    "level17-ice-18": {
+      "file": "docs/wechat/evidence/maple-ui-2026-12-16/17-level17-ice-18.jpg",
+      "width": 293,
+      "height": 633,
+      "state": {
+        "mode": "battle",
+        "level": 17,
+        "goal": "ice",
+        "hp": 18,
+        "max": 18,
+        "moves": 21,
+        "fish": 0,
+        "fishTotal": 0,
+        "bonus": 0,
+        "won": false,
+        "over": "",
+        "progress": {
+          "unlocked": 20,
+          "current": 17,
+          "completed": false
+        },
+        "victoryTitle": null
+      }
+    },
+    "level19-boxes-18": {
+      "file": "docs/wechat/evidence/maple-ui-2026-12-16/18-level19-boxes-18.jpg",
+      "width": 293,
+      "height": 633,
+      "state": {
+        "mode": "battle",
+        "level": 19,
+        "goal": "boxes",
+        "hp": 18,
+        "max": 18,
+        "moves": 18,
+        "fish": 0,
+        "fishTotal": 0,
+        "bonus": 0,
+        "won": false,
+        "over": "",
+        "progress": {
+          "unlocked": 20,
+          "current": 19,
+          "completed": false
+        },
+        "victoryTitle": null
+      }
+    }
+  },
+  "note": "采集前本地存档预置 unlocked=20、current=1，以在单次采集覆盖 17/19 两行与两条第 5 关路线；未解锁拦截由自动化测试另行验证。"
+}

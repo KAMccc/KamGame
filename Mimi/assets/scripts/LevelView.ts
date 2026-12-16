@@ -8,6 +8,7 @@ import { col } from './Board';
 import { ellipse, roundRect } from './Drawing';
 import { readableFaces } from './FaceCache';
 import { completeLevel, loadLevelProgress } from './LevelProgress';
+import { goalNames, levelTips } from './LevelHints';
 
 type Ctx = CanvasRenderingContext2D;
 type Font = (size: number) => string;
@@ -189,34 +190,7 @@ function drawIcon(c: Ctx, id: Icon, x: number, y: number, size: number, sheet?: 
   }
   c.restore();
 }
-const tips = [
-  '消除纸箱上下左右的猫，拆光纸箱',
-  '冰猫消一次解冻，再消才掉落',
-  '消除鱼干下方的猫，让鱼干落到底',
-  '石块隔开猫咪，连消 5 只起伤害翻倍',
-  '收齐 3 条鱼追加 30 点，也可直接打满',
-  '兔子炸九格，猫头鹰随机清一种猫',
-  '消除纸箱旁的猫，或用兔子炸九格',
-  '先拆鱼干下的纸箱，鱼干才会落底',
-  '收齐 3 条鱼追加 25 点，也可直接打满',
-  '4 条鱼分在三道，收齐全部鱼干',
-  '石梁冰柱挡路，连消 5 只伤害翻倍',
-  '纸箱成阵，点兔子一次拆开多只',
-  '点兔子或猫头鹰，破开冰框里的冰',
-  '中间一列叠着两条鱼，分两次落底',
-  '兔子在城内，先拆上方再清四周',
-  '两道各叠两条鱼，先清下方纸箱',
-  '18 格冰层成十字，先攒同色大连',
-  '收齐 3 条鱼追加 40 点，也可直接打满',
-  '先让兔子拆一片，再连续消纸箱',
-  '收齐 3 条鱼追加 40 点，也可直接打满',
-];
-const goalNames: Record<string, string> = {
-  boxes: '拆纸箱',
-  ice: '破冰',
-  fish: '收鱼干',
-  damage: '伤害',
-};
+const tips = levelTips;
 const goalMarks: Record<string, Icon> = { boxes: 'box', ice: 'ice', fish: 'fish', damage: 'rock' };
 function rowY(g: GardenLayout) {
   return (g.grid + 379 + g.foot - 46) / 2;
@@ -283,7 +257,10 @@ export function createLevelView(
       clock = now;
       lastGoal = -1;
       motion = idle && !reduced.matches;
-      if (focus) brush(c).rect(LEFT - 5, TOP - 5, EDGE + 10, EDGE + 10, 20, '#b78b66');
+      if (focus) {
+        if (campaign) brush(c).rect(LEFT - 1, TOP - 1, EDGE + 2, EDGE + 2, 18, '#b78b66');
+        else brush(c).rect(LEFT - 5, TOP - 5, EDGE + 10, EDGE + 10, 20, '#b78b66');
+      }
     },
     cell(c, id, i, x, y, w, t) {
       const kind = piece(id);
@@ -494,12 +471,40 @@ export function createLevelView(
       icon(c, 'fish', 166, top, 27);
       text('+' + bonus, 210, top + 1, 23, cream);
     },
+    loss(c, g, state) {
+      const { rect, text } = brush(c, font);
+      const { s } = state;
+      const k = run.index;
+      const done = s.max - s.hp;
+      const goal = run.level.goal;
+      const maple = !!(g as GardenLayout & { maple?: boolean }).maple;
+      const mid = maple ? 422 : g.grid + 185;
+      if (maple) rect(g.viewLeft!, g.viewTop!, g.viewRight! - g.viewLeft!, g.viewBottom! - g.viewTop!, 0, '#30221765');
+      else rect(-g.margin, 0, g.span, g.height, 0, '#30221765');
+      rect(35, mid - 95, 320, 190, 26, '#fff1cb', '#ac5c26', 3);
+      rect(41, mid - 89, 308, 178, 22, '', '#eec580', 2);
+      text('还差一点', 195, mid - 52, 28, '#a33f25');
+      text(goalNames[goal] + '  ' + done + ' / ' + s.max + '     剩余 ' + s.moves + ' 步', 195, mid - 10, 18);
+      for (const j of [0, 1]) {
+        const x = 126 + 138 * j;
+        rect(x - 60, mid + 22, 120, 45, 19, j ? '#336b4f' : '#a15b30', '#f3bd6a');
+        text(
+          j ? (campaign ? '返回小院' : k === levels.length - 1 ? '回到首关' : '下一关') : '再试一次',
+          x,
+          mid + 45,
+          18,
+          cream
+        );
+      }
+    },
     navigate(g, u, v, won, lost) {
       if (campaign) {
         // The campaign moves between levels through home and the victory
         // dialog. Only the loss card owns a "再试一次 / 返回小院" choice here.
         if (lost) {
-          if (v < g.grid + 207 || v > g.grid + 252) return;
+          const maple = !!(g as GardenLayout & { maple?: boolean }).maple;
+          const mid = maple ? 422 : g.grid + 185;
+          if (v < mid + 22 || v > mid + 67) return;
           if (Math.abs(u - 126) <= 60) return run.index;
           if (Math.abs(u - 264) <= 60) return 'home';
         }

@@ -1,0 +1,127 @@
+<!doctype html>
+<html lang="zh-CN">
+  <head>
+    <meta charset="utf-8" />
+    <title>第二轮 A · 暹罗猫站姿对照</title>
+    <style>
+      * {
+        box-sizing: border-box;
+      }
+      body {
+        margin: 0;
+        background: #eee9d8;
+        font:
+          16px 'Microsoft YaHei',
+          sans-serif;
+        color: #493224;
+      }
+      main {
+        width: 1080px;
+        margin: auto;
+        padding: 22px 24px 24px;
+      }
+      header,
+      section {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        gap: 12px;
+      }
+      header {
+        margin: 0 6px 18px;
+      }
+      strong {
+        font:
+          700 30px KaiTi,
+          serif;
+      }
+      span {
+        color: #356f60;
+        font-weight: 600;
+        letter-spacing: 1px;
+      }
+      figure {
+        margin: 0;
+        position: relative;
+        border-radius: 18px;
+        overflow: hidden;
+        background: #fffcf3;
+        flex: 1;
+      }
+      figcaption {
+        padding: 16px 20px 0;
+        color: #744a2c;
+        font-size: 17px;
+        font-weight: bold;
+      }
+      canvas {
+        display: block;
+        width: 100%;
+      }
+      section + section {
+        margin-top: 12px;
+      }
+      section + section figure {
+        background: #e0eee6;
+      }
+      section + section figcaption {
+        color: #205d51;
+        font-size: 15px;
+      }
+    </style>
+  </head>
+  <body>
+    <main>
+      <header><strong>暹罗猫 · 站姿对照</strong><span>第二轮 A　 /　15 个透明部件</span></header>
+      <section>
+        <figure>
+          <figcaption>第一轮原画</figcaption>
+          <canvas></canvas>
+        </figure>
+        <figure>
+          <figcaption>分层重组</figcaption>
+          <canvas></canvas>
+        </figure>
+      </section>
+      <section>
+        <figure>
+          <figcaption>隐藏披风与金扣</figcaption>
+          <canvas></canvas>
+        </figure>
+        <figure>
+          <figcaption>抬前爪 · 抬头 · 摆尾</figcaption>
+          <canvas></canvas>
+        </figure>
+        <figure>
+          <figcaption>屈后腿 · 动耳 · 扬起衣摆</figcaption>
+          <canvas></canvas>
+        </figure>
+      </section>
+    </main>
+    <script src="rig.js"></script>
+    <script src="draw.js"></script>
+    <script>
+      CatRig.load().then((images) => {
+        const poses = [
+          {},
+          {},
+          {},
+          { foreNear: 14, foreNearPaw: 25, tail: -7, head: -6 },
+          { earNear: 1, earNearTip: 0.96, earFar: 0.12, hindNear: 11, hindNearPaw: 12, cape: 5 },
+        ];
+        document.querySelectorAll('canvas').forEach((cv, i) => {
+          cv.width = 660;
+          cv.height = 522;
+          const c = cv.getContext('2d');
+          c.scale(2, 2);
+          c.translate(24, 10);
+          c.fillStyle = '#85654622';
+          c.fillRect(4, 225, 276, 0.9);
+          if (i === 0) c.drawImage(images.original, 0, 0, 285, 232);
+          else CatRig.render(c, images, poses[i], i === 2 || i === 3 ? ['cape', 'clasp'] : []);
+        });
+        window.ready = true;
+      });
+    </script>
+  </body>
+</html>

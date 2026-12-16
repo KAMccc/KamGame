@@ -1,3 +1,4 @@
+import { AudioBank, type ReadAudio } from './AudioBank';
 export type Tone = (
   when: number,
   from: number,
@@ -10,10 +11,12 @@ export class Sound {
   private context?: AudioContext;
   private output?: GainNode;
   private muted = false;
+  private suspended = false;
   // Disconnect the old bus permanently. Re-enabling uses a fresh bus so
   // previously scheduled oscillators cannot become audible again.
   setMuted(muted: boolean) {
     this.muted = muted;
+    this.bank.setMuted(muted);
     if (!muted || !this.output) return;
     const old = this.output;
     this.output = undefined;
@@ -29,9 +32,15 @@ export class Sound {
     }
   }
   private disabled = false;
-  constructor(private readonly create: () => AudioContext | undefined) {}
+  readonly bank: AudioBank;
+  constructor(
+    private readonly create: () => AudioContext | undefined,
+    read?: ReadAudio
+  ) {
+    this.bank = new AudioBank(() => this.context, read);
+  }
   unlock() {
-    if (this.disabled) return;
+    if (this.disabled || this.suspended) return;
     try {
       this.context ??= this.create();
       const ac = this.context;
@@ -46,7 +55,7 @@ export class Sound {
   }
   play: Tone = (when, from, to, duration, volume, wave) => {
     const ac = this.context;
-    if (!ac || this.disabled || this.muted) return;
+    if (!ac || this.disabled || this.muted || this.suspended) return;
     try {
       const t = ac.currentTime + when,
         o = ac.createOscillator(),
@@ -72,6 +81,13 @@ export class Sound {
   };
   /** Suspend/resume the audio context when the game goes to background or the OS interrupts audio. */
   setSuspended(suspended: boolean) {
+    this.suspended = suspended;
+    // Fallback oscillators use the context clock, which freezes during interruptions.
+    if (suspended && this.output) {
+      try { this.output.disconnect(); } catch { /* already disconnected */ }
+      this.output = undefined;
+    }
+    this.bank.setSuspended(suspended);
     const ac = this.context;
     if (!ac || this.disabled) return;
     try {
@@ -84,6 +100,7 @@ export class Sound {
   state() {
     const ac = this.context;
     return {
+      ...this.bank.state(),
       created: !!ac,
       disabled: this.disabled,
       state: ac && 'state' in ac ? (ac as AudioContext).state : 'none',
@@ -91,6 +108,7 @@ export class Sound {
   }
   dispose() {
     this.setMuted(true);
+    this.bank.dispose();
     try {
       this.context?.close?.()?.catch?.(() => {});
     } catch {

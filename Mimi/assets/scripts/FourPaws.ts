@@ -1,6 +1,13 @@
-import { gardenLayout, GardenLayout } from './GardenLayout';
+import { GardenLayout } from './GardenLayout';
+import { mapleLayout } from './MapleLayout';
 import { homeLayout, HomeLayout } from './HomeLayout';
+import { launchLayout, LaunchLayout } from './LaunchLayout';
 import { NativePanels, NativeBoard } from './NativeBoard';
+import { MapleHomeView } from './MapleHomeView';
+import { MapleBattleHUD } from './MapleBattleHUD';
+import { mapleBattleHudVisible } from './MapleUI';
+import { LaunchView } from './LaunchView';
+import { LAUNCH_IMAGE_NAMES } from './LaunchUI';
 import {
   _decorator,
   assetManager,
@@ -17,20 +24,23 @@ import {
   ResolutionPolicy,
   Label,
   Color,
+  Prefab,
+  instantiate,
 } from 'cc';
-import { artNames, Art, ArtKey } from './Art';
+import { artNames, Art } from './Art';
 import { createApp, AppApi } from './App';
 import { createLevelView } from './LevelView';
 import { Sound } from './Sound';
-import { AttackProfiler, PerfMeter, nowMs } from './Perf';
+import { nowMs } from './Perf';
 import { GameLayout } from './Layout';
 import { setNativePath2D } from './Drawing';
 import * as Platform from './Platform';
+import { createDiagnostics } from './Diagnostics';
+import type { DiagnosticsApi } from './DiagnosticsTypes';
 const { ccclass } = _decorator;
 
 declare const wx: any;
 declare const document: any;
-declare const GameGlobal: any;
 
 // The 2D surface is 520x1024 on WeChat (2.13 MB per texture upload) and 2x in
 // the browser. Raise WECHAT_RENDER_SCALE only after real-device measurements:
@@ -56,80 +66,50 @@ export class FourPaws extends Component {
   private layer?: Node;
   private cats?: NativeBoard;
   private panels?: NativePanels;
+  private spriteComp?: Sprite;
+  private homeRoot?: Node;
+  private battleRoot?: Node;
+  private launchRoot?: Node;
+  private homeView?: MapleHomeView;
+  private battleHud?: MapleBattleHUD;
+  private launchView?: LaunchView;
+  private nativeReady = false;
   private garden?: GardenLayout;
   private home?: HomeLayout;
+  private launch?: LaunchLayout;
   private art: ImageAsset[] = [];
-  private audio = new Sound(Platform.createAudioContext);
+  private audio = new Sound(Platform.createAudioContext, Platform.isWechat ? Platform.readAudio : undefined);
   private closed = false;
   private hidden = false;
   private pausePainted = false;
-  private readonly diagnostics = Platform.diagnosticsEnabled();
   private interrupted = false;
   private updateReady = false;
   private layout?: GameLayout;
-  private perf = this.diagnostics ? new PerfMeter() : undefined;
-  private moves = this.diagnostics ? new AttackProfiler() : undefined;
-  private captureUntil = 0;
-  private captureCat = -1;
-  private captureStage = 4;
-  private captureAt = 1690;
   private unbindLifecycle?: () => void;
   private fontFamily?: string;
   private fontWeight?: string;
   private lastFrameAt = 0;
-  private diagAt = 0;
-  private traceEvents: any[] = [];
-  private cmdAt = 0;
-  private lastCmdId = '';
   private bootAt = 0;
   private bootMs = 0;
+  private readonly diag: DiagnosticsApi = createDiagnostics({
+    game: () => this.game,
+    layout: () => this.layout,
+    garden: () => this.garden,
+    home: () => this.home,
+    launch: () => this.launch,
+    font: () => this.fontFamily,
+    fontWeight: () => this.fontWeight,
+    bootMs: () => this.bootMs,
+    audio: () => this.audio.state(),
+    renderScale: () => (Platform.isWechat ? WECHAT_RENDER_SCALE : 2),
+    resetFrameClock: () => {
+      this.lastFrameAt = 0;
+    },
+    nativeHud: () => (this.battleRoot ? this.battleRoot.active : null),
+  });
 
   private syncAudio() {
     this.audio.setSuspended(this.hidden || this.interrupted);
-  }
-
-  private trace(event: string, data?: any) {
-    if (!Platform.diagnosticsEnabled()) return;
-    this.traceEvents.push({ t: Date.now(), event, data });
-    if (this.traceEvents.length > 80) this.traceEvents.shift();
-    try {
-      wx.setStorageSync('mimi.trace', this.traceEvents.slice(-10));
-    } catch {
-      /* ignore */
-    }
-  }
-
-  private publish(name: string, value: any) {
-    // The WeChat game context and the automation/evaluate context do not always
-    // expose the same global alias; publish on every available root in dev/trial.
-    const roots: any[] = [];
-    try {
-      roots.push(globalThis);
-    } catch {
-      /* ignore */
-    }
-    try {
-      if (typeof GameGlobal !== 'undefined') roots.push(GameGlobal);
-    } catch {
-      /* ignore */
-    }
-    try {
-      if (typeof window !== 'undefined') roots.push(window);
-    } catch {
-      /* ignore */
-    }
-    try {
-      roots.push(wx);
-    } catch {
-      /* ignore */
-    }
-    for (const root of roots) {
-      try {
-        root[name] = value;
-      } catch {
-        /* ignore */
-      }
-    }
   }
 
   private loadArtBundle(onProgress?: (progress: number) => void): Promise<any> {
@@ -155,7 +135,7 @@ export class FourPaws extends Component {
     });
   }
 
-  private loadImage(bundle: any, key: ArtKey): Promise<HTMLImageElement> {
+  private loadImage(bundle: any, key: string): Promise<HTMLImageElement> {
     return new Promise((resolve, reject) => {
       bundle.load(key, ImageAsset, (error: Error | null, asset: ImageAsset) => {
         if (error) {
@@ -178,6 +158,15 @@ export class FourPaws extends Component {
     });
   }
 
+  private loadPrefab(bundle: any, key: string): Promise<Prefab> {
+    return new Promise((resolve, reject) => {
+      bundle.load(key, Prefab, (error: Error | null, prefab: Prefab) => {
+        if (error) reject(error);
+        else resolve(prefab);
+      });
+    });
+  }
+
   private tryLoadFont() {
     if (!Platform.isWechat || typeof wx.loadFont !== 'function') return;
     try {
@@ -196,8 +185,9 @@ export class FourPaws extends Component {
     this.pausePainted = false;
     this.layout = Platform.layout();
     const metrics = Platform.getMetrics();
-    const g = (this.garden = gardenLayout(metrics));
+    const g = (this.garden = mapleLayout(metrics) as GardenLayout);
     this.home = homeLayout(metrics);
+    this.launch = launchLayout(metrics);
     if (this.layer) {
       // Fit the complete screen, including the space behind the system capsule.
       const ratio = g.h / g.w;
@@ -210,7 +200,10 @@ export class FourPaws extends Component {
       this.layer.setPosition(0, 0, 0);
       this.layer.setScale(g.w / 520 / scale, g.h / 1024 / scale, 1);
       this.cats?.place(g);
-      this.game?.resize?.(g, this.home);
+      this.homeView?.place(this.home);
+      this.launchView?.place(this.launch);
+      this.battleHud?.place(g);
+      this.game?.resize?.(g, this.home, this.launch);
     }
   }
 
@@ -222,214 +215,13 @@ export class FourPaws extends Component {
     Platform.promptApplyUpdate();
   }
 
-  private exposeDiagnostics() {
-    this.publish('__MIMI__', {
-      layout: () => this.layout,
-      perf: () => this.perf.snapshot(),
-      resetPerf: () => this.perf.reset(),
-      inspect: () => this.game?.inspect?.(),
-      state: () => ({
-        ...(this.game?.inspect?.() || {}),
-        layout: this.layout,
-        audio: this.audio.state(),
-        perf: this.perf.snapshot(),
-      }),
-      errors: () => Platform.getLoggedErrors(),
-      info: () => ({
-        ...Platform.platformInfo(),
-        font: this.fontFamily || 'system',
-        renderScale: Platform.isWechat ? WECHAT_RENDER_SCALE : 2,
-      }),
-      audio: () => this.audio.state(),
-      start: (i: number) => this.game?.debug?.start(i),
-      preview: (k: number) => this.game?.debug?.preview(k),
-      setActive: (id: number) => this.game?.debug?.setActive(id),
-      key: (code: string) => this.game?.key?.(code),
-      tick: (ms: number) => this.game?.tick(ms),
-      render: () => this.game?.render(),
-      resetProgress: () => this.game?.resetProgress?.(),
-    });
-  }
-
-  private publishDiag(force = false) {
-    if (!this.game || !Platform.diagnosticsEnabled()) return;
-    const at = nowMs();
-    // Dev/trial diagnostics: publish faster only while an idle rest is playing
-    // (1.4-1.8s window) so tests can observe it; otherwise 1500ms keeps short
-    // attack states visible across the automation CLI round-trip.
-    const interval = this.game.resting?.() ? 250 : 1500;
-    if (!force && at - this.diagAt < interval) return;
-    this.diagAt = at;
-    const s = this.game.inspect?.() || {};
-    const data = {
-      time: Date.now(),
-      env: Platform.getEnvVersion(),
-      font: this.fontFamily || 'system',
-      fontWeight: this.fontWeight || 'bold',
-      renderScale: Platform.isWechat ? WECHAT_RENDER_SCALE : 2,
-      bootMs: this.bootMs,
-      layout: this.layout,
-      garden: this.garden,
-      homeLayout: this.home,
-      perf: this.perf.snapshot(),
-      audio: this.audio.state(),
-      lastMove: this.moves.last,
-      captured: this.captureUntil > at ? this.captureCat : -1,
-      state: {
-        active: s.active,
-        attack: s.attack
-          ? {
-              k: s.attack.k,
-              cat: s.attack.cat,
-              delay: s.attack.delay,
-              d: s.attack.d,
-              hits: s.attack.hits?.length,
-            }
-          : null,
-        showing: s.showing,
-        won: s.won,
-        tool: s.tool,
-        stock: s.stock?.slice(),
-        paused: s.paused,
-        rate: s.rate,
-        sound: s.sound,
-        free: s.free,
-        over: s.over,
-        victory: s.victory,
-        mode: s.mode,
-        home: s.home,
-        levelIndex: s.level ? s.level.index : null,
-        levelGoal: s.level ? s.level.level?.goal : null,
-        levelProgress: s.levelProgress || null,
-        now: s.now,
-        rest: s.rest,
-        stage: s.stage,
-        board: s.s?.b?.slice(),
-        hp: s.s?.hp,
-        max: s.s?.max,
-        moves: s.s?.moves,
-        round: s.s?.round,
-      },
-      errors: Platform.getLoggedErrors().slice(-3),
-      trace: this.traceEvents.slice(-10),
-    };
-    this.publish('__MIMI_DIAG__', data);
-    try {
-      wx.setStorageSync('mimi.diag', data);
-    } catch {
-      /* ignore */
-    }
-  }
-
-  // Dev/trial-only command bridge. The WeChat DevTools automation context does
-  // not share JS globals with the game, so tests talk to the running game
-  // through local storage. Release builds (envVersion=release) never poll it.
-  private pollCommand() {
-    if (!this.game || !this.diagnostics) return;
-    const at = nowMs();
-    if (at - this.cmdAt < 250) return;
-    this.cmdAt = at;
-    try {
-      const cmd = wx.getStorageSync('mimi.cmd');
-      if (!cmd || !cmd.id || cmd.id === this.lastCmdId) return;
-      this.lastCmdId = cmd.id;
-      let result = 'ok';
-      let extra: any = undefined;
-      try {
-        switch (cmd.action) {
-          case 'holdUltimate':
-            this.captureCat = Number(cmd.cat);
-            this.captureStage = cmd.k === undefined ? 4 : Number(cmd.k);
-            this.captureAt = cmd.at === undefined ? 1690 : Number(cmd.at);
-            this.captureUntil = 0;
-            break;
-          case 'releaseHold':
-            this.lastFrameAt = 0;
-            this.captureUntil = 0;
-            this.captureCat = -1;
-            this.captureStage = 4;
-            this.captureAt = 1690;
-            break;
-          case 'resetPerf':
-            this.moves.reset();
-            this.perf.reset();
-            this.lastFrameAt = 0;
-            break;
-          case 'start':
-            this.game.debug?.start(Number(cmd.i));
-            break;
-          case 'preview':
-            this.game.debug?.preview(Number(cmd.k));
-            break;
-          case 'setActive':
-            this.game.debug?.setActive(Number(cmd.cat));
-            break;
-          case 'key':
-            this.game.key?.(String(cmd.code));
-            break;
-          case 'setSound':
-            this.game.setSound(!!cmd.on);
-            break;
-          case 'init':
-            this.game.init(cmd.free !== false);
-            break;
-          case 'resetProgress':
-            this.game.resetProgress();
-            break;
-          case 'snapshot':
-            break;
-          case 'inspect': {
-            const st = this.game.inspect?.() || {};
-            extra = {
-              board: st.s?.b?.join(''),
-              seed: st.s?.seed,
-              hp: st.s?.hp,
-              now: st.now,
-              trace: this.traceEvents.slice(-3),
-            };
-            break;
-          }
-          default:
-            result = 'unknown-action';
-        }
-      } catch (error) {
-        result = 'error:' + String((error as any)?.message || error);
-        Platform.logError('command', error);
-      }
-      wx.setStorageSync('mimi.cmdResult', {
-        id: cmd.id,
-        action: cmd.action,
-        result,
-        time: Date.now(),
-        extra,
-      });
-      this.publishDiag(true);
-    } catch {
-      /* ignore */
-    }
-  }
-
   protected async start() {
     this.bootAt = nowMs();
-    // Stored commands are valid only for the session that received them.
-    if (this.diagnostics && Platform.isWechat) {
-      try {
-        this.lastCmdId = wx.getStorageSync('mimi.cmd')?.id || '';
-      } catch {
-        /* optional */
-      }
-    }
     view.setDesignResolutionSize(520, 1024, ResolutionPolicy.SHOW_ALL);
     Platform.installErrorHandlers();
     Platform.setupPrivacy();
     Platform.keepScreenOn();
-    if (Platform.diagnosticsEnabled()) {
-      this.publish('__MIMI_BOOT__', {
-        env: Platform.getEnvVersion(),
-        diagnostics: Platform.diagnosticsEnabled(),
-        isWechat: Platform.isWechat,
-      });
-    }
+    this.diag.boot();
     const status = new Node('Loading');
     status.layer = this.node.layer;
     this.node.addChild(status);
@@ -442,6 +234,9 @@ export class FourPaws extends Component {
       onHide: () => {
         this.hidden = true;
         this.lastFrameAt = 0;
+        // Restore the normal button/press state when the app is backgrounded;
+        // keep an open 8+ modal and never reset the launch page itself.
+        if (this.game?.mode() === 'launch') this.game.cancelAim?.();
         this.syncAudio();
       },
       onShow: () => {
@@ -488,8 +283,63 @@ export class FourPaws extends Component {
       this.board = layer.addComponent(UITransform);
       const sprite = layer.addComponent(Sprite);
       sprite.sizeMode = Sprite.SizeMode.CUSTOM;
+      this.spriteComp = sprite;
       this.cats = new NativeBoard(layer, images, surface);
       this.panels = new NativePanels(layer);
+      this.panels.hide();
+      let nativeUI = false;
+      try {
+        const [homePrefab, battlePrefab, launchPrefab] = await Promise.all([
+          this.loadPrefab(bundle, 'maple/HomeView'),
+          this.loadPrefab(bundle, 'maple/BattleHUD'),
+          this.loadPrefab(bundle, 'launch/LaunchView'),
+        ]);
+        if (this.closed) return;
+        const homeRoot = (this.homeRoot = instantiate(homePrefab));
+        homeRoot.active = false;
+        homeRoot.parent = layer;
+        this.homeView = homeRoot.getComponent(MapleHomeView) || homeRoot.addComponent(MapleHomeView);
+        const battleRoot = (this.battleRoot = instantiate(battlePrefab));
+        battleRoot.active = false;
+        battleRoot.parent = layer;
+        this.battleHud = battleRoot.getComponent(MapleBattleHUD) || battleRoot.addComponent(MapleBattleHUD);
+        // Launch is the topmost native page; its modal is inside the same
+        // prefab and never shares DOM/Button hit handling with HomeView.
+        const launchRoot = (this.launchRoot = instantiate(launchPrefab));
+        launchRoot.active = false;
+        launchRoot.parent = layer;
+        this.launchView = launchRoot.getComponent(LaunchView) || launchRoot.addComponent(LaunchView);
+        this.homeView.bind((name, value) => {
+          this.audio.unlock();
+          this.audio.bank.sync();
+          this.game?.action(name, value);
+        });
+        this.battleHud.bind((name, value) => {
+          this.audio.unlock();
+          this.audio.bank.sync();
+          this.game?.action(name, value);
+        });
+        nativeUI = true;
+        this.nativeReady = true;
+      } catch (error) {
+        // Deterministic Node host fixtures and an unexpected prefab failure keep
+        // the Canvas fallback alive; the real Cocos build always has the prefabs.
+        Platform.logError('maple-ui', error);
+      }
+      if (!nativeUI) {
+        // Canvas fallback: load the launch layers under the same bundle keys so
+        // a failed native prefab still shows the launch page via App.render()
+        // instead of silently dropping to home/battle.
+        try {
+          await Promise.all(
+            LAUNCH_IMAGE_NAMES.map(async (name) => {
+              (images as any)[name] = await this.loadImage(bundle, 'launch/' + name);
+            })
+          );
+        } catch (error) {
+          Platform.logError('launch-art', error);
+        }
+      }
       this.applyLayout();
       const levelFont = (size: number) =>
         (this.fontWeight || 'bold') +
@@ -501,15 +351,22 @@ export class FourPaws extends Component {
         campaign: true,
         makeCanvas: surface,
       });
+      const sound = Platform.loadSoundSetting();
+      this.audio.setMuted(!sound);
       this.game = createApp(cv, images, surface, this.audio.play, {
+        audio: this.audio.bank,
         boardLayer: this.cats,
         panels: this.panels,
         garden: this.garden,
         levels,
         home: true,
         homeLayout: this.home,
-        dev: Platform.diagnosticsEnabled(),
-        sound: Platform.loadSoundSetting(),
+        launch: true,
+        launchLayout: this.launch,
+        mapleUI: true,
+        nativeUI,
+        dev: this.diag.enabled,
+        sound,
         onHome: () => this.node.emit('mimi-home'),
         fontFamily: this.fontFamily,
         fontWeight: this.fontWeight,
@@ -517,7 +374,7 @@ export class FourPaws extends Component {
           this.audio.setMuted(!on);
           Platform.saveSoundSetting(on);
         },
-        trace: this.diagnostics ? (event, data) => this.trace(event, data) : undefined,
+        trace: this.diag.enabled ? (event, data) => this.diag.trace(event, data) : undefined,
       });
       const texture = (this.texture = new Texture2D());
       texture.reset({ width: cv.width, height: cv.height });
@@ -532,9 +389,10 @@ export class FourPaws extends Component {
       layer.on(Node.EventType.TOUCH_CANCEL, this.onTouch, this);
       layer.on(Node.EventType.TOUCH_END, this.onTouch, this);
       status.destroy();
+      this.syncNativeViews(0);
       this.bootMs = Math.round(nowMs() - this.bootAt);
-      if (Platform.diagnosticsEnabled()) this.exposeDiagnostics();
-      this.publishDiag(true);
+      this.diag.expose();
+      this.diag.publish(true);
     } catch (e) {
       if (!this.closed) {
         label.string = '猫咪加载失败，请重新进入';
@@ -543,8 +401,43 @@ export class FourPaws extends Component {
     }
   }
 
+  private syncNativeViews(dt = 0) {
+    if (!this.game || !this.nativeReady) return;
+    const mode = this.game.mode();
+    if (mode === 'launch') {
+      if (this.spriteComp) this.spriteComp.enabled = false;
+      if (this.homeRoot && this.homeRoot.active) this.homeRoot.active = false;
+      if (this.battleRoot && this.battleRoot.active) this.battleRoot.active = false;
+      if (this.launchRoot && !this.launchRoot.active) this.launchRoot.active = true;
+      this.panels?.hide();
+      this.cats?.sync(null);
+      if (this.launchView) {
+        this.launchView.sync(this.game.launchSnapshot?.() || null);
+      }
+      return;
+    }
+    if (this.launchRoot && this.launchRoot.active) this.launchRoot.active = false;
+    if (mode === 'home') {
+      if (this.spriteComp) this.spriteComp.enabled = false;
+      if (this.homeRoot && !this.homeRoot.active) this.homeRoot.active = true;
+      if (this.battleRoot && this.battleRoot.active) this.battleRoot.active = false;
+      this.panels?.hide();
+      this.cats?.sync(null);
+      this.homeView?.sync(this.game.homeSnapshot?.());
+      return;
+    }
+    if (this.spriteComp) this.spriteComp.enabled = true;
+    if (this.homeRoot && this.homeRoot.active) this.homeRoot.active = false;
+    const ui = this.game.uiState();
+    const showHud = mapleBattleHudVisible(ui);
+    if (this.battleRoot && this.battleRoot.active !== showHud) this.battleRoot.active = showHud;
+    if (showHud) this.battleHud?.sync(ui, dt);
+  }
+
   private onTouch(event: EventTouch) {
     if (!this.game || !this.board) return;
+    // In the native home the prefab controls handle every input.
+    if (this.nativeReady && this.game.mode() === 'home') return;
     // Cocos mini-game events and screen.windowSize share physical pixels.
     // The design-space origin can shift when the viewport grows beyond 1024.
     const point = event.getLocation();
@@ -552,80 +445,87 @@ export class FourPaws extends Component {
     if (!width || !height) return;
     const x = (520 * point.x) / width,
       y = 1024 * (1 - point.y / height);
+    const id = typeof (event as any).getID === 'function' ? (event as any).getID() : undefined;
     if (event.type === Node.EventType.TOUCH_CANCEL) {
-      this.game.cancelAim?.();
+      this.game.cancelAim?.(id);
       return;
     }
     if (event.type === Node.EventType.TOUCH_MOVE) {
-      this.game.aim?.(x, y);
+      this.game.aim?.(x, y, id);
       return;
     }
     if (event.type === Node.EventType.TOUCH_END) {
-      this.game.release?.(x, y);
+      this.game.release?.(x, y, id);
       return;
     }
     if (x < 0 || y < 0 || x >= 520 || y >= 1024) return;
     this.audio.unlock();
     try {
-      this.game.press(x, y);
+      this.game.press(x, y, id);
+      this.audio.bank.sync();
     } catch (error) {
       Platform.logError('click', error);
     }
-    this.publishDiag(true);
+    this.diag.publish(true);
   }
 
   protected update(dt: number) {
     if (!this.game || !this.texture || !this.screen || this.hidden) return;
-    if (this.diagnostics) this.pollCommand();
-    if (this.captureUntil) {
-      if (nowMs() < this.captureUntil) return;
-        this.captureUntil = 0;
-        this.captureCat = -1;
-        this.captureStage = 4;
-        this.captureAt = 1690;
+    this.diag.poll();
+    if (this.game.mode() === 'launch') {
+      // Keep the battle and home clocks frozen while the launch page is shown.
+      // App.tick only advances the launch state machine.
+      this.game.tick(Math.min(55, dt * 1000));
+      const nativeLaunch = this.nativeReady && !!this.launchRoot && !!this.launchView;
+      if (!nativeLaunch) {
+        this.game.render();
+        this.texture.uploadData(this.screen);
+      }
+      this.syncNativeViews(0);
+      this.pausePainted = false;
       this.lastFrameAt = 0;
+      this.diag.publish();
+      return;
     }
+    if (this.game.mode() === 'home') {
+      this.game.tick(Math.min(55, dt * 1000));
+      this.syncNativeViews(0);
+      this.pausePainted = false;
+      this.lastFrameAt = 0;
+      // A platform update that becomes ready during launch/home waits here
+      // instead of interrupting the launch page.
+      this.maybePromptUpdate();
+      this.diag.publish();
+      return;
+    }
+    if (this.diag.holdFrame(nowMs())) return;
     const paused = this.game.isPaused();
     if (paused && this.pausePainted) {
       this.lastFrameAt = 0;
-      if (this.diagnostics) this.publishDiag();
+      this.syncNativeViews(0);
+      this.diag.publish();
       return;
     }
-    const before = this.diagnostics ? this.game.currentAttack() : null;
-    const t0 = this.diagnostics ? nowMs() : 0;
+    const sampling = this.diag.enabled;
+    const before = sampling ? this.game.currentAttack?.() ?? null : null;
+    const t0 = sampling ? nowMs() : 0;
     const interval = this.lastFrameAt ? t0 - this.lastFrameAt : dt * 1000;
     this.lastFrameAt = t0;
     this.game.tick(Math.min(55, dt * 1000));
-    const t1 = this.diagnostics ? nowMs() : 0;
+    const t1 = sampling ? nowMs() : 0;
     this.game.render();
-    const t2 = this.diagnostics ? nowMs() : 0;
+    const t2 = sampling ? nowMs() : 0;
     this.texture.uploadData(this.screen);
     this.pausePainted = paused;
-    if (this.diagnostics) {
+    this.syncNativeViews(dt);
+    if (sampling) {
       const t3 = nowMs();
-      const after = this.game.currentAttack();
-      if (!paused) {
-        this.perf.add(interval, t1 - t0, t2 - t1, t3 - t2, dt * 1000);
-        this.moves.sample(before, after, interval, t1 - t0, t2 - t1, t3 - t2, dt * 1000);
-      }
-      // DevTools screenshots have a variable round-trip time. Keep a real
-      // rendered frame on screen without drawing the player's pause overlay.
-      if (
-        this.captureCat >= 0 &&
-        after?.k === this.captureStage &&
-        after.cat === this.captureCat &&
-        this.game.inspect().now - after.t - after.delay >= this.captureAt
-      ) {
-        // The DevTools screenshot bridge can take 10s+ per capture; hold the
-        // frozen ultimate frame long enough for the evidence shot, then release
-        // it explicitly from the test command.
-        this.captureUntil = nowMs() + 30000;
-        this.lastFrameAt = 0;
-        this.publishDiag(true);
-      }
+      const after = this.game.currentAttack?.() ?? null;
+      if (!paused) this.diag.sample(before, after, interval, t1 - t0, t2 - t1, t3 - t2, dt * 1000);
+      this.diag.capture(after);
     }
     this.maybePromptUpdate();
-    if (this.diagnostics) this.publishDiag();
+    this.diag.publish();
   }
 
   protected onDestroy() {
@@ -640,10 +540,11 @@ export class FourPaws extends Component {
     this.panels?.destroy();
     this.unbindLifecycle?.();
     this.unbindLifecycle = undefined;
-    if (typeof globalThis !== 'undefined' && (globalThis as any).__MIMI__) {
-      delete (globalThis as any).__MIMI__;
-    }
+    this.diag.destroy();
     this.game = undefined;
+    this.launchRoot = undefined;
+    this.launchView = undefined;
+    this.launch = undefined;
     this.audio.dispose();
     this.cats?.destroy();
     this.frame?.destroy();

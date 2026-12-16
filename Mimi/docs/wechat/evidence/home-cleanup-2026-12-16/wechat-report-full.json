@@ -1,0 +1,3297 @@
+{
+  "startedAt": "2026-12-16T10:25:06.447Z",
+  "project": "E:\\KamGame\\Mimi\\build\\wechatgame",
+  "checks": [
+    {
+      "name": "WeChat DevTools logged in",
+      "ok": true,
+      "detail": "郑珂"
+    },
+    {
+      "name": "component start -> interactive boot time recorded",
+      "ok": true,
+      "detail": {
+        "bootMs": 1616,
+        "env": "develop",
+        "screen": [
+          390,
+          844
+        ],
+        "font": "\"MimiRoundedSubset\", KaiTi, STKaiti, \"Microsoft YaHei\", sans-serif"
+      }
+    },
+    {
+      "name": "maple top bar clears capsule",
+      "ok": true,
+      "detail": 47
+    },
+    {
+      "name": "custom font loaded (TangYuan subset)",
+      "ok": true,
+      "detail": "\"MimiRoundedSubset\", KaiTi, STKaiti, \"Microsoft YaHei\", sans-serif"
+    },
+    {
+      "name": "font weight normal",
+      "ok": true,
+      "detail": "normal"
+    },
+    {
+      "name": "WeChat env develop + diagnostics",
+      "ok": true,
+      "detail": "develop"
+    },
+    {
+      "name": "safe area: content clears capsule",
+      "ok": true,
+      "detail": {
+        "content": {
+          "left": 9.6484375,
+          "top": 80,
+          "width": 370.703125,
+          "height": 730,
+          "scale": 0.712890625
+        },
+        "safe": {
+          "left": 0,
+          "top": 80,
+          "right": 390,
+          "bottom": 810,
+          "width": 390,
+          "height": 730
+        }
+      }
+    },
+    {
+      "name": "simulator screen 390x844",
+      "ok": true,
+      "detail": {
+        "w": 390,
+        "h": 844
+      }
+    },
+    {
+      "name": "home layout clears capsule and fits safe area",
+      "ok": true,
+      "detail": {
+        "y0": 47,
+        "bottom": 810,
+        "u": 0.9040284360189573
+      }
+    },
+    {
+      "name": "standalone launch is the first screen",
+      "ok": true,
+      "detail": {
+        "mode": "launch",
+        "launch": {
+          "pressed": false,
+          "modal": false,
+          "closePressed": false,
+          "started": false,
+          "pointer": null,
+          "now": 0,
+          "copyApproved": false
+        },
+        "layout": {
+          "x0": 0,
+          "y0": 0,
+          "u": 1,
+          "H": 844
+        }
+      }
+    },
+    {
+      "name": "launch cold start does not auto-play audio",
+      "ok": true,
+      "detail": {
+        "track": "",
+        "mix": "normal",
+        "plays": 0,
+        "last": "",
+        "lastAttack": "",
+        "attackSlices": 0,
+        "failed": [],
+        "error": "",
+        "muted": false,
+        "suspended": false,
+        "cached": 0,
+        "created": false,
+        "disabled": false,
+        "state": "none"
+      }
+    },
+    {
+      "name": "launch 8+ is at the top-left and at least 10% of the short side",
+      "ok": true,
+      "detail": {
+        "rect": {
+          "x": 12,
+          "y": 54,
+          "w": 46.666666666666664,
+          "h": 60
+        },
+        "screen": 46.666666666666664
+      }
+    },
+    {
+      "name": "launch foreground clears capsule and fits the safe area",
+      "ok": true,
+      "detail": {
+        "capsule": {
+          "top": 44,
+          "bottom": 76,
+          "left": 292,
+          "right": 380
+        },
+        "titleTop": 82,
+        "button": {
+          "x": 40,
+          "y": 543,
+          "w": 310,
+          "h": 145.3125
+        },
+        "advice": {
+          "x": 23,
+          "y": 752.6,
+          "w": 344,
+          "h": 54
+        },
+        "H": 844
+      }
+    },
+    {
+      "name": "8+ badge opens the age-rating modal",
+      "ok": true,
+      "detail": {
+        "pressed": false,
+        "modal": true,
+        "closePressed": false,
+        "started": false,
+        "pointer": null,
+        "now": 3379.333333333333,
+        "copyApproved": false
+      }
+    },
+    {
+      "name": "8+ modal keeps the launch audio silent",
+      "ok": true,
+      "detail": {
+        "track": "",
+        "mix": "normal",
+        "plays": 0,
+        "last": "",
+        "lastAttack": "",
+        "attackSlices": 0,
+        "failed": [],
+        "error": "",
+        "muted": false,
+        "suspended": false,
+        "cached": 0,
+        "created": true,
+        "disabled": false,
+        "state": "running"
+      }
+    },
+    {
+      "name": "8+ modal owns input (panel/title taps neither close nor start)",
+      "ok": true,
+      "detail": {
+        "mode": "launch",
+        "launch": {
+          "pressed": false,
+          "modal": true,
+          "closePressed": false,
+          "started": false,
+          "pointer": 1,
+          "now": 3560.9999999999995,
+          "copyApproved": false
+        }
+      }
+    },
+    {
+      "name": "8+ close button returns to the launch page",
+      "ok": true,
+      "detail": {
+        "pressed": false,
+        "modal": false,
+        "closePressed": false,
+        "started": false,
+        "pointer": null,
+        "now": 3869.3333333333326,
+        "copyApproved": false
+      }
+    },
+    {
+      "name": "8+ modal can be opened and closed repeatedly",
+      "ok": true,
+      "detail": {}
+    },
+    {
+      "name": "start plate switches to pressed state on touch",
+      "ok": true,
+      "detail": {
+        "pressed": true,
+        "modal": false,
+        "closePressed": false,
+        "started": false,
+        "pointer": 1,
+        "now": 4414.333333333333,
+        "copyApproved": false
+      }
+    },
+    {
+      "name": "moving off the start plate restores the normal state",
+      "ok": true,
+      "detail": {
+        "pressed": false,
+        "modal": false,
+        "closePressed": false,
+        "started": false,
+        "pointer": 1,
+        "now": 4684.333333333334,
+        "copyApproved": false
+      }
+    },
+    {
+      "name": "releasing outside the plate stays on launch",
+      "ok": true,
+      "detail": {
+        "mode": "launch",
+        "launch": {
+          "pressed": false,
+          "modal": false,
+          "closePressed": false,
+          "started": false,
+          "pointer": null,
+          "now": 4756.000000000001,
+          "copyApproved": false
+        }
+      }
+    },
+    {
+      "name": "start button enters home, not battle",
+      "ok": true,
+      "detail": {
+        "mode": "home",
+        "levelIndex": null
+      }
+    },
+    {
+      "name": "first home entry starts home music without a close cue",
+      "ok": true,
+      "detail": {
+        "track": "home",
+        "mix": "normal",
+        "plays": 1,
+        "last": "home",
+        "lastAttack": "",
+        "attackSlices": 0,
+        "failed": [],
+        "error": "",
+        "muted": false,
+        "suspended": false,
+        "cached": 0,
+        "created": true,
+        "disabled": false,
+        "state": "running"
+      }
+    },
+    {
+      "name": "campaign resets to level 1",
+      "ok": true,
+      "detail": {
+        "unlocked": 1,
+        "current": 1,
+        "completed": false
+      }
+    },
+    {
+      "name": "home diagnostics expose no placeholder entries or sample values",
+      "ok": true,
+      "detail": {
+        "now": 19139,
+        "toast": null,
+        "cats": [
+          {
+            "name": "奶牛猫",
+            "active": false
+          },
+          {
+            "name": "布偶猫",
+            "active": false
+          }
+        ],
+        "selector": false,
+        "progress": {
+          "unlocked": 1,
+          "current": 1,
+          "completed": false
+        }
+      }
+    },
+    {
+      "name": "removed placeholder positions are inert",
+      "ok": true,
+      "detail": {
+        "mode": "home",
+        "toast": null,
+        "selector": false,
+        "cats": [
+          {
+            "name": "奶牛猫",
+            "active": false
+          },
+          {
+            "name": "布偶猫",
+            "active": false
+          }
+        ]
+      }
+    },
+    {
+      "name": "home settings toggles sound",
+      "ok": true,
+      "detail": {
+        "before": true,
+        "after": false
+      }
+    },
+    {
+      "name": "home settings shows sound feedback",
+      "ok": true,
+      "detail": "音效已关闭"
+    },
+    {
+      "name": "home settings restores sound",
+      "ok": true,
+      "detail": {
+        "sound": true
+      }
+    },
+    {
+      "name": "home cats react to touch",
+      "ok": true,
+      "detail": {
+        "cats": [
+          {
+            "name": "奶牛猫",
+            "active": true
+          },
+          {
+            "name": "布偶猫",
+            "active": false
+          }
+        ],
+        "cue": "cow"
+      }
+    },
+    {
+      "name": "courtyard plays home music and cat response",
+      "ok": true,
+      "detail": {
+        "track": "home",
+        "mix": "normal",
+        "plays": 4,
+        "last": "cow",
+        "lastAttack": "",
+        "attackSlices": 0,
+        "failed": [],
+        "error": "",
+        "muted": false,
+        "suspended": false,
+        "cached": 2,
+        "created": true,
+        "disabled": false,
+        "state": "running"
+      }
+    },
+    {
+      "name": "centered home level nav opens level map",
+      "ok": true,
+      "detail": {
+        "selector": true
+      }
+    },
+    {
+      "name": "locked level cannot start",
+      "ok": true,
+      "detail": {
+        "mode": "home",
+        "selector": true
+      }
+    },
+    {
+      "name": "home main button enters level 1",
+      "ok": true,
+      "detail": {
+        "mode": "battle",
+        "level": 0,
+        "goal": "boxes",
+        "moves": 15,
+        "stock": [
+          3,
+          3,
+          2,
+          2
+        ]
+      }
+    },
+    {
+      "name": "campaign plays normal music",
+      "ok": true,
+      "detail": {
+        "track": "play",
+        "mix": "normal",
+        "plays": 9,
+        "last": "start",
+        "lastAttack": "",
+        "attackSlices": 0,
+        "failed": [],
+        "error": "",
+        "muted": false,
+        "suspended": false,
+        "cached": 6,
+        "created": true,
+        "disabled": false,
+        "state": "running"
+      }
+    },
+    {
+      "name": "level 1 starts with tools and 15 moves",
+      "ok": true,
+      "detail": {
+        "moves": 15,
+        "stock": [
+          3,
+          3,
+          2,
+          2
+        ]
+      }
+    },
+    {
+      "name": "development hotkey opens 招式预览",
+      "ok": true,
+      "detail": {
+        "stage": 1
+      }
+    },
+    {
+      "name": "cat switch 1/4",
+      "ok": true,
+      "detail": {
+        "cat": 0,
+        "active": 0
+      }
+    },
+    {
+      "name": "touch attack 1-1 肉垫直拳",
+      "ok": true,
+      "detail": {
+        "k": 0,
+        "cat": 0,
+        "hits": 1
+      }
+    },
+    {
+      "name": "damage 1-1: 3",
+      "ok": true,
+      "detail": {
+        "hp": 33,
+        "expected": 33
+      }
+    },
+    {
+      "name": "sample playback 0-0",
+      "ok": true,
+      "detail": {
+        "track": "play",
+        "mix": "normal",
+        "plays": 32,
+        "last": "pop0",
+        "lastAttack": "cat00",
+        "attackSlices": 8,
+        "failed": [],
+        "error": "",
+        "muted": false,
+        "suspended": false,
+        "cached": 24,
+        "created": true,
+        "disabled": false,
+        "state": "running"
+      }
+    },
+    {
+      "name": "hit timing 0-0",
+      "ok": true,
+      "detail": [
+        {
+          "expected": 225,
+          "actual": 230,
+          "hpBefore": 36,
+          "damage": 3
+        }
+      ]
+    },
+    {
+      "name": "perf 1-1 (肉垫直拳)",
+      "ok": true,
+      "detail": {
+        "fps": 50,
+        "avgFrameMs": 20.06,
+        "avgTickMs": 0.47,
+        "avgRenderMs": 1.42,
+        "avgUploadMs": 0.81,
+        "maxFrameMs": 111,
+        "jankFrames": 1
+      }
+    },
+    {
+      "name": "touch attack 1-2 双爪撼地",
+      "ok": true,
+      "detail": {
+        "k": 1,
+        "cat": 0,
+        "hits": 1
+      }
+    },
+    {
+      "name": "damage 1-2: 10",
+      "ok": true,
+      "detail": {
+        "hp": 26,
+        "expected": 26
+      }
+    },
+    {
+      "name": "sample playback 0-1",
+      "ok": true,
+      "detail": {
+        "track": "play",
+        "mix": "normal",
+        "plays": 40,
+        "last": "cat01",
+        "lastAttack": "cat01",
+        "attackSlices": 11,
+        "failed": [],
+        "error": "",
+        "muted": false,
+        "suspended": false,
+        "cached": 24,
+        "created": true,
+        "disabled": false,
+        "state": "running"
+      }
+    },
+    {
+      "name": "hit timing 0-1",
+      "ok": true,
+      "detail": [
+        {
+          "expected": 465,
+          "actual": 469,
+          "hpBefore": 36,
+          "damage": 10
+        }
+      ]
+    },
+    {
+      "name": "perf 1-2 (双爪撼地)",
+      "ok": true,
+      "detail": {
+        "fps": 53,
+        "avgFrameMs": 18.72,
+        "avgTickMs": 0.03,
+        "avgRenderMs": 1.36,
+        "avgUploadMs": 0.34,
+        "maxFrameMs": 101,
+        "jankFrames": 1
+      }
+    },
+    {
+      "name": "touch attack 1-3 火轮三撞",
+      "ok": true,
+      "detail": {
+        "k": 2,
+        "cat": 0,
+        "hits": 3
+      }
+    },
+    {
+      "name": "damage 1-3: 14",
+      "ok": true,
+      "detail": {
+        "hp": 22,
+        "expected": 22
+      }
+    },
+    {
+      "name": "sample playback 0-2",
+      "ok": true,
+      "detail": {
+        "track": "play",
+        "mix": "normal",
+        "plays": 52,
+        "last": "cat02",
+        "lastAttack": "cat02",
+        "attackSlices": 18,
+        "failed": [],
+        "error": "",
+        "muted": false,
+        "suspended": false,
+        "cached": 36,
+        "created": true,
+        "disabled": false,
+        "state": "running"
+      }
+    },
+    {
+      "name": "hit timing 0-2",
+      "ok": true,
+      "detail": [
+        {
+          "expected": 347,
+          "actual": 348,
+          "hpBefore": 36,
+          "damage": 4
+        },
+        {
+          "expected": 574,
+          "actual": 590,
+          "hpBefore": 32,
+          "damage": 5
+        },
+        {
+          "expected": 826,
+          "actual": 829,
+          "hpBefore": 27,
+          "damage": 5
+        }
+      ]
+    },
+    {
+      "name": "perf 1-3 (火轮三撞)",
+      "ok": true,
+      "detail": {
+        "fps": 54,
+        "avgFrameMs": 18.65,
+        "avgTickMs": 0.24,
+        "avgRenderMs": 1.41,
+        "avgUploadMs": 0.57,
+        "maxFrameMs": 112,
+        "jankFrames": 1
+      }
+    },
+    {
+      "name": "touch attack 1-4 升龙坠击",
+      "ok": true,
+      "detail": {
+        "k": 3,
+        "cat": 0,
+        "hits": 2
+      }
+    },
+    {
+      "name": "damage 1-4: 18",
+      "ok": true,
+      "detail": {
+        "hp": 18,
+        "expected": 18
+      }
+    },
+    {
+      "name": "sample playback 0-3",
+      "ok": true,
+      "detail": {
+        "track": "play",
+        "mix": "normal",
+        "plays": 62,
+        "last": "cat03",
+        "lastAttack": "cat03",
+        "attackSlices": 23,
+        "failed": [],
+        "error": "",
+        "muted": false,
+        "suspended": false,
+        "cached": 46,
+        "created": true,
+        "disabled": false,
+        "state": "running"
+      }
+    },
+    {
+      "name": "hit timing 0-3",
+      "ok": true,
+      "detail": [
+        {
+          "expected": 382,
+          "actual": 385,
+          "hpBefore": 36,
+          "damage": 9
+        },
+        {
+          "expected": 956,
+          "actual": 972,
+          "hpBefore": 27,
+          "damage": 9
+        }
+      ]
+    },
+    {
+      "name": "perf 1-4 (升龙坠击)",
+      "ok": true,
+      "detail": {
+        "fps": 54,
+        "avgFrameMs": 18.35,
+        "avgTickMs": 0.19,
+        "avgRenderMs": 1.26,
+        "avgUploadMs": 0.5,
+        "maxFrameMs": 99,
+        "jankFrames": 1
+      }
+    },
+    {
+      "name": "touch attack 1-5 大橘压顶",
+      "ok": true,
+      "detail": {
+        "k": 4,
+        "cat": 0,
+        "hits": 1
+      }
+    },
+    {
+      "name": "damage 1-5: 24",
+      "ok": true,
+      "detail": {
+        "hp": 12,
+        "expected": 12
+      }
+    },
+    {
+      "name": "sample playback 0-4",
+      "ok": true,
+      "detail": {
+        "track": "play",
+        "mix": "normal",
+        "plays": 72,
+        "last": "cat04",
+        "lastAttack": "cat04",
+        "attackSlices": 28,
+        "failed": [],
+        "error": "",
+        "muted": false,
+        "suspended": false,
+        "cached": 56,
+        "created": true,
+        "disabled": false,
+        "state": "running"
+      }
+    },
+    {
+      "name": "hit timing 0-4",
+      "ok": true,
+      "detail": [
+        {
+          "expected": 1530,
+          "actual": 1535,
+          "hpBefore": 36,
+          "damage": 24
+        }
+      ]
+    },
+    {
+      "name": "perf 1-5 (大橘压顶)",
+      "ok": true,
+      "detail": {
+        "fps": 55,
+        "avgFrameMs": 18.1,
+        "avgTickMs": 0.12,
+        "avgRenderMs": 1.53,
+        "avgUploadMs": 0.65,
+        "maxFrameMs": 103,
+        "jankFrames": 1
+      }
+    },
+    {
+      "name": "cat switch 2/4",
+      "ok": true,
+      "detail": {
+        "cat": 1,
+        "active": 1
+      }
+    },
+    {
+      "name": "touch attack 2-1 轻爪快拍",
+      "ok": true,
+      "detail": {
+        "k": 0,
+        "cat": 1,
+        "hits": 1
+      }
+    },
+    {
+      "name": "damage 2-1: 3",
+      "ok": true,
+      "detail": {
+        "hp": 33,
+        "expected": 33
+      }
+    },
+    {
+      "name": "sample playback 1-0",
+      "ok": true,
+      "detail": {
+        "track": "play",
+        "mix": "normal",
+        "plays": 89,
+        "last": "pop0",
+        "lastAttack": "cat10",
+        "attackSlices": 35,
+        "failed": [],
+        "error": "",
+        "muted": false,
+        "suspended": false,
+        "cached": 63,
+        "created": true,
+        "disabled": false,
+        "state": "running"
+      }
+    },
+    {
+      "name": "hit timing 1-0",
+      "ok": true,
+      "detail": [
+        {
+          "expected": 220,
+          "actual": 226,
+          "hpBefore": 36,
+          "damage": 3
+        }
+      ]
+    },
+    {
+      "name": "perf 2-1 (轻爪快拍)",
+      "ok": true,
+      "detail": {
+        "fps": 51,
+        "avgFrameMs": 19.74,
+        "avgTickMs": 0.4,
+        "avgRenderMs": 1.29,
+        "avgUploadMs": 0.54,
+        "maxFrameMs": 105,
+        "jankFrames": 1
+      }
+    },
+    {
+      "name": "touch attack 2-2 破空重扑",
+      "ok": true,
+      "detail": {
+        "k": 1,
+        "cat": 1,
+        "hits": 1
+      }
+    },
+    {
+      "name": "damage 2-2: 10",
+      "ok": true,
+      "detail": {
+        "hp": 26,
+        "expected": 26
+      }
+    },
+    {
+      "name": "sample playback 1-1",
+      "ok": true,
+      "detail": {
+        "track": "play",
+        "mix": "normal",
+        "plays": 98,
+        "last": "cat11",
+        "lastAttack": "cat11",
+        "attackSlices": 39,
+        "failed": [],
+        "error": "",
+        "muted": false,
+        "suspended": false,
+        "cached": 67,
+        "created": true,
+        "disabled": false,
+        "state": "running"
+      }
+    },
+    {
+      "name": "hit timing 1-1",
+      "ok": true,
+      "detail": [
+        {
+          "expected": 468,
+          "actual": 484,
+          "hpBefore": 36,
+          "damage": 10
+        }
+      ]
+    },
+    {
+      "name": "perf 2-2 (破空重扑)",
+      "ok": true,
+      "detail": {
+        "fps": 54,
+        "avgFrameMs": 18.53,
+        "avgTickMs": 0.31,
+        "avgRenderMs": 1.4,
+        "avgUploadMs": 0.38,
+        "maxFrameMs": 88,
+        "jankFrames": 1
+      }
+    },
+    {
+      "name": "touch attack 2-3 纸鱼三连",
+      "ok": true,
+      "detail": {
+        "k": 2,
+        "cat": 1,
+        "hits": 3
+      }
+    },
+    {
+      "name": "damage 2-3: 14",
+      "ok": true,
+      "detail": {
+        "hp": 22,
+        "expected": 22
+      }
+    },
+    {
+      "name": "sample playback 1-2",
+      "ok": true,
+      "detail": {
+        "track": "play",
+        "mix": "normal",
+        "plays": 110,
+        "last": "cat12",
+        "lastAttack": "cat12",
+        "attackSlices": 46,
+        "failed": [],
+        "error": "",
+        "muted": false,
+        "suspended": false,
+        "cached": 74,
+        "created": true,
+        "disabled": false,
+        "state": "running"
+      }
+    },
+    {
+      "name": "hit timing 1-2",
+      "ok": true,
+      "detail": [
+        {
+          "expected": 525,
+          "actual": 527,
+          "hpBefore": 36,
+          "damage": 4
+        },
+        {
+          "expected": 728,
+          "actual": 733,
+          "hpBefore": 32,
+          "damage": 5
+        },
+        {
+          "expected": 960,
+          "actual": 960,
+          "hpBefore": 27,
+          "damage": 5
+        }
+      ]
+    },
+    {
+      "name": "perf 2-3 (纸鱼三连)",
+      "ok": true,
+      "detail": {
+        "fps": 54,
+        "avgFrameMs": 18.48,
+        "avgTickMs": 0.18,
+        "avgRenderMs": 1.59,
+        "avgUploadMs": 0.63,
+        "maxFrameMs": 99,
+        "jankFrames": 1
+      }
+    },
+    {
+      "name": "touch attack 2-4 月影分身",
+      "ok": true,
+      "detail": {
+        "k": 3,
+        "cat": 1,
+        "hits": 4
+      }
+    },
+    {
+      "name": "damage 2-4: 18",
+      "ok": true,
+      "detail": {
+        "hp": 18,
+        "expected": 18
+      }
+    },
+    {
+      "name": "sample playback 1-3",
+      "ok": true,
+      "detail": {
+        "track": "play",
+        "mix": "normal",
+        "plays": 124,
+        "last": "cat13",
+        "lastAttack": "cat13",
+        "attackSlices": 55,
+        "failed": [],
+        "error": "",
+        "muted": false,
+        "suspended": false,
+        "cached": 83,
+        "created": true,
+        "disabled": false,
+        "state": "running"
+      }
+    },
+    {
+      "name": "hit timing 1-3",
+      "ok": true,
+      "detail": [
+        {
+          "expected": 467,
+          "actual": 470,
+          "hpBefore": 36,
+          "damage": 4
+        },
+        {
+          "expected": 693,
+          "actual": 701,
+          "hpBefore": 32,
+          "damage": 5
+        },
+        {
+          "expected": 910,
+          "actual": 921,
+          "hpBefore": 27,
+          "damage": 4
+        },
+        {
+          "expected": 1196,
+          "actual": 1203,
+          "hpBefore": 23,
+          "damage": 5
+        }
+      ]
+    },
+    {
+      "name": "perf 2-4 (月影分身)",
+      "ok": true,
+      "detail": {
+        "fps": 54,
+        "avgFrameMs": 18.35,
+        "avgTickMs": 0.24,
+        "avgRenderMs": 1.65,
+        "avgUploadMs": 0.66,
+        "maxFrameMs": 100,
+        "jankFrames": 1
+      }
+    },
+    {
+      "name": "touch attack 2-5 星河神爪",
+      "ok": true,
+      "detail": {
+        "k": 4,
+        "cat": 1,
+        "hits": 1
+      }
+    },
+    {
+      "name": "damage 2-5: 24",
+      "ok": true,
+      "detail": {
+        "hp": 12,
+        "expected": 12
+      }
+    },
+    {
+      "name": "sample playback 1-4",
+      "ok": true,
+      "detail": {
+        "track": "play",
+        "mix": "normal",
+        "plays": 134,
+        "last": "cat14",
+        "lastAttack": "cat14",
+        "attackSlices": 60,
+        "failed": [],
+        "error": "",
+        "muted": false,
+        "suspended": false,
+        "cached": 83,
+        "created": true,
+        "disabled": false,
+        "state": "running"
+      }
+    },
+    {
+      "name": "hit timing 1-4",
+      "ok": true,
+      "detail": [
+        {
+          "expected": 1560,
+          "actual": 1571,
+          "hpBefore": 36,
+          "damage": 24
+        }
+      ]
+    },
+    {
+      "name": "perf 2-5 (星河神爪)",
+      "ok": true,
+      "detail": {
+        "fps": 56,
+        "avgFrameMs": 17.86,
+        "avgTickMs": 0.03,
+        "avgRenderMs": 1.88,
+        "avgUploadMs": 0.54,
+        "maxFrameMs": 99,
+        "jankFrames": 1
+      }
+    },
+    {
+      "name": "cat switch 3/4",
+      "ok": true,
+      "detail": {
+        "cat": 2,
+        "active": 2
+      }
+    },
+    {
+      "name": "touch attack 3-1 喵喵发球",
+      "ok": true,
+      "detail": {
+        "k": 0,
+        "cat": 2,
+        "hits": 1
+      }
+    },
+    {
+      "name": "damage 3-1: 3",
+      "ok": true,
+      "detail": {
+        "hp": 33,
+        "expected": 33
+      }
+    },
+    {
+      "name": "sample playback 2-0",
+      "ok": true,
+      "detail": {
+        "track": "play",
+        "mix": "normal",
+        "plays": 152,
+        "last": "pop0",
+        "lastAttack": "cat20",
+        "attackSlices": 68,
+        "failed": [],
+        "error": "",
+        "muted": false,
+        "suspended": false,
+        "cached": 91,
+        "created": true,
+        "disabled": false,
+        "state": "running"
+      }
+    },
+    {
+      "name": "hit timing 2-0",
+      "ok": true,
+      "detail": [
+        {
+          "expected": 344,
+          "actual": 362,
+          "hpBefore": 36,
+          "damage": 3
+        }
+      ]
+    },
+    {
+      "name": "perf 3-1 (喵喵发球)",
+      "ok": true,
+      "detail": {
+        "fps": 52,
+        "avgFrameMs": 19.26,
+        "avgTickMs": 0.5,
+        "avgRenderMs": 1.24,
+        "avgUploadMs": 0.39,
+        "maxFrameMs": 96,
+        "jankFrames": 1
+      }
+    },
+    {
+      "name": "touch attack 3-2 强力扣杀",
+      "ok": true,
+      "detail": {
+        "k": 1,
+        "cat": 2,
+        "hits": 1
+      }
+    },
+    {
+      "name": "damage 3-2: 10",
+      "ok": true,
+      "detail": {
+        "hp": 26,
+        "expected": 26
+      }
+    },
+    {
+      "name": "sample playback 2-1",
+      "ok": true,
+      "detail": {
+        "track": "play",
+        "mix": "normal",
+        "plays": 160,
+        "last": "cat21",
+        "lastAttack": "cat21",
+        "attackSlices": 71,
+        "failed": [],
+        "error": "",
+        "muted": false,
+        "suspended": false,
+        "cached": 91,
+        "created": true,
+        "disabled": false,
+        "state": "running"
+      }
+    },
+    {
+      "name": "hit timing 2-1",
+      "ok": true,
+      "detail": [
+        {
+          "expected": 645,
+          "actual": 645,
+          "hpBefore": 36,
+          "damage": 10
+        }
+      ]
+    },
+    {
+      "name": "perf 3-2 (强力扣杀)",
+      "ok": true,
+      "detail": {
+        "fps": 54,
+        "avgFrameMs": 18.6,
+        "avgTickMs": 0.04,
+        "avgRenderMs": 1.22,
+        "avgUploadMs": 0.58,
+        "maxFrameMs": 107,
+        "jankFrames": 1
+      }
+    },
+    {
+      "name": "touch attack 3-3 弹射三连",
+      "ok": true,
+      "detail": {
+        "k": 2,
+        "cat": 2,
+        "hits": 3
+      }
+    },
+    {
+      "name": "damage 3-3: 14",
+      "ok": true,
+      "detail": {
+        "hp": 22,
+        "expected": 22
+      }
+    },
+    {
+      "name": "sample playback 2-2",
+      "ok": true,
+      "detail": {
+        "track": "play",
+        "mix": "normal",
+        "plays": 172,
+        "last": "cat22",
+        "lastAttack": "cat22",
+        "attackSlices": 78,
+        "failed": [],
+        "error": "",
+        "muted": false,
+        "suspended": false,
+        "cached": 98,
+        "created": true,
+        "disabled": false,
+        "state": "running"
+      }
+    },
+    {
+      "name": "hit timing 2-2",
+      "ok": true,
+      "detail": [
+        {
+          "expected": 355,
+          "actual": 371,
+          "hpBefore": 36,
+          "damage": 4
+        },
+        {
+          "expected": 673,
+          "actual": 684,
+          "hpBefore": 32,
+          "damage": 5
+        },
+        {
+          "expected": 991,
+          "actual": 997,
+          "hpBefore": 27,
+          "damage": 5
+        }
+      ]
+    },
+    {
+      "name": "perf 3-3 (弹射三连)",
+      "ok": true,
+      "detail": {
+        "fps": 54,
+        "avgFrameMs": 18.64,
+        "avgTickMs": 0.16,
+        "avgRenderMs": 1.44,
+        "avgUploadMs": 0.48,
+        "maxFrameMs": 106,
+        "jankFrames": 1
+      }
+    },
+    {
+      "name": "touch attack 3-4 闪电回旋",
+      "ok": true,
+      "detail": {
+        "k": 3,
+        "cat": 2,
+        "hits": 4
+      }
+    },
+    {
+      "name": "damage 3-4: 18",
+      "ok": true,
+      "detail": {
+        "hp": 18,
+        "expected": 18
+      }
+    },
+    {
+      "name": "sample playback 2-3",
+      "ok": true,
+      "detail": {
+        "track": "play",
+        "mix": "normal",
+        "plays": 186,
+        "last": "cat23",
+        "lastAttack": "cat23",
+        "attackSlices": 87,
+        "failed": [],
+        "error": "",
+        "muted": false,
+        "suspended": false,
+        "cached": 107,
+        "created": true,
+        "disabled": false,
+        "state": "running"
+      }
+    },
+    {
+      "name": "hit timing 2-3",
+      "ok": true,
+      "detail": [
+        {
+          "expected": 381,
+          "actual": 381,
+          "hpBefore": 36,
+          "damage": 4
+        },
+        {
+          "expected": 624,
+          "actual": 628,
+          "hpBefore": 32,
+          "damage": 5
+        },
+        {
+          "expected": 867,
+          "actual": 868,
+          "hpBefore": 27,
+          "damage": 4
+        },
+        {
+          "expected": 1190,
+          "actual": 1193,
+          "hpBefore": 23,
+          "damage": 5
+        }
+      ]
+    },
+    {
+      "name": "perf 3-4 (闪电回旋)",
+      "ok": true,
+      "detail": {
+        "fps": 55,
+        "avgFrameMs": 18.17,
+        "avgTickMs": 0.2,
+        "avgRenderMs": 1.6,
+        "avgUploadMs": 0.45,
+        "maxFrameMs": 101,
+        "jankFrames": 1
+      }
+    },
+    {
+      "name": "touch attack 3-5 超级世界波",
+      "ok": true,
+      "detail": {
+        "k": 4,
+        "cat": 2,
+        "hits": 1
+      }
+    },
+    {
+      "name": "damage 3-5: 24",
+      "ok": true,
+      "detail": {
+        "hp": 12,
+        "expected": 12
+      }
+    },
+    {
+      "name": "sample playback 2-4",
+      "ok": true,
+      "detail": {
+        "track": "play",
+        "mix": "normal",
+        "plays": 196,
+        "last": "cat24",
+        "lastAttack": "cat24",
+        "attackSlices": 92,
+        "failed": [],
+        "error": "",
+        "muted": false,
+        "suspended": false,
+        "cached": 107,
+        "created": true,
+        "disabled": false,
+        "state": "running"
+      }
+    },
+    {
+      "name": "hit timing 2-4",
+      "ok": true,
+      "detail": [
+        {
+          "expected": 1560,
+          "actual": 1569,
+          "hpBefore": 36,
+          "damage": 24
+        }
+      ]
+    },
+    {
+      "name": "perf 3-5 (超级世界波)",
+      "ok": true,
+      "detail": {
+        "fps": 56,
+        "avgFrameMs": 17.98,
+        "avgTickMs": 0.03,
+        "avgRenderMs": 1.4,
+        "avgUploadMs": 0.44,
+        "maxFrameMs": 99,
+        "jankFrames": 1
+      }
+    },
+    {
+      "name": "cat switch 4/4",
+      "ok": true,
+      "detail": {
+        "cat": 3,
+        "active": 3
+      }
+    },
+    {
+      "name": "touch attack 4-1 小熊出击",
+      "ok": true,
+      "detail": {
+        "k": 0,
+        "cat": 3,
+        "hits": 1
+      }
+    },
+    {
+      "name": "damage 4-1: 3",
+      "ok": true,
+      "detail": {
+        "hp": 33,
+        "expected": 33
+      }
+    },
+    {
+      "name": "sample playback 3-0",
+      "ok": true,
+      "detail": {
+        "track": "play",
+        "mix": "normal",
+        "plays": 214,
+        "last": "pop0",
+        "lastAttack": "cat30",
+        "attackSlices": 100,
+        "failed": [],
+        "error": "",
+        "muted": false,
+        "suspended": false,
+        "cached": 115,
+        "created": true,
+        "disabled": false,
+        "state": "running"
+      }
+    },
+    {
+      "name": "hit timing 3-0",
+      "ok": true,
+      "detail": [
+        {
+          "expected": 335,
+          "actual": 338,
+          "hpBefore": 36,
+          "damage": 3
+        }
+      ]
+    },
+    {
+      "name": "perf 4-1 (小熊出击)",
+      "ok": true,
+      "detail": {
+        "fps": 53,
+        "avgFrameMs": 18.9,
+        "avgTickMs": 0.48,
+        "avgRenderMs": 1.33,
+        "avgUploadMs": 0.6,
+        "maxFrameMs": 90,
+        "jankFrames": 1
+      }
+    },
+    {
+      "name": "touch attack 4-2 熊熊飞扑",
+      "ok": true,
+      "detail": {
+        "k": 1,
+        "cat": 3,
+        "hits": 1
+      }
+    },
+    {
+      "name": "damage 4-2: 10",
+      "ok": true,
+      "detail": {
+        "hp": 26,
+        "expected": 26
+      }
+    },
+    {
+      "name": "sample playback 3-1",
+      "ok": true,
+      "detail": {
+        "track": "play",
+        "mix": "normal",
+        "plays": 222,
+        "last": "cat31",
+        "lastAttack": "cat31",
+        "attackSlices": 103,
+        "failed": [],
+        "error": "",
+        "muted": false,
+        "suspended": false,
+        "cached": 118,
+        "created": true,
+        "disabled": false,
+        "state": "running"
+      }
+    },
+    {
+      "name": "hit timing 3-1",
+      "ok": true,
+      "detail": [
+        {
+          "expected": 645,
+          "actual": 660,
+          "hpBefore": 36,
+          "damage": 10
+        }
+      ]
+    },
+    {
+      "name": "perf 4-2 (熊熊飞扑)",
+      "ok": true,
+      "detail": {
+        "fps": 54,
+        "avgFrameMs": 18.43,
+        "avgTickMs": 0.14,
+        "avgRenderMs": 1.19,
+        "avgUploadMs": 0.53,
+        "maxFrameMs": 106,
+        "jankFrames": 1
+      }
+    },
+    {
+      "name": "touch attack 4-3 玩偶连击",
+      "ok": true,
+      "detail": {
+        "k": 2,
+        "cat": 3,
+        "hits": 3
+      }
+    },
+    {
+      "name": "damage 4-3: 14",
+      "ok": true,
+      "detail": {
+        "hp": 22,
+        "expected": 22
+      }
+    },
+    {
+      "name": "sample playback 3-2",
+      "ok": true,
+      "detail": {
+        "track": "play",
+        "mix": "normal",
+        "plays": 234,
+        "last": "cat32",
+        "lastAttack": "cat32",
+        "attackSlices": 110,
+        "failed": [],
+        "error": "",
+        "muted": false,
+        "suspended": false,
+        "cached": 125,
+        "created": true,
+        "disabled": false,
+        "state": "running"
+      }
+    },
+    {
+      "name": "hit timing 3-2",
+      "ok": true,
+      "detail": [
+        {
+          "expected": 501,
+          "actual": 509,
+          "hpBefore": 36,
+          "damage": 4
+        },
+        {
+          "expected": 710,
+          "actual": 714,
+          "hpBefore": 32,
+          "damage": 5
+        },
+        {
+          "expected": 961,
+          "actual": 975,
+          "hpBefore": 27,
+          "damage": 5
+        }
+      ]
+    },
+    {
+      "name": "perf 4-3 (玩偶连击)",
+      "ok": true,
+      "detail": {
+        "fps": 54,
+        "avgFrameMs": 18.45,
+        "avgTickMs": 0.28,
+        "avgRenderMs": 1.44,
+        "avgUploadMs": 0.35,
+        "maxFrameMs": 103,
+        "jankFrames": 1
+      }
+    },
+    {
+      "name": "touch attack 4-4 梦境游行",
+      "ok": true,
+      "detail": {
+        "k": 3,
+        "cat": 3,
+        "hits": 4
+      }
+    },
+    {
+      "name": "damage 4-4: 18",
+      "ok": true,
+      "detail": {
+        "hp": 18,
+        "expected": 18
+      }
+    },
+    {
+      "name": "sample playback 3-3",
+      "ok": true,
+      "detail": {
+        "track": "play",
+        "mix": "normal",
+        "plays": 248,
+        "last": "cat33",
+        "lastAttack": "cat33",
+        "attackSlices": 119,
+        "failed": [],
+        "error": "",
+        "muted": false,
+        "suspended": false,
+        "cached": 134,
+        "created": true,
+        "disabled": false,
+        "state": "running"
+      }
+    },
+    {
+      "name": "hit timing 3-3",
+      "ok": true,
+      "detail": [
+        {
+          "expected": 454,
+          "actual": 457,
+          "hpBefore": 36,
+          "damage": 4
+        },
+        {
+          "expected": 686,
+          "actual": 701,
+          "hpBefore": 32,
+          "damage": 5
+        },
+        {
+          "expected": 918,
+          "actual": 930,
+          "hpBefore": 27,
+          "damage": 4
+        },
+        {
+          "expected": 1150,
+          "actual": 1157,
+          "hpBefore": 23,
+          "damage": 5
+        }
+      ]
+    },
+    {
+      "name": "perf 4-4 (梦境游行)",
+      "ok": true,
+      "detail": {
+        "fps": 55,
+        "avgFrameMs": 18.23,
+        "avgTickMs": 0.16,
+        "avgRenderMs": 1.43,
+        "avgUploadMs": 0.48,
+        "maxFrameMs": 94,
+        "jankFrames": 1
+      }
+    },
+    {
+      "name": "touch attack 4-5 巨熊抱抱",
+      "ok": true,
+      "detail": {
+        "k": 4,
+        "cat": 3,
+        "hits": 1
+      }
+    },
+    {
+      "name": "damage 4-5: 24",
+      "ok": true,
+      "detail": {
+        "hp": 12,
+        "expected": 12
+      }
+    },
+    {
+      "name": "sample playback 3-4",
+      "ok": true,
+      "detail": {
+        "track": "play",
+        "mix": "normal",
+        "plays": 258,
+        "last": "cat34",
+        "lastAttack": "cat34",
+        "attackSlices": 124,
+        "failed": [],
+        "error": "",
+        "muted": false,
+        "suspended": false,
+        "cached": 134,
+        "created": true,
+        "disabled": false,
+        "state": "running"
+      }
+    },
+    {
+      "name": "hit timing 3-4",
+      "ok": true,
+      "detail": [
+        {
+          "expected": 1550,
+          "actual": 1553,
+          "hpBefore": 36,
+          "damage": 24
+        }
+      ]
+    },
+    {
+      "name": "perf 4-5 (巨熊抱抱)",
+      "ok": true,
+      "detail": {
+        "fps": 56,
+        "avgFrameMs": 17.9,
+        "avgTickMs": 0.04,
+        "avgRenderMs": 1.34,
+        "avgUploadMs": 0.56,
+        "maxFrameMs": 109,
+        "jankFrames": 1
+      }
+    },
+    {
+      "name": "captured 10+ 大橘压顶",
+      "ok": true,
+      "detail": {
+        "cat": 0,
+        "captured": 0
+      }
+    },
+    {
+      "name": "captured 10+ 星河神爪",
+      "ok": true,
+      "detail": {
+        "cat": 1,
+        "captured": 1
+      }
+    },
+    {
+      "name": "captured 10+ 超级世界波",
+      "ok": true,
+      "detail": {
+        "cat": 2,
+        "captured": 2
+      }
+    },
+    {
+      "name": "captured 10+ 巨熊抱抱",
+      "ok": true,
+      "detail": {
+        "cat": 3,
+        "captured": 3
+      }
+    },
+    {
+      "name": "回到棋盘 restores board",
+      "ok": true,
+      "detail": {}
+    },
+    {
+      "name": "9x9 playable board",
+      "ok": true,
+      "detail": {
+        "cells": 81
+      }
+    },
+    {
+      "name": "board has a valid group",
+      "ok": true,
+      "detail": {
+        "index": 2
+      }
+    },
+    {
+      "name": "normal board tap starts attack immediately",
+      "ok": true,
+      "detail": {
+        "cat": 3,
+        "k": 0
+      }
+    },
+    {
+      "name": "random idle rest occurs on WeChat",
+      "ok": true,
+      "detail": {
+        "cat": 2,
+        "nextAt": 253902.8805308497,
+        "since": 253909,
+        "which": 1
+      }
+    },
+    {
+      "name": "tap during idle rest attacks immediately",
+      "ok": true,
+      "detail": {
+        "attack": {
+          "k": 0,
+          "cat": 3,
+          "delay": 288,
+          "d": 3,
+          "hits": 1
+        },
+        "restBefore": {
+          "cat": 2,
+          "nextAt": 253902.8805308497,
+          "since": 253909,
+          "which": 1
+        },
+        "board": [
+          0,
+          1,
+          3,
+          3,
+          2,
+          3,
+          1,
+          2,
+          1,
+          2,
+          2,
+          2,
+          3,
+          0,
+          3,
+          3,
+          0,
+          3,
+          3,
+          2,
+          -21,
+          0,
+          3,
+          3,
+          -25,
+          2,
+          3,
+          1,
+          -429,
+          2,
+          3,
+          1,
+          0,
+          2,
+          3,
+          3,
+          2,
+          3,
+          -39,
+          2,
+          -41,
+          0,
+          -43,
+          1,
+          0,
+          0,
+          3,
+          1,
+          2,
+          3,
+          3,
+          1,
+          2,
+          3,
+          3,
+          0,
+          -57,
+          0,
+          2,
+          0,
+          -61,
+          1,
+          0,
+          3,
+          3,
+          1,
+          2,
+          3,
+          1,
+          2,
+          1,
+          3,
+          2,
+          2,
+          2,
+          2,
+          0,
+          0,
+          0,
+          3,
+          2
+        ],
+        "index": 2
+      }
+    },
+    {
+      "name": "pause button pauses",
+      "ok": true,
+      "detail": {}
+    },
+    {
+      "name": "tap resumes from pause",
+      "ok": true,
+      "detail": {}
+    },
+    {
+      "name": "pause card has a small home exit",
+      "ok": true,
+      "detail": {
+        "mode": "home"
+      }
+    },
+    {
+      "name": "home restarts the saved level after pause exit",
+      "ok": true,
+      "detail": {
+        "mode": "battle",
+        "level": 0,
+        "moves": 15,
+        "paused": false,
+        "stock": [
+          3,
+          3,
+          2,
+          2
+        ]
+      }
+    },
+    {
+      "name": "mute button toggles sound",
+      "ok": true,
+      "detail": {
+        "before": true,
+        "after": false
+      }
+    },
+    {
+      "name": "mute setting persisted to storage",
+      "ok": true,
+      "detail": {
+        "stored": false
+      }
+    },
+    {
+      "name": "sound toggle restores",
+      "ok": true,
+      "detail": {
+        "sound": true
+      }
+    },
+    {
+      "name": "WebAudio context created after first touch",
+      "ok": true,
+      "detail": {
+        "track": "play",
+        "mix": "normal",
+        "plays": 365,
+        "last": "muteoff",
+        "lastAttack": "cat30",
+        "attackSlices": 170,
+        "failed": [],
+        "error": "",
+        "muted": false,
+        "suspended": false,
+        "cached": 137,
+        "created": true,
+        "disabled": false,
+        "state": "running"
+      }
+    },
+    {
+      "name": "selected WebAudio samples played without load errors",
+      "ok": true,
+      "detail": {
+        "track": "play",
+        "mix": "normal",
+        "plays": 365,
+        "last": "muteoff",
+        "lastAttack": "cat30",
+        "attackSlices": 170,
+        "failed": [],
+        "error": "",
+        "muted": false,
+        "suspended": false,
+        "cached": 137,
+        "created": true,
+        "disabled": false,
+        "state": "running"
+      }
+    },
+    {
+      "name": "no captured runtime errors",
+      "ok": true,
+      "detail": []
+    },
+    {
+      "name": "simulator console has no error lines",
+      "ok": true,
+      "detail": ""
+    }
+  ],
+  "shots": [
+    {
+      "file": "E:\\KamGame\\outputs\\Mimi\\wechat-test\\screens-2026-12-16T10-25-06-446Z\\01-launch.jpg",
+      "width": 324,
+      "height": 701,
+      "sha256": "d7562d2440e7efcb9566f3b26663595c5037c5758a7e2b4d6f0b9577d9f83ef9"
+    },
+    {
+      "file": "E:\\KamGame\\outputs\\Mimi\\wechat-test\\screens-2026-12-16T10-25-06-446Z\\02-launch-rating.jpg",
+      "width": 324,
+      "height": 701,
+      "sha256": "d1c2913453c8ed4381d2ca0d263ae652128ddc2d018b1fb2888d3d6d8911a654"
+    },
+    {
+      "file": "E:\\KamGame\\outputs\\Mimi\\wechat-test\\screens-2026-12-16T10-25-06-446Z\\03-launch-pressed.jpg",
+      "width": 324,
+      "height": 701,
+      "sha256": "74fe3929e39d3c768e39e1235999f34d7708dfa4accd09371e4d4704dd93196b"
+    },
+    {
+      "file": "E:\\KamGame\\outputs\\Mimi\\wechat-test\\screens-2026-12-16T10-25-06-446Z\\04-home-after-launch.jpg",
+      "width": 324,
+      "height": 701,
+      "sha256": "01bc91b2b78513fd1375288dbf36bd24005d393aed3758d0c6a3334d0fb55b52"
+    },
+    {
+      "file": "E:\\KamGame\\outputs\\Mimi\\wechat-test\\screens-2026-12-16T10-25-06-446Z\\05-home.jpg",
+      "width": 324,
+      "height": 701,
+      "sha256": "01bc91b2b78513fd1375288dbf36bd24005d393aed3758d0c6a3334d0fb55b52",
+      "duplicate": "home-after-launch"
+    },
+    {
+      "file": "E:\\KamGame\\outputs\\Mimi\\wechat-test\\screens-2026-12-16T10-25-06-446Z\\06-home-level-map.jpg",
+      "width": 324,
+      "height": 701,
+      "sha256": "01bc91b2b78513fd1375288dbf36bd24005d393aed3758d0c6a3334d0fb55b52",
+      "duplicate": "home"
+    },
+    {
+      "file": "E:\\KamGame\\outputs\\Mimi\\wechat-test\\screens-2026-12-16T10-25-06-446Z\\07-battle-start.jpg",
+      "width": 324,
+      "height": 701,
+      "sha256": "01bc91b2b78513fd1375288dbf36bd24005d393aed3758d0c6a3334d0fb55b52",
+      "duplicate": "home-level-map"
+    },
+    {
+      "file": "E:\\KamGame\\outputs\\Mimi\\wechat-test\\screens-2026-12-16T10-25-06-446Z\\08-ultimate-live-1.jpg",
+      "width": 324,
+      "height": 701,
+      "sha256": "01bc91b2b78513fd1375288dbf36bd24005d393aed3758d0c6a3334d0fb55b52",
+      "duplicate": "battle-start"
+    },
+    {
+      "file": "E:\\KamGame\\outputs\\Mimi\\wechat-test\\screens-2026-12-16T10-25-06-446Z\\09-ultimate-live-2.jpg",
+      "width": 324,
+      "height": 701,
+      "sha256": "886d77fb4b4491689f176bd1c8b7b41449a1a825fee1acbc06d3c13435f9103f"
+    },
+    {
+      "file": "E:\\KamGame\\outputs\\Mimi\\wechat-test\\screens-2026-12-16T10-25-06-446Z\\10-ultimate-live-3.jpg",
+      "width": 324,
+      "height": 701,
+      "sha256": "886d77fb4b4491689f176bd1c8b7b41449a1a825fee1acbc06d3c13435f9103f",
+      "duplicate": "ultimate-live-2"
+    },
+    {
+      "file": "E:\\KamGame\\outputs\\Mimi\\wechat-test\\screens-2026-12-16T10-25-06-446Z\\11-ultimate-live-4.jpg",
+      "width": 324,
+      "height": 701,
+      "sha256": "5c7ef789a94de05e199f6cfb68e51bd30eca72ef72d6e9937c176db74b75dc6b"
+    },
+    {
+      "file": "E:\\KamGame\\outputs\\Mimi\\wechat-test\\screens-2026-12-16T10-25-06-446Z\\12-paused.jpg",
+      "width": 324,
+      "height": 701,
+      "sha256": "548fa4faac5211328b02a94b8de43d123e68c6648fd9f8ce2b372db4108371d7"
+    },
+    {
+      "file": "E:\\KamGame\\outputs\\Mimi\\wechat-test\\screens-2026-12-16T10-25-06-446Z\\13-final-board.jpg",
+      "width": 324,
+      "height": 701,
+      "sha256": "1a7a9caceffa605b7468eddc0c5fee45da8183f7fc9be8989508b753f361e0cb"
+    }
+  ],
+  "perf": [
+    {
+      "cat": 0,
+      "stage": 0,
+      "name": "肉垫直拳",
+      "frames": 36,
+      "seconds": 0.72,
+      "fps": 50,
+      "avgFrameMs": 20.06,
+      "avgTickMs": 0.47,
+      "avgRenderMs": 1.42,
+      "avgUploadMs": 0.81,
+      "avgDtMs": 20.06,
+      "p95FrameMs": 19,
+      "maxFrameMs": 111,
+      "slowFrames": 1,
+      "jankFrames": 1
+    },
+    {
+      "cat": 0,
+      "stage": 1,
+      "name": "双爪撼地",
+      "frames": 58,
+      "seconds": 1.09,
+      "fps": 53,
+      "avgFrameMs": 18.72,
+      "avgTickMs": 0.03,
+      "avgRenderMs": 1.36,
+      "avgUploadMs": 0.34,
+      "avgDtMs": 18.72,
+      "p95FrameMs": 19,
+      "maxFrameMs": 101,
+      "slowFrames": 1,
+      "jankFrames": 1
+    },
+    {
+      "cat": 0,
+      "stage": 2,
+      "name": "火轮三撞",
+      "frames": 68,
+      "seconds": 1.27,
+      "fps": 54,
+      "avgFrameMs": 18.65,
+      "avgTickMs": 0.24,
+      "avgRenderMs": 1.41,
+      "avgUploadMs": 0.57,
+      "avgDtMs": 18.66,
+      "p95FrameMs": 19,
+      "maxFrameMs": 112,
+      "slowFrames": 1,
+      "jankFrames": 1
+    },
+    {
+      "cat": 0,
+      "stage": 3,
+      "name": "升龙坠击",
+      "frames": 80,
+      "seconds": 1.47,
+      "fps": 54,
+      "avgFrameMs": 18.35,
+      "avgTickMs": 0.19,
+      "avgRenderMs": 1.26,
+      "avgUploadMs": 0.5,
+      "avgDtMs": 18.35,
+      "p95FrameMs": 19,
+      "maxFrameMs": 99,
+      "slowFrames": 1,
+      "jankFrames": 1
+    },
+    {
+      "cat": 0,
+      "stage": 4,
+      "name": "大橘压顶",
+      "frames": 127,
+      "seconds": 2.3,
+      "fps": 55,
+      "avgFrameMs": 18.1,
+      "avgTickMs": 0.12,
+      "avgRenderMs": 1.53,
+      "avgUploadMs": 0.65,
+      "avgDtMs": 18.1,
+      "p95FrameMs": 19,
+      "maxFrameMs": 103,
+      "slowFrames": 2,
+      "jankFrames": 1
+    },
+    {
+      "cat": 1,
+      "stage": 0,
+      "name": "轻爪快拍",
+      "frames": 35,
+      "seconds": 0.69,
+      "fps": 51,
+      "avgFrameMs": 19.74,
+      "avgTickMs": 0.4,
+      "avgRenderMs": 1.29,
+      "avgUploadMs": 0.54,
+      "avgDtMs": 19.74,
+      "p95FrameMs": 19,
+      "maxFrameMs": 105,
+      "slowFrames": 1,
+      "jankFrames": 1
+    },
+    {
+      "cat": 1,
+      "stage": 1,
+      "name": "破空重扑",
+      "frames": 58,
+      "seconds": 1.08,
+      "fps": 54,
+      "avgFrameMs": 18.53,
+      "avgTickMs": 0.31,
+      "avgRenderMs": 1.4,
+      "avgUploadMs": 0.38,
+      "avgDtMs": 18.53,
+      "p95FrameMs": 19,
+      "maxFrameMs": 88,
+      "slowFrames": 1,
+      "jankFrames": 1
+    },
+    {
+      "cat": 1,
+      "stage": 2,
+      "name": "纸鱼三连",
+      "frames": 73,
+      "seconds": 1.35,
+      "fps": 54,
+      "avgFrameMs": 18.48,
+      "avgTickMs": 0.18,
+      "avgRenderMs": 1.59,
+      "avgUploadMs": 0.63,
+      "avgDtMs": 18.48,
+      "p95FrameMs": 19,
+      "maxFrameMs": 99,
+      "slowFrames": 2,
+      "jankFrames": 1
+    },
+    {
+      "cat": 1,
+      "stage": 3,
+      "name": "月影分身",
+      "frames": 88,
+      "seconds": 1.62,
+      "fps": 54,
+      "avgFrameMs": 18.35,
+      "avgTickMs": 0.24,
+      "avgRenderMs": 1.65,
+      "avgUploadMs": 0.66,
+      "avgDtMs": 18.35,
+      "p95FrameMs": 19,
+      "maxFrameMs": 100,
+      "slowFrames": 2,
+      "jankFrames": 1
+    },
+    {
+      "cat": 1,
+      "stage": 4,
+      "name": "星河神爪",
+      "frames": 128,
+      "seconds": 2.29,
+      "fps": 56,
+      "avgFrameMs": 17.86,
+      "avgTickMs": 0.03,
+      "avgRenderMs": 1.88,
+      "avgUploadMs": 0.54,
+      "avgDtMs": 17.86,
+      "p95FrameMs": 18,
+      "maxFrameMs": 99,
+      "slowFrames": 1,
+      "jankFrames": 1
+    },
+    {
+      "cat": 2,
+      "stage": 0,
+      "name": "喵喵发球",
+      "frames": 46,
+      "seconds": 0.89,
+      "fps": 52,
+      "avgFrameMs": 19.26,
+      "avgTickMs": 0.5,
+      "avgRenderMs": 1.24,
+      "avgUploadMs": 0.39,
+      "avgDtMs": 19.26,
+      "p95FrameMs": 19,
+      "maxFrameMs": 96,
+      "slowFrames": 2,
+      "jankFrames": 1
+    },
+    {
+      "cat": 2,
+      "stage": 1,
+      "name": "强力扣杀",
+      "frames": 72,
+      "seconds": 1.34,
+      "fps": 54,
+      "avgFrameMs": 18.6,
+      "avgTickMs": 0.04,
+      "avgRenderMs": 1.22,
+      "avgUploadMs": 0.58,
+      "avgDtMs": 18.6,
+      "p95FrameMs": 19,
+      "maxFrameMs": 107,
+      "slowFrames": 1,
+      "jankFrames": 1
+    },
+    {
+      "cat": 2,
+      "stage": 2,
+      "name": "弹射三连",
+      "frames": 77,
+      "seconds": 1.44,
+      "fps": 54,
+      "avgFrameMs": 18.64,
+      "avgTickMs": 0.16,
+      "avgRenderMs": 1.44,
+      "avgUploadMs": 0.48,
+      "avgDtMs": 18.64,
+      "p95FrameMs": 19,
+      "maxFrameMs": 106,
+      "slowFrames": 1,
+      "jankFrames": 1
+    },
+    {
+      "cat": 2,
+      "stage": 3,
+      "name": "闪电回旋",
+      "frames": 92,
+      "seconds": 1.67,
+      "fps": 55,
+      "avgFrameMs": 18.17,
+      "avgTickMs": 0.2,
+      "avgRenderMs": 1.6,
+      "avgUploadMs": 0.45,
+      "avgDtMs": 18.17,
+      "p95FrameMs": 19,
+      "maxFrameMs": 101,
+      "slowFrames": 1,
+      "jankFrames": 1
+    },
+    {
+      "cat": 2,
+      "stage": 4,
+      "name": "超级世界波",
+      "frames": 129,
+      "seconds": 2.32,
+      "fps": 56,
+      "avgFrameMs": 17.98,
+      "avgTickMs": 0.03,
+      "avgRenderMs": 1.4,
+      "avgUploadMs": 0.44,
+      "avgDtMs": 17.99,
+      "p95FrameMs": 19,
+      "maxFrameMs": 99,
+      "slowFrames": 1,
+      "jankFrames": 1
+    },
+    {
+      "cat": 3,
+      "stage": 0,
+      "name": "小熊出击",
+      "frames": 48,
+      "seconds": 0.91,
+      "fps": 53,
+      "avgFrameMs": 18.9,
+      "avgTickMs": 0.48,
+      "avgRenderMs": 1.33,
+      "avgUploadMs": 0.6,
+      "avgDtMs": 18.9,
+      "p95FrameMs": 19,
+      "maxFrameMs": 90,
+      "slowFrames": 2,
+      "jankFrames": 1
+    },
+    {
+      "cat": 3,
+      "stage": 1,
+      "name": "熊熊飞扑",
+      "frames": 79,
+      "seconds": 1.46,
+      "fps": 54,
+      "avgFrameMs": 18.43,
+      "avgTickMs": 0.14,
+      "avgRenderMs": 1.19,
+      "avgUploadMs": 0.53,
+      "avgDtMs": 18.43,
+      "p95FrameMs": 19,
+      "maxFrameMs": 106,
+      "slowFrames": 1,
+      "jankFrames": 1
+    },
+    {
+      "cat": 3,
+      "stage": 2,
+      "name": "玩偶连击",
+      "frames": 82,
+      "seconds": 1.51,
+      "fps": 54,
+      "avgFrameMs": 18.45,
+      "avgTickMs": 0.28,
+      "avgRenderMs": 1.44,
+      "avgUploadMs": 0.35,
+      "avgDtMs": 18.45,
+      "p95FrameMs": 19,
+      "maxFrameMs": 103,
+      "slowFrames": 2,
+      "jankFrames": 1
+    },
+    {
+      "cat": 3,
+      "stage": 3,
+      "name": "梦境游行",
+      "frames": 94,
+      "seconds": 1.71,
+      "fps": 55,
+      "avgFrameMs": 18.23,
+      "avgTickMs": 0.16,
+      "avgRenderMs": 1.43,
+      "avgUploadMs": 0.48,
+      "avgDtMs": 18.23,
+      "p95FrameMs": 19,
+      "maxFrameMs": 94,
+      "slowFrames": 1,
+      "jankFrames": 1
+    },
+    {
+      "cat": 3,
+      "stage": 4,
+      "name": "巨熊抱抱",
+      "frames": 140,
+      "seconds": 2.51,
+      "fps": 56,
+      "avgFrameMs": 17.9,
+      "avgTickMs": 0.04,
+      "avgRenderMs": 1.34,
+      "avgUploadMs": 0.56,
+      "avgDtMs": 17.9,
+      "p95FrameMs": 19,
+      "maxFrameMs": 109,
+      "slowFrames": 2,
+      "jankFrames": 1
+    }
+  ],
+  "attacks": [
+    {
+      "cat": 0,
+      "stage": 0,
+      "name": "肉垫直拳",
+      "perf": {
+        "frames": 36,
+        "seconds": 0.72,
+        "fps": 50,
+        "avgFrameMs": 20.06,
+        "avgTickMs": 0.47,
+        "avgRenderMs": 1.42,
+        "avgUploadMs": 0.81,
+        "avgDtMs": 20.06,
+        "p95FrameMs": 19,
+        "maxFrameMs": 111,
+        "slowFrames": 1,
+        "jankFrames": 1
+      },
+      "hits": [
+        {
+          "expected": 225,
+          "actual": 230,
+          "hpBefore": 36,
+          "damage": 3
+        }
+      ],
+      "overflow": false
+    },
+    {
+      "cat": 0,
+      "stage": 1,
+      "name": "双爪撼地",
+      "perf": {
+        "frames": 58,
+        "seconds": 1.09,
+        "fps": 53,
+        "avgFrameMs": 18.72,
+        "avgTickMs": 0.03,
+        "avgRenderMs": 1.36,
+        "avgUploadMs": 0.34,
+        "avgDtMs": 18.72,
+        "p95FrameMs": 19,
+        "maxFrameMs": 101,
+        "slowFrames": 1,
+        "jankFrames": 1
+      },
+      "hits": [
+        {
+          "expected": 465,
+          "actual": 469,
+          "hpBefore": 36,
+          "damage": 10
+        }
+      ],
+      "overflow": false
+    },
+    {
+      "cat": 0,
+      "stage": 2,
+      "name": "火轮三撞",
+      "perf": {
+        "frames": 68,
+        "seconds": 1.27,
+        "fps": 54,
+        "avgFrameMs": 18.65,
+        "avgTickMs": 0.24,
+        "avgRenderMs": 1.41,
+        "avgUploadMs": 0.57,
+        "avgDtMs": 18.66,
+        "p95FrameMs": 19,
+        "maxFrameMs": 112,
+        "slowFrames": 1,
+        "jankFrames": 1
+      },
+      "hits": [
+        {
+          "expected": 347,
+          "actual": 348,
+          "hpBefore": 36,
+          "damage": 4
+        },
+        {
+          "expected": 574,
+          "actual": 590,
+          "hpBefore": 32,
+          "damage": 5
+        },
+        {
+          "expected": 826,
+          "actual": 829,
+          "hpBefore": 27,
+          "damage": 5
+        }
+      ],
+      "overflow": false
+    },
+    {
+      "cat": 0,
+      "stage": 3,
+      "name": "升龙坠击",
+      "perf": {
+        "frames": 80,
+        "seconds": 1.47,
+        "fps": 54,
+        "avgFrameMs": 18.35,
+        "avgTickMs": 0.19,
+        "avgRenderMs": 1.26,
+        "avgUploadMs": 0.5,
+        "avgDtMs": 18.35,
+        "p95FrameMs": 19,
+        "maxFrameMs": 99,
+        "slowFrames": 1,
+        "jankFrames": 1
+      },
+      "hits": [
+        {
+          "expected": 382,
+          "actual": 385,
+          "hpBefore": 36,
+          "damage": 9
+        },
+        {
+          "expected": 956,
+          "actual": 972,
+          "hpBefore": 27,
+          "damage": 9
+        }
+      ],
+      "overflow": false
+    },
+    {
+      "cat": 0,
+      "stage": 4,
+      "name": "大橘压顶",
+      "perf": {
+        "frames": 127,
+        "seconds": 2.3,
+        "fps": 55,
+        "avgFrameMs": 18.1,
+        "avgTickMs": 0.12,
+        "avgRenderMs": 1.53,
+        "avgUploadMs": 0.65,
+        "avgDtMs": 18.1,
+        "p95FrameMs": 19,
+        "maxFrameMs": 103,
+        "slowFrames": 2,
+        "jankFrames": 1
+      },
+      "hits": [
+        {
+          "expected": 1530,
+          "actual": 1535,
+          "hpBefore": 36,
+          "damage": 24
+        }
+      ],
+      "overflow": false
+    },
+    {
+      "cat": 1,
+      "stage": 0,
+      "name": "轻爪快拍",
+      "perf": {
+        "frames": 35,
+        "seconds": 0.69,
+        "fps": 51,
+        "avgFrameMs": 19.74,
+        "avgTickMs": 0.4,
+        "avgRenderMs": 1.29,
+        "avgUploadMs": 0.54,
+        "avgDtMs": 19.74,
+        "p95FrameMs": 19,
+        "maxFrameMs": 105,
+        "slowFrames": 1,
+        "jankFrames": 1
+      },
+      "hits": [
+        {
+          "expected": 220,
+          "actual": 226,
+          "hpBefore": 36,
+          "damage": 3
+        }
+      ],
+      "overflow": false
+    },
+    {
+      "cat": 1,
+      "stage": 1,
+      "name": "破空重扑",
+      "perf": {
+        "frames": 58,
+        "seconds": 1.08,
+        "fps": 54,
+        "avgFrameMs": 18.53,
+        "avgTickMs": 0.31,
+        "avgRenderMs": 1.4,
+        "avgUploadMs": 0.38,
+        "avgDtMs": 18.53,
+        "p95FrameMs": 19,
+        "maxFrameMs": 88,
+        "slowFrames": 1,
+        "jankFrames": 1
+      },
+      "hits": [
+        {
+          "expected": 468,
+          "actual": 484,
+          "hpBefore": 36,
+          "damage": 10
+        }
+      ],
+      "overflow": false
+    },
+    {
+      "cat": 1,
+      "stage": 2,
+      "name": "纸鱼三连",
+      "perf": {
+        "frames": 73,
+        "seconds": 1.35,
+        "fps": 54,
+        "avgFrameMs": 18.48,
+        "avgTickMs": 0.18,
+        "avgRenderMs": 1.59,
+        "avgUploadMs": 0.63,
+        "avgDtMs": 18.48,
+        "p95FrameMs": 19,
+        "maxFrameMs": 99,
+        "slowFrames": 2,
+        "jankFrames": 1
+      },
+      "hits": [
+        {
+          "expected": 525,
+          "actual": 527,
+          "hpBefore": 36,
+          "damage": 4
+        },
+        {
+          "expected": 728,
+          "actual": 733,
+          "hpBefore": 32,
+          "damage": 5
+        },
+        {
+          "expected": 960,
+          "actual": 960,
+          "hpBefore": 27,
+          "damage": 5
+        }
+      ],
+      "overflow": false
+    },
+    {
+      "cat": 1,
+      "stage": 3,
+      "name": "月影分身",
+      "perf": {
+        "frames": 88,
+        "seconds": 1.62,
+        "fps": 54,
+        "avgFrameMs": 18.35,
+        "avgTickMs": 0.24,
+        "avgRenderMs": 1.65,
+        "avgUploadMs": 0.66,
+        "avgDtMs": 18.35,
+        "p95FrameMs": 19,
+        "maxFrameMs": 100,
+        "slowFrames": 2,
+        "jankFrames": 1
+      },
+      "hits": [
+        {
+          "expected": 467,
+          "actual": 470,
+          "hpBefore": 36,
+          "damage": 4
+        },
+        {
+          "expected": 693,
+          "actual": 701,
+          "hpBefore": 32,
+          "damage": 5
+        },
+        {
+          "expected": 910,
+          "actual": 921,
+          "hpBefore": 27,
+          "damage": 4
+        },
+        {
+          "expected": 1196,
+          "actual": 1203,
+          "hpBefore": 23,
+          "damage": 5
+        }
+      ],
+      "overflow": false
+    },
+    {
+      "cat": 1,
+      "stage": 4,
+      "name": "星河神爪",
+      "perf": {
+        "frames": 128,
+        "seconds": 2.29,
+        "fps": 56,
+        "avgFrameMs": 17.86,
+        "avgTickMs": 0.03,
+        "avgRenderMs": 1.88,
+        "avgUploadMs": 0.54,
+        "avgDtMs": 17.86,
+        "p95FrameMs": 18,
+        "maxFrameMs": 99,
+        "slowFrames": 1,
+        "jankFrames": 1
+      },
+      "hits": [
+        {
+          "expected": 1560,
+          "actual": 1571,
+          "hpBefore": 36,
+          "damage": 24
+        }
+      ],
+      "overflow": false
+    },
+    {
+      "cat": 2,
+      "stage": 0,
+      "name": "喵喵发球",
+      "perf": {
+        "frames": 46,
+        "seconds": 0.89,
+        "fps": 52,
+        "avgFrameMs": 19.26,
+        "avgTickMs": 0.5,
+        "avgRenderMs": 1.24,
+        "avgUploadMs": 0.39,
+        "avgDtMs": 19.26,
+        "p95FrameMs": 19,
+        "maxFrameMs": 96,
+        "slowFrames": 2,
+        "jankFrames": 1
+      },
+      "hits": [
+        {
+          "expected": 344,
+          "actual": 362,
+          "hpBefore": 36,
+          "damage": 3
+        }
+      ],
+      "overflow": false
+    },
+    {
+      "cat": 2,
+      "stage": 1,
+      "name": "强力扣杀",
+      "perf": {
+        "frames": 72,
+        "seconds": 1.34,
+        "fps": 54,
+        "avgFrameMs": 18.6,
+        "avgTickMs": 0.04,
+        "avgRenderMs": 1.22,
+        "avgUploadMs": 0.58,
+        "avgDtMs": 18.6,
+        "p95FrameMs": 19,
+        "maxFrameMs": 107,
+        "slowFrames": 1,
+        "jankFrames": 1
+      },
+      "hits": [
+        {
+          "expected": 645,
+          "actual": 645,
+          "hpBefore": 36,
+          "damage": 10
+        }
+      ],
+      "overflow": false
+    },
+    {
+      "cat": 2,
+      "stage": 2,
+      "name": "弹射三连",
+      "perf": {
+        "frames": 77,
+        "seconds": 1.44,
+        "fps": 54,
+        "avgFrameMs": 18.64,
+        "avgTickMs": 0.16,
+        "avgRenderMs": 1.44,
+        "avgUploadMs": 0.48,
+        "avgDtMs": 18.64,
+        "p95FrameMs": 19,
+        "maxFrameMs": 106,
+        "slowFrames": 1,
+        "jankFrames": 1
+      },
+      "hits": [
+        {
+          "expected": 355,
+          "actual": 371,
+          "hpBefore": 36,
+          "damage": 4
+        },
+        {
+          "expected": 673,
+          "actual": 684,
+          "hpBefore": 32,
+          "damage": 5
+        },
+        {
+          "expected": 991,
+          "actual": 997,
+          "hpBefore": 27,
+          "damage": 5
+        }
+      ],
+      "overflow": false
+    },
+    {
+      "cat": 2,
+      "stage": 3,
+      "name": "闪电回旋",
+      "perf": {
+        "frames": 92,
+        "seconds": 1.67,
+        "fps": 55,
+        "avgFrameMs": 18.17,
+        "avgTickMs": 0.2,
+        "avgRenderMs": 1.6,
+        "avgUploadMs": 0.45,
+        "avgDtMs": 18.17,
+        "p95FrameMs": 19,
+        "maxFrameMs": 101,
+        "slowFrames": 1,
+        "jankFrames": 1
+      },
+      "hits": [
+        {
+          "expected": 381,
+          "actual": 381,
+          "hpBefore": 36,
+          "damage": 4
+        },
+        {
+          "expected": 624,
+          "actual": 628,
+          "hpBefore": 32,
+          "damage": 5
+        },
+        {
+          "expected": 867,
+          "actual": 868,
+          "hpBefore": 27,
+          "damage": 4
+        },
+        {
+          "expected": 1190,
+          "actual": 1193,
+          "hpBefore": 23,
+          "damage": 5
+        }
+      ],
+      "overflow": false
+    },
+    {
+      "cat": 2,
+      "stage": 4,
+      "name": "超级世界波",
+      "perf": {
+        "frames": 129,
+        "seconds": 2.32,
+        "fps": 56,
+        "avgFrameMs": 17.98,
+        "avgTickMs": 0.03,
+        "avgRenderMs": 1.4,
+        "avgUploadMs": 0.44,
+        "avgDtMs": 17.99,
+        "p95FrameMs": 19,
+        "maxFrameMs": 99,
+        "slowFrames": 1,
+        "jankFrames": 1
+      },
+      "hits": [
+        {
+          "expected": 1560,
+          "actual": 1569,
+          "hpBefore": 36,
+          "damage": 24
+        }
+      ],
+      "overflow": false
+    },
+    {
+      "cat": 3,
+      "stage": 0,
+      "name": "小熊出击",
+      "perf": {
+        "frames": 48,
+        "seconds": 0.91,
+        "fps": 53,
+        "avgFrameMs": 18.9,
+        "avgTickMs": 0.48,
+        "avgRenderMs": 1.33,
+        "avgUploadMs": 0.6,
+        "avgDtMs": 18.9,
+        "p95FrameMs": 19,
+        "maxFrameMs": 90,
+        "slowFrames": 2,
+        "jankFrames": 1
+      },
+      "hits": [
+        {
+          "expected": 335,
+          "actual": 338,
+          "hpBefore": 36,
+          "damage": 3
+        }
+      ],
+      "overflow": false
+    },
+    {
+      "cat": 3,
+      "stage": 1,
+      "name": "熊熊飞扑",
+      "perf": {
+        "frames": 79,
+        "seconds": 1.46,
+        "fps": 54,
+        "avgFrameMs": 18.43,
+        "avgTickMs": 0.14,
+        "avgRenderMs": 1.19,
+        "avgUploadMs": 0.53,
+        "avgDtMs": 18.43,
+        "p95FrameMs": 19,
+        "maxFrameMs": 106,
+        "slowFrames": 1,
+        "jankFrames": 1
+      },
+      "hits": [
+        {
+          "expected": 645,
+          "actual": 660,
+          "hpBefore": 36,
+          "damage": 10
+        }
+      ],
+      "overflow": false
+    },
+    {
+      "cat": 3,
+      "stage": 2,
+      "name": "玩偶连击",
+      "perf": {
+        "frames": 82,
+        "seconds": 1.51,
+        "fps": 54,
+        "avgFrameMs": 18.45,
+        "avgTickMs": 0.28,
+        "avgRenderMs": 1.44,
+        "avgUploadMs": 0.35,
+        "avgDtMs": 18.45,
+        "p95FrameMs": 19,
+        "maxFrameMs": 103,
+        "slowFrames": 2,
+        "jankFrames": 1
+      },
+      "hits": [
+        {
+          "expected": 501,
+          "actual": 509,
+          "hpBefore": 36,
+          "damage": 4
+        },
+        {
+          "expected": 710,
+          "actual": 714,
+          "hpBefore": 32,
+          "damage": 5
+        },
+        {
+          "expected": 961,
+          "actual": 975,
+          "hpBefore": 27,
+          "damage": 5
+        }
+      ],
+      "overflow": false
+    },
+    {
+      "cat": 3,
+      "stage": 3,
+      "name": "梦境游行",
+      "perf": {
+        "frames": 94,
+        "seconds": 1.71,
+        "fps": 55,
+        "avgFrameMs": 18.23,
+        "avgTickMs": 0.16,
+        "avgRenderMs": 1.43,
+        "avgUploadMs": 0.48,
+        "avgDtMs": 18.23,
+        "p95FrameMs": 19,
+        "maxFrameMs": 94,
+        "slowFrames": 1,
+        "jankFrames": 1
+      },
+      "hits": [
+        {
+          "expected": 454,
+          "actual": 457,
+          "hpBefore": 36,
+          "damage": 4
+        },
+        {
+          "expected": 686,
+          "actual": 701,
+          "hpBefore": 32,
+          "damage": 5
+        },
+        {
+          "expected": 918,
+          "actual": 930,
+          "hpBefore": 27,
+          "damage": 4
+        },
+        {
+          "expected": 1150,
+          "actual": 1157,
+          "hpBefore": 23,
+          "damage": 5
+        }
+      ],
+      "overflow": false
+    },
+    {
+      "cat": 3,
+      "stage": 4,
+      "name": "巨熊抱抱",
+      "perf": {
+        "frames": 140,
+        "seconds": 2.51,
+        "fps": 56,
+        "avgFrameMs": 17.9,
+        "avgTickMs": 0.04,
+        "avgRenderMs": 1.34,
+        "avgUploadMs": 0.56,
+        "avgDtMs": 17.9,
+        "p95FrameMs": 19,
+        "maxFrameMs": 109,
+        "slowFrames": 2,
+        "jankFrames": 1
+      },
+      "hits": [
+        {
+          "expected": 1550,
+          "actual": 1553,
+          "hpBefore": 36,
+          "damage": 24
+        }
+      ],
+      "overflow": false
+    }
+  ],
+  "warnings": [
+    {
+      "name": "home",
+      "duplicate": "home-after-launch",
+      "file": "E:\\KamGame\\outputs\\Mimi\\wechat-test\\screens-2026-12-16T10-25-06-446Z\\05-home.jpg",
+      "reason": "DevTools returned a cached frame after three attempts"
+    },
+    {
+      "name": "home-level-map",
+      "duplicate": "home",
+      "file": "E:\\KamGame\\outputs\\Mimi\\wechat-test\\screens-2026-12-16T10-25-06-446Z\\06-home-level-map.jpg",
+      "reason": "DevTools returned a cached frame after three attempts"
+    },
+    {
+      "name": "battle-start",
+      "duplicate": "home-level-map",
+      "file": "E:\\KamGame\\outputs\\Mimi\\wechat-test\\screens-2026-12-16T10-25-06-446Z\\07-battle-start.jpg",
+      "reason": "DevTools returned a cached frame after three attempts"
+    },
+    {
+      "name": "ultimate-live-1",
+      "duplicate": "battle-start",
+      "file": "E:\\KamGame\\outputs\\Mimi\\wechat-test\\screens-2026-12-16T10-25-06-446Z\\08-ultimate-live-1.jpg",
+      "reason": "DevTools returned a cached frame after three attempts"
+    },
+    {
+      "name": "ultimate-live-3",
+      "duplicate": "ultimate-live-2",
+      "file": "E:\\KamGame\\outputs\\Mimi\\wechat-test\\screens-2026-12-16T10-25-06-446Z\\10-ultimate-live-3.jpg",
+      "reason": "DevTools returned a cached frame after three attempts"
+    }
+  ],
+  "boot": {
+    "bootMs": 1616,
+    "env": "develop",
+    "screen": [
+      390,
+      844
+    ],
+    "font": "\"MimiRoundedSubset\", KaiTi, STKaiti, \"Microsoft YaHei\", sans-serif"
+  },
+  "summary": {
+    "attacks": 20,
+    "shots": 13,
+    "failures": 0,
+    "warnings": 5,
+    "fpsRange": [
+      50,
+      56
+    ],
+    "slowestAttack": {
+      "name": "火轮三撞",
+      "maxFrameMs": 112,
+      "p95": 19,
+      "jankFrames": 1
+    },
+    "lowestFpsAttack": {
+      "name": "肉垫直拳",
+      "fps": 50
+    },
+    "finish": "2026-12-16T10:33:14.295Z"
+  },
+  "finishedAt": "2026-12-16T10:33:14.295Z"
+}

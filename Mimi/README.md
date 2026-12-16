@@ -1,5 +1,13 @@
 # 喵了个咪 · 四猫出击
 
+**构建期发布开关与诊断隔离 · 2026-12-16** 微信提交审核默认使用开发版（`envVersion=develop`），因此提审包不能靠环境判断关闭诊断。现在分两个构建变体：`npm run build:wechat` = 开发/体验构建（诊断开启，产物 `build/wechatgame`）；`npm run release:wechat` = 提审/发布构建（构建期关闭诊断，产物 **`build/wechatgame-release`**，自动静态审计）。提审/上传审核只使用 `build/wechatgame-release`，不要误传 `build/wechatgame`；原理、命令与验证见[构建变体说明](docs/wechat/build-variants.md)与[证据](docs/wechat/evidence/build-variants-2026-12-16/README.md)。已随 0.6.0 开发版上传（2026-12-16）；未提审、未发布。
+
+**音乐与音效 · 2026-12-16 本地实装**　[维护手册](docs/design/audio.md) · [59 项选音清单](audio/manifest.json) · [主线试玩](preview/FourPaws.html) · [四猫音画调试](preview/ClearFeedback.html)。首次触摸后播放，沿用小院齿轮与对局喇叭的总开关。运行 `npm run test:audio` 验证母带、时序和浏览器音频输出。已随 0.6.0 开发版上传（2026-12-16）。
+
+**独立启动页「奶油棋盘」· 2026-12-16 本地实装（已随 0.6.0 开发版上传）**　冷启动先进入独立启动页，点击木牌「开始游戏」只进入现有小院，再由小院开始关卡；8+ 标识可打开适龄说明。原生 `assets/art/launch/LaunchView.prefab`（21 节点：奶油棋盘背景、艺术字标题、四猫、金鱼、双态木牌、三行忠告 Label、CADPA 8+ 与弹窗）由 [LaunchView.ts](assets/scripts/LaunchView.ts) 驱动，浏览器主线走共用状态机的 Canvas 兼容路径；布局见 [LaunchLayout.ts](assets/scripts/LaunchLayout.ts)，文案见 [LaunchCopy.ts](assets/scripts/LaunchCopy.ts)，流程接入 [App.ts](assets/scripts/App.ts) / [FourPaws.ts](assets/scripts/FourPaws.ts) / [browser.ts](tools/browser.ts)。运行时 7 张图（art 分包合计 94 图），非 CADPA 用 pngquant 压缩，CADPA 原字节不改；字体扩至 461/461、129,852 B。实现与限制见[启动页说明](docs/ui/launch-board.md)，模拟器/浏览器证据与设计并排见[证据目录](docs/wechat/evidence/launch-board-2026-12-16/README.md)。**8+ 弹窗正文仍为待核准配置（`approved:false`），发布前必须核对替换**；未提审、未发布，真机未验收。
+
+**枫林小径首页与 20 关战斗 UI · 2026-12-16 本地实装（已随 0.6.0 开发版上传）**　按[实装交接](docs/ui/maple-cocos-handoff.md)把首页「C · 枫林小径」和二十关主线战斗改成 Cocos 原生 UI：`assets/art/maple/HomeView.prefab`、`assets/art/maple/BattleHUD.prefab`，由 [MapleHomeView.ts](assets/scripts/MapleHomeView.ts)、[MapleBattleHUD.ts](assets/scripts/MapleBattleHUD.ts) 驱动，接入真实 `Levels / Session / LevelRun` 数据；浏览器离线试玩仍走共享会话的 Canvas 兼容路径。新增 60 张烘焙 UI 图（接入启动页后 art 分包共 94 张），字体子集扩到 409/409、113,148 B（当前 461/461、129,852 B）。实现说明见[枫林小径 UI](docs/ui/maple-ui.md)，模拟器证据与画面对照见[证据目录](docs/wechat/evidence/maple-ui-2026-12-16/README.md)。未提审、未发布，真机未验收。
+
 本目录是「喵了个咪 · 四猫出击」的 **Cocos Creator 3.8.8 + TypeScript** 工程，目标平台为**微信小游戏**，同时保留浏览器离线试玩与快速开发预览。
 
 > 新会话先读下方「本地开发交接」和 [AGENTS.md](AGENTS.md)；协作 harness、任务卡与验证矩阵从 [docs/harness/README.md](docs/harness/README.md) 进入。[迁移记录](docs/wechat/migration-handoff.md)保留最初的工程接入过程与微信平台注意事项。
@@ -8,9 +16,23 @@
 
 ## 本地开发交接
 
+**10+ 全屏终极 HUD 遮挡修复 · 2026-12-16（本地）** 四只猫的第五档（10+，k=4）全屏终极播放期间，原生 `BattleHUD`（顶部栏/目标区/四道具/提示条）整体隐藏，Canvas 路径同步不绘制 HUD 并屏蔽 HUD 命中；终极结束后按原规则恢复。修复 `Game.ts` / `FourPaws.ts` / `MapleUI.ts` 的共享 `ultimate` 判定，未改终极内容、时长、伤害/节奏、关卡或音频；新增 `tests/maple-ultimate.cjs` 与 host 回归。四猫模拟器截图、浏览器截图和全部验证见[终极 HUD 证据](docs/wechat/evidence/ultimate-hud-2026-12-16/README.md)与[修复计划](docs/plans/active/2026-12-16-ultimate-hud-layering.md)；真机未验证。
+
+**1.0 首页占位入口清理 · 2026-12-16（本地）** 首版纯单机、20 关主线，无登录/排行/广告/内购/体力/衣橱。浏览器 Canvas 与 Cocos 原生首页同步移除体力、猫爪币、水晶鱼、礼盒、猫咪、衣橱、商店入口和 `18/30`、`2,680`、`120` 样例值，以及“样例/暂未开放”提示与点击动作；顶端只保留设置，底栏只保留居中的「关卡」。主按钮、关卡选择、设置、双猫点击、进度存档保留；素材文件保留供 1.1 接入真实系统，不设运行时远程开关。实现与验证见[小院首页](docs/ui/home/README.md)、[枫林小径 UI](docs/ui/maple-ui.md) 和[首页清理证据](docs/wechat/evidence/home-cleanup-2026-12-16/README.md)。
+
+**暹罗猫 D · 2026-12-16**　[午后小憩互动页](docs/ui/siamese-v2/day/index.html)把已认可的 B4 慢走和第一轮趴下、小憩、点醒、伸懒腰接成 16 秒循环。[动图](docs/ui/siamese-v2/day/day.webp) · [视频](docs/ui/siamese-v2/day/day.mp4) · [衔接和复测记录](docs/ui/siamese-v2/day/README.md)。默认蓝披风，独立浏览器样件，待确认观感。
+
+**暹罗猫 B4 · 2026-12-16**　[披风、金扣和腹部随动](docs/ui/siamese-v2/follow/index.html)可独立调试三项效果，与 B1 同帧对比。[动图](docs/ui/siamese-v2/follow/cape-compare.webp) · [原速与半速视频](docs/ui/siamese-v2/follow/cape.mp4) · [复测记录](docs/ui/siamese-v2/follow/README.md)。独立本地样件，B2 位移与 B3 奔跑暂缓。
+
+**暹罗猫 B1 · 2026-12-16**　[原地慢走](docs/ui/siamese-v2/walk/index.html)默认眨眼动耳，支持点按和稳定视线同步对比，保留初版与旧点头。复用第一轮眼睑、动耳时间轨、A 的 15 个透明部件及七段尾巴。[半速近景对比](docs/ui/siamese-v2/walk/face-compare.webp) · [原速与半速视频](docs/ui/siamese-v2/walk/face.mp4) · [动作说明及复测](docs/ui/siamese-v2/walk/README.md)。已认可，作为 B4 对照基线。
+
+**暹罗猫第二轮 A · 2026-12-16**　[分层小院](docs/ui/siamese-v2/index.html)可原位对照第一轮站姿、拆看 15 个透明部件、穿脱披风、镜像点耳及试动四肢。见[对照图](docs/ui/siamese-v2/comparison.png)与[制作及复测记录](docs/ui/siamese-v2/README.md)。A 已通过用户验收，未接正式首页或微信包。
+
 **胜利结算弹窗 · 2026-12-15（已随 0.5.0 上传）** 主线和波次预览使用共享的居中结算弹窗：按最后一击的猫显示完整立绘、胜利、关卡目标、剩余步数、十朵桃花，以及返回和下一波/下一关。约 1 秒内弹入，0.9 秒后接受点击，点击空白不关闭，结算期间棋盘与道具输入锁定。主线「返回」经 App 回到猫咪小院；二十关独立验证页只发出宿主返回请求；「全部通关」标题未单独制作，关卡进度与解锁已接入主线。实现与回归见 [胜利结算弹窗](docs/ui/victory.md)、[Victory.ts](assets/scripts/Victory.ts) 和 [tests/victory.cjs](tests/victory.cjs)；`npm test`、`npm run test:levels`、`npm run test:archive`（29/29）、0.5.0 微信构建与静态审计通过。
 
-**小院首页与 20 关主线 · 2026-12-15（已随 0.5.0 上传）** 浏览器和微信都先进入小院：采用 [D 猫爪小院](docs/ui/home-garden/home-d.png) 的按钮质感、[E 枫糖手账](docs/ui/home-garden/home-e.png) 的手绘图标和双猫。主按钮从当前存档关开始 20 关主线；通关解锁下一关并更新当前关，结算「下一关」按钮和 4 秒自动进入都能前进；暂停卡「回小院」和结算「返回」回到小院。底栏「关卡」打开 20 关选择，仅已解锁关卡可进；当前解锁/通关/当前关保存在本地 `mimi.levels`。波次模式和自由切关验证页保留为开发预览。体力、猫爪币、水晶鱼、礼盒、猫咪、衣橱和商店仍是样例或轻提示，设置接真实音效。实现和测试见 [小院首页](docs/ui/home/README.md)、[LevelProgress.ts](assets/scripts/LevelProgress.ts)、[LevelView.ts](assets/scripts/LevelView.ts)、[App.ts](assets/scripts/App.ts)、[Home.ts](assets/scripts/Home.ts)、[tests/home.cjs](tests/home.cjs) 与 [tests/progression.cjs](tests/progression.cjs)。发布时按“速度优先”只跑了 `npm run typecheck`、主线浏览器冒烟和 `npm run release:wechat`；发布后已补测：`npm test`、`npm run test:levels`、`npm run test:archive`、`npm run art:verify` 全过，微信主线专项 30 项 0 失败、完整模拟器 121 项 0 失败（仅有截图缓存警告），见[微信测试报告](docs/wechat/wechat-test-report.md)与[主线模拟器证据](docs/wechat/evidence/mainline-sim-2026-12-15/README.md)。**0.5.0 开发版已上传成功**（管理员确认，回执 `outputs/Mimi/upload/upload-0.5.0.json`）。
+**小院首页与 20 关主线 · 2026-12-15（已随 0.5.0 上传）** 浏览器和微信都先进入小院：采用 [D 猫爪小院](docs/ui/home-garden/home-d.png) 的按钮质感、[E 枫糖手账](docs/ui/home-garden/home-e.png) 的手绘图标和双猫。主按钮从当前存档关开始 20 关主线；通关解锁下一关并更新当前关，结算「下一关」按钮和 4 秒自动进入都能前进；暂停卡「回小院」和结算「返回」回到小院。底栏「关卡」打开 20 关选择，仅已解锁关卡可进；当前解锁/通关/当前关保存在本地 `mimi.levels`。波次模式和自由切关验证页保留为开发预览。体力、猫爪币、水晶鱼、礼盒、猫咪、衣橱和商店仍是样例或轻提示，设置接真实音效（**以上为 0.5.0 状态；1.0 已移除这些占位入口和样例值**）。实现和测试见 [小院首页](docs/ui/home/README.md)、[LevelProgress.ts](assets/scripts/LevelProgress.ts)、[LevelView.ts](assets/scripts/LevelView.ts)、[App.ts](assets/scripts/App.ts)、[Home.ts](assets/scripts/Home.ts)、[tests/home.cjs](tests/home.cjs) 与 [tests/progression.cjs](tests/progression.cjs)。发布时按“速度优先”只跑了 `npm run typecheck`、主线浏览器冒烟和 `npm run release:wechat`；发布后已补测：`npm test`、`npm run test:levels`、`npm run test:archive`、`npm run art:verify` 全过，微信主线专项 30 项 0 失败、完整模拟器 121 项 0 失败（仅有截图缓存警告），见[微信测试报告](docs/wechat/wechat-test-report.md)与[主线模拟器证据](docs/wechat/evidence/mainline-sim-2026-12-15/README.md)。**0.5.0 开发版已上传成功**（管理员确认，回执 `outputs/Mimi/upload/upload-0.5.0.json`）。
+
+> 2026-12-16 起，Cocos/微信正式运行改为上方的枫林小径原生首页与战斗 HUD；`Home.ts` 的 Canvas 首页只保留给浏览器与归档兼容路径，`HomeLayout.ts` 仍是两端的尺寸/触摸依据。
 
 **全游戏字体切换为猫啃糖圆体 · 2026-12-15（已随 0.4.3 开发版上传）** 微信/浏览器字体从 LXGW 文楷改为 [assets-wechat/fonts/mimi-rounded-subset.ttf](assets-wechat/fonts/mimi-rounded-subset.ttf)（MaoKen TangYuan 子集，family `MimiRoundedSubset`，动态文字 normal 字重，74,020 B，280/280；源字体缺的 `·` `½` `−` 从 LXGW 子集合并，构建随包复制 `LICENSE-MaoKenTangYuan.txt` 与 `OFL-LXGWWenKai.txt`）。主界面分数/道具次数（原 Arial）、浏览器预览、二十关页和 `assets/art/garden.png` 内烘焙的工具名/「胜利」/「下一波」同步改为该字体（图集文字 `font-weight:700` 合成加粗）。`tools/font-coverage.cjs` 从 `docs/ui/concepts/garden.html` 与 `garden-meters.js` 提取烘焙文案，把此前漏扫的 6 个字（乱/锤/消/列/胜/利）纳入子集，修复图集标签混入回退字体导致的字号/字形不一致；`tests/session.cjs` 增加覆盖回归；`#studio-archive` 归档模式保留系统字体，`npm run test:archive` 29/29 仍通过。验证：`npm test`（20 项 Node 用例）、`npm run test:archive`、`npm run test:levels`、`npm run build:wechat && npm run test:build`（主包 1.81 MiB / art 8.64 MiB / 总包 10.46 MiB，审计 22 项）、`npm run art:verify` 均通过；较早构建的 `npm run test:wechat -- --garden-only` 19 项全过（`mimi.diag.font` 为 `MimiRoundedSubset`），0.4.3 构建（含本字体）完整 `npm run test:wechat` **118 项 0 失败**（报告 `outputs/Mimi/wechat-test/report-2026-12-15T11-58-32-633Z.json`）。**0.4.3 开发版已于 20:05 上传成功**（管理员确认，`outputs/Mimi/upload/upload-0.4.3.json`；上传描述含「猫啃糖圆体」，并行会话的暹罗 4–5 背景/动画等改动一并保留；主包 1,896,084 B / art 9,067,206 B / 总包 10,963,290 B）。Cocos 加载页 Label 仍为引擎默认字体；真机未验收。
 
@@ -60,19 +82,24 @@
 | 浏览器离线试玩 | `npm run preview` 后打开 [preview/FourPaws.html](preview/FourPaws.html)（本地生成） |
 | 主玩法截图 | `npm run preview:garden` 后打开 [实装画面](preview/garden/mid.png) |
 | 一键浏览器测试 | `npm test` |
+| 启动页专项（含静态/并排截图） | `npm run test:launch`（预览 + `node tests/launch.cjs --shots`） |
 | 二十关验证版 / 回归 | `npm run preview:levels` / `npm run test:levels`（主线已使用；独立页仍可自由切关） |
 | 消除反馈调试 / 回归 | `npm run preview:clear` / `npm run test:clear`（调试页不进微信包） |
-| 微信小游戏构建 | `npm run build:wechat` → `build/wechatgame` |
+| 微信开发/体验构建（诊断开启） | `npm run build:wechat` → `build/wechatgame` |
+| 微信提审/发布构建（诊断关闭）+ 审计 | `npm run release:wechat` → `build/wechatgame-release` |
+| 提审构建静态审计 | `npm run test:build:release` |
+| 提审构建模拟器 develop 环境检查 | `npm run test:wechat:release` |
 | 打开微信开发者工具模拟器 | `npm run open:wechat` |
-| 微信模拟器自动化回归 | `npm run test:wechat` |
+| 微信开发构建模拟器自动化回归 | `npm run test:wechat` |
 | 手机预览（推送/二维码） | `npm run preview:phone` / `npm run preview:qr` |
 | 上传开发体验版 | `npm run upload:experience`（需用户确认） |
-| 完整发布前构建+审计 | `npm run release:wechat` |
 | 版本号管理 | `npm run version:show` / `version:patch` / `version:minor` / `version:major` |
 
 首次检出后在本目录运行 `npm ci`（Node 24，依赖锁定在 `package-lock.json`）。浏览器测试需要本机 Chrome 或 Edge，也可用 `CHROME_PATH` 指定 Chromium。
 
 ## 微信开发版记录
+
+**微信开发版 0.6.0 · 2026-12-16** 在 0.5.0 基础上加入枫林小径原生首页与 20 关战斗 UI、独立启动页、首页占位清理、59 项音频、10+ 终极 HUD 遮挡修复与构建期发布开关；源状态 94 张素材、字体 461/461（129,852 B）。完整开发构建回归 162 项 0 失败 0 警告，提审变体静态审计与 DevTools `develop` 环境无诊断检查 11/11 通过；主包 1.97 MiB / art 分包 11.44 MiB / 总包 20.54 MiB。**0.6.0 已上传微信开发版**（管理员确认，`execution_success`；回执 `outputs/Mimi/upload/upload-0.6.0.json`；上传体积 21,511,554 B）；未设置体验版、未提审、未公开发布。发布后简单回归：`npm run test:build` 与 `tests/build-variant.cjs` + `tests/host.cjs` 通过；DevTools `--garden-only` 两次因 `automation_evaluate` 超时未完成（自动化桥问题）。
 
 **微信开发版 0.5.0 · 2026-12-15** 在 0.4.3 基础上加入小院首页、胜利结算弹窗与 **20 关主线**（逐关解锁、当前关存档、首页动态关号、关卡选择、通关后自动下一关、暂停/结算回小院；波次与自由切关保留为开发预览）。素材增至 **27 张**（新增 `levelPieces`），字体子集扩到 **404/404、111,840 B**；主线浏览器冒烟通过（首页→第 1 关→通关→进度 2→自动下一关→暂停回小院→关卡选择→第 2 关），`npm run typecheck` 与 `npm run release:wechat` 通过。主包 1.89 MiB / art 分包 9.26 MiB / 总包 11.15 MiB。发布后补测：`npm test`、`npm run test:levels`、`npm run test:archive`、`npm run art:verify` 全过；微信主线专项 30 项 0 失败、完整模拟器 121 项 0 失败（3 条截图缓存警告；四猫×20 招 51–56 FPS），见[微信测试报告](docs/wechat/wechat-test-report.md)。**0.5.0 已于 21:18 上传微信开发版**（管理员确认，`execution_success`；回执 `outputs/Mimi/upload/upload-0.5.0.json`；主包 1,956,403 B / art 9,713,021 B / 总包 11,669,424 B）；未设置体验版、未提审、未公开发布。
 
@@ -108,13 +135,18 @@
 | [Game.ts](assets/scripts/Game.ts) | 连接对局与待机、界面和 Canvas 2D 绘制 |
 | [Victory.ts](assets/scripts/Victory.ts) | 普通庭院与二十关验证页共用的胜利结算弹窗、时间轴和按钮命中区 |
 | [HomeLayout.ts](assets/scripts/HomeLayout.ts) · [Home.ts](assets/scripts/Home.ts) | 小院安全区、双猫待机/点按、入口提示和缓存首页图层绘制 |
-| [App.ts](assets/scripts/App.ts) | 小院与战斗的切换、暂停回小院出口，以及胜利弹窗的宿主返回接线 |
+| [MapleLayout.ts](assets/scripts/MapleLayout.ts) · [MapleUI.ts](assets/scripts/MapleUI.ts) · [LevelHints.ts](assets/scripts/LevelHints.ts) | 390×844 枫林页面坐标/触摸换算、五种目标与道具的纯数据模型、关卡提示 |
+| [MapleHomeView.ts](assets/scripts/MapleHomeView.ts) · [MapleBattleHUD.ts](assets/scripts/MapleBattleHUD.ts) · [MapleCanvasHud.ts](assets/scripts/MapleCanvasHud.ts) | 原生首页和战斗 HUD 控制器；浏览器 Canvas 兼容 HUD |
+| [assets/art/maple/](assets/art/maple/) | 60 张枫林 UI 烘焙图、子集字体与可由 Creator 编辑的 `HomeView.prefab` / `BattleHUD.prefab`；生成工具 `tools/maple-ui-art.cjs`、`tools/maple-ui-prefab.cjs` |
+| [LaunchLayout.ts](assets/scripts/LaunchLayout.ts) · [LaunchUI.ts](assets/scripts/LaunchUI.ts) · [LaunchView.ts](assets/scripts/LaunchView.ts) · [LaunchCopy.ts](assets/scripts/LaunchCopy.ts) | 启动页 390×844/短屏兜底布局、共用按下/弹窗状态机与 Canvas 兼容绘制、原生 Prefab 视觉镜像、忠告与 8+ 待核文案 |
+| [assets/art/launch/](assets/art/launch/) | 7 张启动页运行时分层图、`LaunchView.prefab`；生成工具 `tools/launch-ui-art.cjs`、`tools/launch-ui-prefab.cjs`；源图与 CADPA 存档在 `docs/ui/launch-board/source/` |
+| [App.ts](assets/scripts/App.ts) | 启动页 → 小院 → 战斗的流程状态、启动期音频/战斗静默与 320ms 防双击保护、暂停回小院出口，以及胜利弹窗的宿主返回接线 |
 | [Board.ts](assets/scripts/Board.ts) · [Catalog.ts](assets/scripts/Catalog.ts) | 9×9 连通块/掉落/随机种子/档位伤害；四猫 20 招名称、命中时刻与总时长 |
 | [SunAndMoon.ts](assets/scripts/SunAndMoon.ts) · [BallAndBear.ts](assets/scripts/BallAndBear.ts) | 四猫动作与特效、全屏终极、随机待机 |
 | [Tail.ts](assets/scripts/Tail.ts) · [Drawing.ts](assets/scripts/Drawing.ts) | 尾巴分段/裁切/摆动；路径遮罩与兼容绘制（微信端强制回退 Path2D） |
 | [Platform.ts](assets/scripts/Platform.ts) · [Layout.ts](assets/scripts/Layout.ts) · [Perf.ts](assets/scripts/Perf.ts) | 微信适配（存储/日志/更新/隐私/生命周期/音频）、安全区与胶囊布局、帧耗时采样 |
-| [Sound.ts](assets/scripts/Sound.ts) · [Art.ts](assets/scripts/Art.ts) | WebAudio 合成音效；27 张素材 key |
-| [assets/art/](assets/art/) | 27 张原始运行 PNG（保持原尺寸与坐标；未把压缩版写回源素材） |
+| [Sound.ts](assets/scripts/Sound.ts) · [Art.ts](assets/scripts/Art.ts) | [AudioBank](assets/scripts/AudioBank.ts) 播放采样，[AudioCues](assets/scripts/AudioCues.ts) 对齐动作，振荡器回退；94 张素材 key（27 张原图 + 60 张枫林 UI + 7 张启动页） |
+| [assets/art/](assets/art/) · [assets/art/maple/](assets/art/maple/) · [assets/art/launch/](assets/art/launch/) | 27 张原始运行 PNG + 60 张枫林 UI Sprite PNG + 7 张启动页分层 PNG（保持原尺寸与坐标；CADPA 8+ 为原字节） |
 | [art.meta](assets/art.meta) | 文件夹配置为 Asset Bundle `art`，微信目标使用小游戏分包配置 `auto_art_subpackage` |
 | [settings/v2/packages/engine.json](settings/v2/packages/engine.json) | 2D 引擎裁剪（base/gfx-webgl/2d/ui/affine-transform/custom-pipeline） |
 | [settings/v2/packages/builder.json](settings/v2/packages/builder.json) | Bundle 配置模板 `auto_art_subpackage`（wechatgame → subpackage） |
@@ -130,6 +162,8 @@
 Session.ts（共享对局逻辑） → Game.ts（Canvas 2D 渲染）
    ↕ 运行时逐帧绘制，暂停时按需刷新（520×1024；微信 1x，浏览器 2x）
 FourPaws.ts（Cocos 组件）
+   ├─ art 分包预置 Prefab：HomeView（原生首页）/ BattleHUD（原生顶栏、目标、四道具）
+   ├─ MapleLayout / MapleUI → 页面安全区、目标状态与提示；HomeView/BattleHUD 组件镜像真实对局
    ├─ 离屏 Canvas 2D → Texture2D.uploadData → 全屏 Sprite（战斗、UI 和动态棋盘）
    ├─ NativeBoard.ts → 4 个共享 SpriteFrame → 81 个静止棋子
    ├─ art 分包（assetManager.loadBundle('art', …) → bundle.load(key, ImageAsset)）
@@ -140,9 +174,10 @@ FourPaws.ts（Cocos 组件）
 ```
 
 - 浏览器试玩与微信构建共用 `Game.ts` 等核心脚本；浏览器预览工具 `tools/preview.cjs` 不经过 Cocos，便于 `tests/compare-archive.cjs` 逐像素复核。
+- 主线首页与战斗 HUD 在 Cocos/微信中是 art 分包里的原生 Prefab 实例；首页和战斗的数值、提示与目标状态由 `Session / LevelRun` 结算后同步，UI 不重复计算或再扣血。浏览器 fallback 使用同一状态模型的 Canvas 绘制（`Home.ts`、`Game.ts`、`MapleCanvasHud.ts`）。模型与 Prefab 结构回归在 [tests/maple.cjs](tests/maple.cjs)。
 - 原始素材保留在 `assets/art`；`build:wechat` 在 Cocos 构建后调用 `tools/optimize-art.cjs`，用 `assets-wechat/art` 的 pngquant 版本替换 `subpackages/art/native/<uuid>.png`，源图不变。
 - **为什么继续用 Canvas 2D + 动态纹理**：暂停时只绘制一次遮罩，待机继续播放。每招性能独立记录，旧版模拟器滚动均值不能代表完整攻击。真机仍需确认；1x/1.5x/2x 带宽与降级方案见性能报告。
-- 微信发布构建（`envVersion=release`）不暴露 `inspect/debug/key/__MIMI__`，也不轮询测试命令；开发/体验环境启用诊断桥供自动化与真机排查。
+- 提审/发布构建（`npm run release:wechat`）在构建期替换为无诊断的 `Diagnostics` 模块，不暴露 `inspect/debug/key/__MIMI__`、不轮询测试命令、不写诊断存储，**与 `envVersion` 无关**（审核环境 `develop` 也关闭）；开发/体验构建（`npm run build:wechat`）保留诊断桥供自动化与真机排查。详见[构建变体说明](docs/wechat/build-variants.md)。
 
 ## 验证
 
@@ -150,7 +185,9 @@ FourPaws.ts（Cocos 组件）
 npm test                 # 类型检查 + 浏览器预览 + 触摸/20招/待机/场景/布局回归
 npm run test:archive     # 与归档原版逐像素复核 29 帧（需要本地 archive）
 npm run test:build       # 微信构建产物审计（体积/分包/配置/字体/Set-spread 守卫）
+npm run test:build:release # 提审构建静态审计（build/wechatgame-release）
 npm run test:wechat      # 微信开发者工具模拟器自动化回归（需要登录并已构建）
+npm run test:wechat:release # 提审构建在 DevTools develop 环境的无诊断运行检查
 npm run test:all         # 以上三组（不含归档对比）
 ```
 
@@ -158,9 +195,10 @@ npm run test:all         # 以上三组（不含归档对比）
 
 ## 微信构建与发布
 
-完整步骤、上线前检查、体验版上传、提审/发布与回滚见 [docs/wechat/release-runbook.md](docs/wechat/release-runbook.md)。
+完整步骤、上线前检查、体验版上传、提审/发布与回滚见 [docs/wechat/release-runbook.md](docs/wechat/release-runbook.md)；两个变体的原理、产物用途与验证见[构建变体说明](docs/wechat/build-variants.md)。
 
-- 构建：`npm run build:wechat`；产物 `build/wechatgame`（`project.config.json` 使用 `wx66cd1cd31cf399f8`，`game.json` 声明 `art` 分包）。
+- 开发/体验构建：`npm run build:wechat`；产物 `build/wechatgame`，诊断开启，供 `test:wechat` / 预览 / 体验版上传使用。
+- 提审/发布构建：`npm run release:wechat`；产物 **`build/wechatgame-release`**，诊断在构建期关闭，构建后自动审计。**上传审核只能用这个产物**，不能上传诊断开启的 `build/wechatgame`。两个产物均使用 `wx66cd1cd31cf399f8` 并在 `game.json` 声明 `art` 分包；构建标记、环境与步骤见[构建变体说明](docs/wechat/build-variants.md)。
 - 本机登录：`wechatide -c DeepSeek login --type window`（登录态过期时）。
 - 体验版上传：`npm run upload:experience`（上传后需在开发者工具/手机确认；正式提审与公开发布须先征得用户同意）。
 - 发布资料、类目/主体/备案/版号/隐私要求与需用户确认项见 [docs/wechat/compliance-and-release.md](docs/wechat/compliance-and-release.md)、[docs/wechat/materials-request.md](docs/wechat/materials-request.md)、[docs/wechat/release-assets-and-copy-drafts.md](docs/wechat/release-assets-and-copy-drafts.md)。

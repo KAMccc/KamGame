@@ -1,8 +1,8 @@
 # 微信小游戏上线准备手册（《喵了个咪 · 四猫出击》）
 
-更新：2026-12-15。本文是**执行手册**；法规依据与官方链接见 [compliance-and-release.md](compliance-and-release.md)，需用户确认/提供的资料见 [materials-request.md](materials-request.md)。
+更新：2026-12-16。本文是**执行手册**；法规依据与官方链接见 [compliance-and-release.md](compliance-and-release.md)，需用户确认/提供的资料见 [materials-request.md](materials-request.md)；两个构建变体见 [build-variants.md](build-variants.md)。
 
-> 当前状态（2026-12-15 20:05）：线上开发版为 **0.4.3**（猫啃糖圆体、普通猫可读头像、猫爪锤九宫格、暹罗猫 4–5 背景全幅覆盖、动画收招/待机缩放 P0、3/4 技能背景全幅覆盖修复）；上传前完整微信模拟器回归 0 失败。二十关验证版与怪物原型仍在本地独立目录。**未执行**：正式提交审核、公开发布、微信认证、备案、任何付费/账号主体变更。这些必须先得到用户明确同意。
+> 当前状态（2026-12-16）：最新开发版为 **0.6.0**（2026-12-16 上传，含枫林小径原生 UI、首页占位清理、独立启动页、59 项音频、10+ 终极 HUD 修复与构建期发布开关；未设体验版、未提审、未发布）；**微信认证已完成**；AppID 复用 `wx66cd1cd31cf399f8`、名称复用「喵了个喵咪呀」；首版单机、不做内购、后续可能接登录/排行；**未备案、无软著**。**构建期发布开关已实装并本地验证**（提审/发布构建 `build/wechatgame-release` 构建期关闭诊断）；**未执行**：正式提交审核、公开发布、任何付费/账号主体变更。这些必须先得到用户明确同意。
 
 ## 1. 当前状态与硬指标
 
@@ -39,25 +39,32 @@
 
 ```powershell
 cd E:\KamGame\Mimi
-npm run release:wechat      # 1) Cocos 构建 2) 字体/素材后处理 3) 体积审计
-npm run test:build          # 独立静态审计（可单独重跑）
+npm run build:wechat        # 开发/体验构建（诊断开启）→ build/wechatgame
+npm run test:build          # 开发/体验构建静态审计
+npm run test:wechat         # 开发构建模拟器自动化回归（约 5–10 分钟，需登录）
 npm test                    # 浏览器回归（类型/预览/触摸/20招/待机/场景/布局）
 npm run test:archive        # 可选：与归档原版逐像素复核（依赖本地 archive）
-npm run test:wechat         # 微信模拟器自动化回归（约 5–10 分钟，需登录）
+npm run release:wechat      # 提审/发布构建（诊断关闭）+ 静态审计 → build/wechatgame-release
+npm run test:build:release  # 提审构建静态审计（可单独重跑）
+npm run test:wechat:release # DevTools develop 环境下检查提审构建无诊断
 ```
 
 构建流程（`tools/build-wechat.cjs`）：
-1. 尝试关闭微信开发者工具中的旧项目窗口；清空 `build/wechatgame`。
-2. 调用 `CocosCreator.exe --project E:\KamGame\Mimi --build "configPath=E:/KamGame/Mimi/config/wechatgame.build.json"`（自动清除 `ELECTRON_RUN_AS_NODE`）。
+1. 尝试关闭微信开发者工具中的旧项目窗口；清空对应产物目录（开发/体验 `build/wechatgame`，提审/发布 `build/wechatgame-release`）。
+2. 开发/体验构建使用 `config/wechatgame.build.json`；提审/发布构建先把 `tools/variants/release/` 的 `BuildVariant.ts`/`Diagnostics.ts` 写入 `assets/scripts/`，删去诊断实现，再用生成的 `temp/builder-config/wechatgame-release.build.json`（`outputName=wechatgame-release`）调用 `CocosCreator.exe --project E:\KamGame\Mimi --build "configPath=..."`（自动清除 `ELECTRON_RUN_AS_NODE`）。构建结束（含失败）在 `finally` 中恢复开发源文件。
 3. 复制字体与两份 OFL 许可（`LICENSE-MaoKenTangYuan.txt`、`OFL-LXGWWenKai.txt`）到 `fonts/`。
 4. 运行 `tools/optimize-art.cjs` 用 `assets-wechat/art` 的 B 方案替换 `subpackages/art/native/<uuid>.png`（`pic` 保留原图；源图不动）。
-5. 规范化 `project.config.json` / `game.json`，核对 21 张图、字体、主包/总包限制，写 `outputs/Mimi/reports/build-*.json`。
+5. 规范化 `project.config.json` / `game.json`，核对 94 张图（27+60+7）、字体、主包/总包限制，核对诊断变体并写 `outputs/Mimi/reports/build-*.json` 与构建标记 `build/<outputName>.buildinfo.json`。
 
-产物：`build/wechatgame/`（不提交 Git）。关键文件：
+产物（不提交 Git）：
+- 开发/体验：`build/wechatgame/`（诊断开启；`open:wechat`、`test:wechat`、体验版上传使用）。
+- 提审/发布：**`build/wechatgame-release/`**（诊断在构建期关闭；**上传审核只能使用这个产物**）。
+
+关键文件：
 - `game.json`：`deviceOrientation: portrait`、`subpackages: [{name:"art", root:"subpackages/art/"}]`。
 - `project.config.json`：`compileType: game`、`appid: wx66cd1cd31cf399f8`、`libVersion: widelyUsed`。
-- `subpackages/art/`：22 张优化图；`assets/` 仅主包（internal/main）；`cocos-js/cc.js`；`fonts/mimi.ttf` + `LICENSE-MaoKenTangYuan.txt` + `OFL-LXGWWenKai.txt`。
-- 发布构建（`envVersion=release`）不暴露 `inspect/debug/key/__MIMI__`，不轮询测试命令；开发/体验环境启用诊断。
+- `subpackages/art/`：94 张优化图 + 59 个音频；`assets/` 仅主包（internal/main）；`cocos-js/cc.js`；`fonts/mimi.ttf` + `LICENSE-MaoKenTangYuan.txt` + `OFL-LXGWWenKai.txt`。
+- 提审/发布构建在构建期把 `Diagnostics` 替换为 no-op：即使 `envVersion=develop` 也不暴露 `inspect/debug/key/__MIMI__`、不轮询 `mimi.cmd`、不写 `mimi.diag`/`mimi.errors`/`mimi.trace`；开发/体验构建保留诊断。原理与证据见 [build-variants.md](build-variants.md)。
 
 ## 4. 手机预览与体验版
 
@@ -69,6 +76,7 @@ npm run upload:experience   # 上传开发体验版（版本号取 package.json�
 ```
 
 - `upload:experience` 只上传**开发体验版**，不等于提审或发布。上传后可在 MP 后台设为体验版（体验成员 15/30/60/90 人，按主体；体验版二维码约 7 天有效）。
+- `upload:experience` / `preview:phone` / `preview:qr` 使用开发/体验构建 `build/wechatgame`；**正式上传审核改用 `npm run release:wechat` 生成 `build/wechatgame-release`**，不要把 `build/wechatgame` 当提审包上传。上传审核前先跑 `npm run test:build:release`，并在 `develop` 环境跑 `npm run test:wechat:release` 或等价检查。
 - 2026-12-15 实测：`npm run upload:experience` 返回 `pending` + taskId，管理员在微信/开发者工具确认后 `polling_task_result` 返回 `status=success / execution_success`。0.4.3 上传体积 10,963,290 B（主包 1,896,084 B、art 分包 9,067,206 B）；0.4.2/0.4.1/0.4.0/0.3.0/0.2.0 历史回执见 `outputs/Mimi/upload/`。如后台仍需「设为体验版」，由管理员在 MP 版本管理中点选。
 - 如上传返回 `pending + taskId`，需管理员在微信/开发者工具确认；`tools/wechat-upload.cjs --poll` 可等待结果。`outputs/Mimi/upload/` 保存回执。
 - 手机预览/体验版给用户扫码是当前交付目标；扫码/确认必须用户本人完成。
@@ -84,11 +92,11 @@ npm run upload:experience   # 上传开发体验版（版本号取 package.json�
 5. 音效正常（首次触摸后），静音开关切换并重启后保持；切后台/来电/音频中断后恢复；用户静音状态不被自动恢复。
 6. 暂停/继续、切后台再回来（不跳帧、不卡死、不自动解除用户暂停）。
 7. 连续多局（自由试玩 + 限步闯关）稳定，无内存持续增长/崩溃；注意低端机 `onMemoryWarning`（已接 `wx.triggerGC` 与日志）。
-8. 真实 FPS/上传耗时/内存：体验版（`envVersion=trial`）已开启诊断。可通过微信开发者工具「真机调试」查看 console/storage（`mimi.diag`），或把机型与体感反馈给开发；**不得用模拟器/桌面数据代替真机结论**。
+8. 真实 FPS/上传耗时/内存：开发/体验构建（`npm run build:wechat`，开发/体验环境）开启诊断。可通过微信开发者工具「真机调试」查看 console/storage（`mimi.diag`），或把机型与体感反馈给开发；提审/发布构建（`build/wechatgame-release`）无诊断通道；**不得用模拟器/桌面数据代替真机结论**。
 9. 字体显示：全部 280 字符无缺字/方块（含图集工具名「重新打乱/猫爪锤/消一行/消一列」）；「·」「−」「½」「…」正常；与设计风格一致。
 10. 版本更新提示（`wx.getUpdateManager`）与冷启动加载进度。
 11. 网络异常/弱网下分包下载失败提示与重试（当前 art 分包 8.3 MiB；首次进入需下载）。
-12. 隐私/合规：无隐私 API 调用、无广告/分享/登录/支付；正式版只持久化游戏设置 `mimi.sound`，错误记录留在内存；开发和体验环境另写本地诊断。
+12. 隐私/合规：无隐私 API 调用、无广告/分享/登录/支付；提审/发布构建只持久化游戏设置 `mimi.sound` 与关卡存档 `mimi.levels`，不写诊断；开发/体验构建另写本地诊断（`mimi.diag` 等）。
 
 真机结果请补进 [performance-report.md](performance-report.md) 与 [wechat-test-report.md](wechat-test-report.md)。
 
@@ -120,17 +128,15 @@ npm run upload:experience   # 上传开发体验版（版本号取 package.json�
 当前功能：自由试玩、招式预览、慢放（`½`）、连播、换棋盘、限步闯关、静音。它们**是玩家功能**，不是隐藏测试入口，保留不删。正式提审前建议：
 
 - 文案产品化：自由试玩→「自由模式」；招式预览→「招式图鉴/练习」；慢放→「慢速演示」；连播→「连续演示」；写进简介/内容介绍。
-- 开发/诊断能力与玩家功能分离：发布构建 `dev=false`、`envVersion=release` 不暴露 `inspect/debug/key/__MIMI__`、不轮询命令；不提供隐藏调试面板/入口；详见 [debug-features-release-plan.md](debug-features-release-plan.md)。
+- 开发/诊断能力与玩家功能分离：提审/发布构建（`release:wechat`）在构建期把 `Diagnostics` 编译为 no-op，并受 `DIAGNOSTICS_BUILD` 门禁，不暴露 `inspect/debug/key/__MIMI__`、不轮询命令，与 `envVersion` 无关；不提供隐藏调试面板/入口；详见 [build-variants.md](build-variants.md) 与 [debug-features-release-plan.md](debug-features-release-plan.md)。
 - 不自动播放 BGM/视频；连播由玩家点击启动；退出/切后台即停；不给予奖励/广告收益/解锁。
-- 若要彻底剥离 `Game.ts` 里的 debug 代码以通过静态审核，可在发布构建用编译期常量/单独构建配置移除（当前未做，因为浏览器测试与本地调试依赖；`dev:false` 已保证不可达）。如需可另开任务。
+- 诊断通道实现/关键字符串已从提审构建的 `Diagnostics` 模块移除；`Game.ts` 的 `inspect/debug/key/currentAttack` 在提审构建由构建期 `DIAGNOSTICS_BUILD=false` 直接不返回（浏览器测试与开发构建仍保留这些接口源码）。静态审计（`test:build:release`）禁止提审包出现 `__MIMI__`、`mimi.cmd`、`mimi.cmdResult`、`mimi.diag`、`mimi.trace`、`mimi.errors`。如需连 `Game.ts` 源码中的调试方法也完全从包体剔除，可另开任务做更大重构。
 
-## 8. 重要缺口：游戏内标题 / 健康忠告 / 适龄提示
+## 8. 游戏内标题 / 健康忠告 / 适龄提示（2026-12-16 已实装独立启动页）
 
-- 当前首屏直接是棋盘与「第 1 波 / 60 / 60」；**没有游戏标题、健康游戏忠告、适龄提示、启动页**（Cocos 插屏已关闭）。微信平台可能自带启动健康提示，但备案截图与审核要求「玩法首图含健康忠告 + 适龄 + 游戏名称」，且品牌识别需要标题。
-- 这属于**视觉/界面新增**，按用户「已确认视觉不要擅自改」的要求，本轮**未实现**。建议方案（待用户确认后实施，预计 0.5–1 天）：
-  - A. 最小改动：在现有首屏顶部/标题区加入游戏名与适龄/健康忠告小字（保持棋盘/猫咪不动）；备案首图用带胶囊菜单的游戏截图。
-  - B. 发布专用启动页：沿用现有纸张、毛笔字与四猫立绘，展示游戏名、健康忠告、适龄 8+、「开始游戏」；仅 release/体验版显示，浏览器与开发预览不变（需新增 Canvas 绘制/字体覆盖检查、测试与截图）。
-  - 需用户确认：游戏名、是否要启动页、健康忠告/适龄文案与样式；确认后再改并重拍备案截图。
+- 用户已选定 A 方案「奶油棋盘」并定稿；主线/微信冷启动现在先进入独立启动页（`assets/art/launch/LaunchView.prefab` + 7 张分层图），含注册名「喵了个喵咪呀」艺术字标题、健康游戏忠告全文、官方 CADPA 8+ 标识和「开始游戏」木牌；点开始只进入现有小院。实现、素材来源与证据见 [启动页说明](../ui/launch-board.md)、[证据目录](evidence/launch-board-2026-12-16/README.md)。
+- **发布前待核**：8+ 弹窗正文在 `LaunchCopy.rating` 中为 `approved: false` 的待核配置（轻度休闲消除/适合 8 周岁及以上/健康游戏建议），未获平台或用户最终核准；提审前必须替换为确认文案并复核，不复述过审状态、时长、付费或未接入能力。微信平台自带的启动页/适龄展示仍按平台设置保留。
+- 备案首图/名称仍需真机实拍并保证与 MP 注册名、图标、实际玩法一致；8+ 需在 MP 提交审核通过。游戏内只显示注册名「喵了个喵咪呀」，不显示工程旧名、版本号、备案号、软著号、版号或额外入口。
 - 图标：当前无正式游戏图标；提审前需按 [release-assets-and-copy-drafts.md](release-assets-and-copy-drafts.md) 规格制作并确认。
 
 ## 9. 版本、更新与回滚
@@ -150,6 +156,8 @@ npm run upload:experience   # 上传开发体验版（版本号取 package.json�
 | 浏览器正常、微信里所有消除/攻击失效 | 检查 `Board.ts` 是否又把 Set 展开写成 `[...s]`（Babel 会编译为 `[].concat`）；`npm run test:build` 有守卫 |
 | 微信里中文变系统字体/方块 | 检查 `build/wechatgame/fonts/mimi.ttf` 与两份 OFL 文件；`mimi.diag.font` 是否含 `MimiRoundedSubset`；新增文案重跑子集脚本 |
 | 手机顶部被胶囊遮挡 | 检查 `Layout.ts` 与 `mimi.diag.layout`：`content.top` 应 ≥ `capsule.bottom+4`；Android 需确认 `screenTop` |
+| 提审构建误用了体验包/仍有诊断 | 确认构建命令是 `npm run release:wechat`，产物是 **`build/wechatgame-release`**；重跑 `npm run test:build:release` 和 `npm run test:wechat:release`（检查构建标记 `build/wechatgame-release.buildinfo.json`） |
+| 源码变体被手改乱 | 运行 `npm run variant:show` 查看；用 `npm run variant:dev` 恢复开发源；只改 `tools/variants/` |
 | 模拟器自动化超时/黑屏 | 冷启动需 20–30 秒；等加载完成后再 `automation_*`；`wechatide` 改参数通过环境变量传避免 cmd 引号问题 |
 | 素材替换后体积没降 | 确认在 Cocos 构建后运行 `optimize-art.cjs`；`npm run art:verify` 看是否为 B 版本；源图不会变 |
 | 真机帧率低 | 看 `mimi.diag.perf`（trial/develop）；按 [performance-report.md](performance-report.md) 的降级顺序处理（30fps、1.5x/1x、阴影/光晕） |
@@ -159,7 +167,7 @@ npm run upload:experience   # 上传开发体验版（版本号取 package.json�
 - 未做正式提审、公开发布、微信认证、备案、付费；未接广告/登录/云存档/分享/排行榜/IAP（按“先评估、保持模块化、不擅自增加商业化玩法”）。
 - 未制作正式游戏图标、正式名称定稿、备案用 9 张真机截图、自审报告定稿；草案见 `release-assets-and-copy-drafts.md`。
 - 未在真机验证性能/音频/切后台/不同比例；需要用户扫码配合。
-- 未新增游戏标题/健康忠告/适龄启动页（见 §8，待用户确认）。
-- 未启用 `--with-pic-jpg`（可再省 1.7 MiB，需改扩展名/fmt，当前 10.13 MiB 已远低于 30 MiB）。
+- 已新增独立启动页（游戏名/健康忠告/官方 8+ 标识）、完成首页占位清理，并实装构建期发布开关/诊断隔离（开发/体验与提审/发布双变体，见 [build-variants.md](build-variants.md)）；8+ 弹窗说明正文、正式图标、真机截图仍在后续任务（见 §8 与发布外壳计划）。
+- 未启用 `--with-pic-jpg`（可再省 1.7 MiB，需改扩展名/fmt；当前 art 11.44 MiB、总包 20.54 MiB，均低于预算）。
 - 未升级到 C95 4:4:4 压缩（需加载器合成，约 +2.8 MiB 换取更优软发光边缘；当前 B 肉眼无可见差异）。
 - 未做 1.5x/2x 画布默认（真机数据不足；1x 更稳）。

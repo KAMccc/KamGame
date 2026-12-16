@@ -8,12 +8,18 @@
  *   - Reads the art bundle native files (default <build>/subpackages/art, auto-detected;
  *     also supports assets/art and assets/resources for older builds).
  *   - Maps each key to its uuid via <src>/<key>.png.meta (source of truth, no hard-coded UUIDs).
- *   - Replaces the 20 RGBA native PNGs with the optimized scheme B files (pngquant 256 colours)
+ *   - Replaces the 27 RGBA native PNGs with the optimized scheme B files (pngquant 256 colours)
  *     from assets-wechat/art/. `pic` is kept as the original PNG by default; pass --with-pic-jpg
  *     to install the JPEG q95 4:4:4 version (renames <uuid>.png -> <uuid>.jpg and patches the
  *     import json fmt "0" -> "1").
- *   - Idempotent (skips files whose sha256 already matches), verifies 27/27 keys, PNG dimensions,
- *     and prints before/after bytes and hashes; a report is written outside the build tree.
+ *   - Appends the 7 launch page layers (assets/art/launch/launch_*.png) using UUIDs from
+ *     tools/launch-ui-art.manifest.json: the pre-compressed PNG is written back over the build
+ *     native, dimensions/hashes are verified, and CADPA 8+ must stay byte-identical to
+ *     9307e1ed… (source, expected file and post-write native all checked). The launch manifest
+ *     is separate from assets-wechat/manifest.json (which only covers the 27 original keys).
+ *   - Idempotent (skips files whose sha256 already matches), verifies 27/27 original keys +
+ *     launch count, native count (27 + maple + launch), PNG dimensions, and prints before/after
+ *     bytes and hashes; a report is written outside the build tree.
  *   - Never modifies the source art in assets/art.
  *
  * Useful flags
@@ -122,6 +128,60 @@ for (const key of keys) {
   if (!file || file.source_sha256 !== sha256(path.join(srcDir, key + '.png')) ||
       file.sha256 !== sha256(target)) {
     die('Stale art for ' + key + '. Regenerate with python tools/optimize-art.py --scheme ' + scheme);
+  }
+}
+
+// --- launch page layers (assets/art/launch; manifest from tools/launch-ui-art.cjs) ---
+// The 7 launch PNGs are already Palette-8 (pngquant, Pillow fallback); Cocos
+// re-encodes every imported image during build, so the build natives are written
+// back from assets/art/launch. The launch manifest is deliberately separate from
+// assets-wechat/manifest.json (which covers only the 27 original keys).
+const CADPA_EXPECTED_SHA256 = '9307e1edff62fa2b571ab6fda03c0b4dfb8a42fe7f59413c5ee72aa8d233a631';
+const LAUNCH_COUNT = 7;
+const launchManifestPath = path.join(PROJECT, 'tools', 'launch-ui-art.manifest.json');
+if (!fs.existsSync(launchManifestPath)) die('missing tools/launch-ui-art.manifest.json — run node tools/launch-ui-art.cjs first');
+const launchManifest = readJson(launchManifestPath);
+const launchImages = launchManifest.images;
+const launchSprites = launchManifest.sprites;
+if (!launchImages || typeof launchImages !== 'object' || Array.isArray(launchImages)) {
+  die('tools/launch-ui-art.manifest.json has no images map — run node tools/launch-ui-art.cjs');
+}
+if (launchSprites && JSON.stringify(Object.keys(launchSprites).sort()) !== JSON.stringify(Object.keys(launchImages).sort())) {
+  die('tools/launch-ui-art.manifest.json images/sprites maps disagree — regenerate with node tools/launch-ui-art.cjs');
+}
+if (!launchManifest.cadpa || launchManifest.cadpa.expectedSha256 !== CADPA_EXPECTED_SHA256) {
+  die('launch manifest CADPA expectedSha256 is missing or does not match 9307e1ed… — regenerate with node tools/launch-ui-art.cjs');
+}
+const launchEntries = Object.entries(launchImages).map(([key, entry]) => ({ key, ...entry }));
+if (launchEntries.length !== LAUNCH_COUNT) {
+  die(`launch manifest has ${launchEntries.length} images, expected ${LAUNCH_COUNT} — regenerate with node tools/launch-ui-art.cjs`);
+}
+const launchSourceDir = path.join(PROJECT, 'docs', 'ui', 'launch-board', 'source', 'layers');
+const launchArtDir = path.join(PROJECT, 'assets', 'art', 'launch');
+const launchCadpa = launchEntries.find((e) => e.cadpa);
+if (!launchCadpa || launchCadpa.key !== 'launch_cadpa8') {
+  die('launch manifest is missing the CADPA 8+ entry (launch_cadpa8)');
+}
+for (const entry of launchEntries) {
+  const key = entry.key;
+  if (entry.file !== key + '.png' || path.basename(entry.file) !== entry.file) die(`bad launch manifest file for ${key}: ${entry.file}`);
+  if (!entry.uuid || entry.spriteFrame !== entry.uuid + '@f9941') die(`bad launch manifest UUID/spriteFrame for ${key}`);
+  if (!entry.source || path.basename(entry.source) !== entry.source) die(`bad launch manifest source for ${key}: ${entry.source}`);
+  const artFile = path.join(launchArtDir, entry.file);
+  const sourceFile = path.join(launchSourceDir, entry.source);
+  const metaFile = artFile + '.meta';
+  if (!fs.existsSync(artFile)) die(`missing launch runtime image ${path.relative(PROJECT, artFile)} — run node tools/launch-ui-art.cjs`);
+  if (sha256(artFile) !== entry.outputSha256) die(`Stale launch art for ${key}. Run node tools/launch-ui-art.cjs`);
+  if (!fs.existsSync(sourceFile) || sha256(sourceFile) !== entry.sourceSha256) {
+    die(`Stale launch source for ${key} (${path.relative(PROJECT, sourceFile)}). Restore docs/ui/launch-board/source/ and run node tools/launch-ui-art.cjs`);
+  }
+  if (!fs.existsSync(metaFile) || readJson(metaFile).uuid !== entry.uuid) {
+    die(`missing/mismatched launch meta for ${key} (${path.relative(PROJECT, metaFile)}) — run node tools/launch-ui-art.cjs`);
+  }
+  if (entry.cadpa) {
+    if (entry.sourceSha256 !== CADPA_EXPECTED_SHA256 || entry.outputSha256 !== CADPA_EXPECTED_SHA256 || sha256(artFile) !== CADPA_EXPECTED_SHA256) {
+      die(`CADPA 8+ must stay byte-identical to ${CADPA_EXPECTED_SHA256} (source ${entry.sourceSha256}, output ${entry.outputSha256})`);
+    }
   }
 }
 
@@ -373,12 +433,118 @@ for (const key of keys) {
   report.files.push(entry);
 }
 
-// --- sanity: 27 keys, native count, sizes, budget ---
+// --- launch page layers: write the pre-compressed launch PNG over the build-native ---
+let launchBefore = 0;
+let launchAfter = 0;
+let launchReplaced = 0;
+for (const entry of launchEntries) {
+  const key = entry.key;
+  const uuid = entry.uuid;
+  const srcFile = path.join(launchArtDir, entry.file);
+  const srcBytes = getSize(srcFile);
+  const srcSha = sha256(srcFile);
+  const target = nativePath(uuid, '.png');
+  const other = nativePath(uuid, '.jpg');
+  const existing = fs.existsSync(target) ? target : fs.existsSync(other) ? other : null;
+  if (!existing) {
+    errors.push(`missing native file for launch ${key} (${uuid}) in ${nativeDir}`);
+    report.files.push({ kind: 'launch', launch: true, key, uuid, cadpa: !!entry.cadpa, target: path.relative(buildRoot, target), status: 'MISSING' });
+    continue;
+  }
+  const beforeFile = existing;
+  const beforeBytes = getSize(beforeFile);
+  const beforeSha = sha256(beforeFile);
+  launchBefore += beforeBytes;
+  const entryOut = {
+    kind: 'launch',
+    launch: true,
+    key,
+    uuid,
+    cadpa: !!entry.cadpa,
+    compressor: entry.compressor || null,
+    native: path.relative(buildRoot, target),
+    before: { file: path.basename(beforeFile), bytes: beforeBytes, sha256: beforeSha },
+    after: { file: path.basename(target), bytes: srcBytes, sha256: srcSha },
+  };
+  const dimsBefore = pngSize(beforeFile);
+  const dimsAfter = pngSize(srcFile);
+  if (dimsBefore && dimsAfter && (dimsBefore.w !== dimsAfter.w || dimsBefore.h !== dimsAfter.h)) {
+    errors.push(`dimension mismatch for launch ${key}: ${dimsBefore.w}x${dimsBefore.h} -> ${dimsAfter.w}x${dimsAfter.h}`);
+  }
+  if (entry.cadpa && srcSha !== CADPA_EXPECTED_SHA256) {
+    errors.push(`CADPA expected file hash mismatch for ${key}: ${srcSha}`);
+  }
+  const already = existing === target && beforeSha === srcSha;
+  if (already) {
+    entryOut.status = 'unchanged';
+    totalAfter += beforeBytes;
+    launchAfter += beforeBytes;
+    report.files.push(entryOut);
+    continue;
+  }
+  if (args.verify) {
+    entryOut.status = 'MISMATCH';
+    totalAfter += beforeBytes;
+    launchAfter += beforeBytes;
+    errors.push(
+      entry.cadpa
+        ? `CADPA build native hash mismatch for launch ${key} (${path.relative(buildRoot, existing)})`
+        : `hash mismatch for launch ${key} (${path.relative(buildRoot, existing)})`
+    );
+    report.files.push(entryOut);
+    continue;
+  }
+  if (args['dry-run']) {
+    entryOut.status = 'would-replace';
+    totalAfter += srcBytes;
+    launchAfter += srcBytes;
+    report.files.push(entryOut);
+    continue;
+  }
+  backupFile(beforeFile, uuid);
+  if (existing !== target) {
+    fs.mkdirSync(path.dirname(target), { recursive: true });
+    fs.copyFileSync(srcFile, target);
+    if (fs.existsSync(existing)) fs.unlinkSync(existing);
+  } else {
+    fs.copyFileSync(srcFile, target);
+  }
+  const writtenSha = sha256(target);
+  if (writtenSha !== srcSha) errors.push(`post-write hash mismatch for launch ${key}: ${writtenSha} != ${srcSha}`);
+  if (entry.cadpa && writtenSha !== CADPA_EXPECTED_SHA256) errors.push(`CADPA build native hash mismatch for launch ${key}: ${writtenSha}`);
+  entryOut.postWriteSha256 = writtenSha;
+  entryOut.status = 'replaced';
+  launchReplaced++;
+  totalAfter += srcBytes;
+  launchAfter += srcBytes;
+  report.files.push(entryOut);
+}
+totalBefore += launchBefore;
+
+// --- sanity: 27 original keys + launch layers, native count, sizes, budget ---
 if (keys.length !== 27) errors.push('source art has ' + keys.length + ' keys, expected 27');
+let mapleImageCount = 0;
+try {
+  mapleImageCount = Object.keys(require('./maple-ui-art.manifest.json').sprites || {}).length;
+} catch {
+  mapleImageCount = 0;
+}
+const launchCount = launchEntries.length;
+if (launchCount !== LAUNCH_COUNT) errors.push('launch manifest has ' + launchCount + ' images, expected ' + LAUNCH_COUNT);
 const nativeFiles = fs.existsSync(nativeDir)
   ? fs.readdirSync(nativeDir, { recursive: true }).filter((f) => /\.(png|jpe?g)$/i.test(f) && fs.statSync(path.join(nativeDir, f)).isFile())
   : [];
-if (nativeFiles.length !== 27) errors.push(`native image count is ${nativeFiles.length}, expected 27`);
+if (nativeFiles.length !== 27 + mapleImageCount + launchCount)
+  errors.push(
+    `native image count is ${nativeFiles.length}, expected ${27 + mapleImageCount + launchCount} ` +
+      `(27 originals + ${mapleImageCount} 枫林 UI sprites + ${launchCount} launch sprites)`
+  );
+const cadpaNativeFile = nativePath(launchCadpa.uuid, '.png');
+const cadpaNativeSha = fs.existsSync(cadpaNativeFile) ? sha256(cadpaNativeFile) : null;
+const cadpaVerified = cadpaNativeSha === CADPA_EXPECTED_SHA256;
+if (!args.verify && !args['dry-run'] && !cadpaVerified) {
+  errors.push(`CADPA build native hash is ${cadpaNativeSha}, expected ${CADPA_EXPECTED_SHA256}`);
+}
 const subSize = fs.readdirSync(bundleDir, { recursive: true }).reduce((s, f) => {
   const p = path.join(bundleDir, f);
   return s + (fs.statSync(p).isFile() ? fs.statSync(p).size : 0);
@@ -395,6 +561,8 @@ const mainSize = buildRoot && fs.existsSync(buildRoot)
 const budget = {
   native_before_bytes: totalBefore,
   native_after_bytes: totalAfter,
+  launch_before_bytes: launchBefore,
+  launch_after_bytes: launchAfter,
   bundle_dir_bytes_after: subSize,
   main_package_bytes: mainSize,
   total_package_bytes: mainSize + subSize,
@@ -403,20 +571,48 @@ const budget = {
 };
 for (const k of Object.keys(budget)) budget[k] = { bytes: budget[k], mib: +(budget[k] / 1048576).toFixed(3) };
 report.budget = budget;
+report.native_images = {
+  original: 27,
+  maple: mapleImageCount,
+  launch: launchCount,
+  expected: 27 + mapleImageCount + launchCount,
+  actual: nativeFiles.length,
+};
+report.launch = {
+  manifest: 'tools/launch-ui-art.manifest.json',
+  count: launchCount,
+  keys: launchEntries.map((e) => e.key),
+  before_bytes: launchBefore,
+  after_bytes: launchAfter,
+  replaced: launchReplaced,
+  generated_bytes: launchEntries.reduce((s, e) => s + getSize(path.join(launchArtDir, e.file)), 0),
+  cadpa: {
+    key: launchCadpa.key,
+    uuid: launchCadpa.uuid,
+    expectedSha256: CADPA_EXPECTED_SHA256,
+    sourceSha256: sha256(path.join(launchSourceDir, launchCadpa.source)),
+    outputSha256: sha256(path.join(launchArtDir, launchCadpa.file)),
+    nativeSha256: cadpaNativeSha,
+    verified: cadpaVerified,
+  },
+};
 report.errors = errors;
 report.status = errors.length ? (args.verify ? 'FAILED' : 'COMPLETED_WITH_ERRORS') : 'OK';
-report.generated_bytes = keys.reduce((s, k) => s + (manifest && manifest.files && manifest.files[k] ? manifest.files[k].bytes : 0), 0);
+report.generated_bytes =
+  keys.reduce((s, k) => s + (manifest && manifest.files && manifest.files[k] ? manifest.files[k].bytes : 0), 0) +
+  launchEntries.reduce((s, e) => s + getSize(path.join(launchArtDir, e.file)), 0);
 
 console.log('art bundle :', bundleDir);
 console.log('art set    :', artDir, `(scheme ${scheme})`, '| pic JPEG:', args['with-pic-jpg'] ? 'YES' : 'no (kept original)');
-console.log('keys       :', keys.length, '| native images:', nativeFiles.length);
+console.log('keys       :', keys.length, '| launch:', launchCount, '| native images:', nativeFiles.length, `(27 + ${mapleImageCount} + ${launchCount})`);
 console.log('native     :', (totalBefore / 1048576).toFixed(2), 'MiB ->', (totalAfter / 1048576).toFixed(2), 'MiB');
+console.log('launch     :', launchCount, 'layers |', (launchBefore / 1048576).toFixed(2), 'MiB ->', (launchAfter / 1048576).toFixed(2), 'MiB | CADPA', cadpaVerified ? 'OK' : 'MISMATCH');
 console.log('art bundle :', (subSize / 1048576).toFixed(2), 'MiB | main:', (mainSize / 1048576).toFixed(2), 'MiB | total:', ((mainSize + subSize) / 1048576).toFixed(2), 'MiB / 30 MiB limit');
 for (const f of report.files) {
   const a = f.after || f.before || {};
   const b = f.before || {};
   console.log(
-    `  ${f.key.padEnd(8)} ${f.status.padEnd(13)} ${(b.bytes || 0) + ' -> ' + (a.bytes || 0)} B  ${String(b.bytes || 0).padStart(9)} -> ${String(a.bytes || 0).padStart(9)}  sha ${String((a.sha256 || '').slice(0, 10))}`
+    `  ${f.key.padEnd(20)} ${f.status.padEnd(13)} ${(b.bytes || 0) + ' -> ' + (a.bytes || 0)} B  ${String(b.bytes || 0).padStart(9)} -> ${String(a.bytes || 0).padStart(9)}  sha ${String((a.sha256 || '').slice(0, 10))}`
   );
 }
 if (errors.length) {

@@ -3,7 +3,7 @@ import { createGame } from '../assets/scripts/Game';
 import { Art, ArtKey, artNames } from '../assets/scripts/Art';
 import { names, artNames as moves, durations, tierSizes } from '../assets/scripts/Catalog';
 import { CLEAR, firstLanding } from '../assets/scripts/ClearFeedback';
-import { Sound } from '../assets/scripts/Sound';
+import { browserSound } from './audio-browser';
 import { SIDE, ids } from '../assets/scripts/Board';
 
 declare const images: Record<ArtKey, string>;
@@ -28,8 +28,14 @@ async function boot() {
       art[key] = image;
     })
   );
-  const audio = new Sound(() => new AudioContext());
+  const audio = browserSound();
   const game = createGame(document.querySelector('canvas')!, art, surface, audio.play, {
+    // Audition only the board and attack, without music or the settings acknowledgement.
+    audio: {
+      scene() {},
+      mix() {},
+      cue: (id, ...args) => id === 'muteoff' || audio.bank.cue(id, ...args),
+    },
     onSoundChange: (on) => audio.setMuted(!on),
   });
   let cat = 0,

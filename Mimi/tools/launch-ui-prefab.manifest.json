@@ -1,0 +1,407 @@
+{
+  "schema": "mimi-launch-ui-prefab@1",
+  "generator": "tools/launch-ui-prefab.cjs",
+  "note": "Generated from LaunchLayout.ts + LaunchCopy.ts, tools/launch-ui-art.manifest.json and tools/maple-ui-art.manifest.json. Re-run `node tools/launch-ui-prefab.cjs`; verify with `node tools/launch-ui-prefab.cjs --check`.",
+  "prefab": "assets/art/launch/LaunchView.prefab",
+  "prefabMeta": "assets/art/launch/LaunchView.prefab.meta",
+  "prefabUuid": "39d9d950-a840-4372-8268-8399f39c6d74",
+  "launchPrefabUuid": "39d9d950-a840-4372-8268-8399f39c6d74",
+  "scriptTypes": {
+    "LaunchView": "5e57bxVGo1ESILZ2mg8S/9O"
+  },
+  "launchScript": {
+    "name": "LaunchView",
+    "uuid": "5e57bc55-1a8d-4448-82d9-da683c4bff4e",
+    "compressedUuid": "5e57bxVGo1ESILZ2mg8S/9O",
+    "meta": "assets/scripts/LaunchView.ts.meta"
+  },
+  "scriptMetas": {
+    "LaunchCopy": {
+      "uuid": "659c66fb-0c76-4d4d-8585-7744900199b3",
+      "meta": "assets/scripts/LaunchCopy.ts.meta"
+    },
+    "LaunchLayout": {
+      "uuid": "0ba74f61-4337-4dfe-8ae7-5463d88e22ba",
+      "meta": "assets/scripts/LaunchLayout.ts.meta"
+    },
+    "LaunchUI": {
+      "uuid": "95e5bc33-4795-41c8-8520-1d1f1e17f870",
+      "meta": "assets/scripts/LaunchUI.ts.meta"
+    },
+    "LaunchView": {
+      "uuid": "5e57bc55-1a8d-4448-82d9-da683c4bff4e",
+      "meta": "assets/scripts/LaunchView.ts.meta"
+    }
+  },
+  "font": {
+    "uuid": "fcec3719-1ac1-435a-8b00-aff51561b3cb",
+    "family": "MimiRoundedSubset",
+    "asset": "assets/art/maple/fonts/mimi-rounded-subset.ttf",
+    "meta": "assets/art/maple/fonts/mimi-rounded-subset.ttf.meta"
+  },
+  "resources": {
+    "launch_board": {
+      "spriteFrame": "c617f7f1-950d-425e-8cb0-e164220f1153@f9941",
+      "uuid": "c617f7f1-950d-425e-8cb0-e164220f1153",
+      "file": "assets/art/launch/launch_board.png",
+      "meta": "assets/art/launch/launch_board.png.meta"
+    },
+    "launch_title": {
+      "spriteFrame": "61bfc65c-4cf7-4934-855d-2e3852d0f8b1@f9941",
+      "uuid": "61bfc65c-4cf7-4934-855d-2e3852d0f8b1",
+      "file": "assets/art/launch/launch_title.png",
+      "meta": "assets/art/launch/launch_title.png.meta"
+    },
+    "launch_four_cats": {
+      "spriteFrame": "b7094849-e59d-4e1f-8127-306900b15562@f9941",
+      "uuid": "b7094849-e59d-4e1f-8127-306900b15562",
+      "file": "assets/art/launch/launch_four_cats.png",
+      "meta": "assets/art/launch/launch_four_cats.png.meta"
+    },
+    "launch_gold": {
+      "spriteFrame": "1d1230af-0598-49bc-8298-b8376f0fafce@f9941",
+      "uuid": "1d1230af-0598-49bc-8298-b8376f0fafce",
+      "file": "assets/art/launch/launch_gold.png",
+      "meta": "assets/art/launch/launch_gold.png.meta"
+    },
+    "launch_button": {
+      "spriteFrame": "e5c7b752-f7b7-4280-86d2-d2536bdbb0ca@f9941",
+      "uuid": "e5c7b752-f7b7-4280-86d2-d2536bdbb0ca",
+      "file": "assets/art/launch/launch_button.png",
+      "meta": "assets/art/launch/launch_button.png.meta"
+    },
+    "launch_button_down": {
+      "spriteFrame": "822d8f26-5124-424e-8716-fa331e105094@f9941",
+      "uuid": "822d8f26-5124-424e-8716-fa331e105094",
+      "file": "assets/art/launch/launch_button_down.png",
+      "meta": "assets/art/launch/launch_button_down.png.meta"
+    },
+    "launch_cadpa8": {
+      "spriteFrame": "1f08a8f4-aa85-4769-8914-311b7c513ee9@f9941",
+      "uuid": "1f08a8f4-aa85-4769-8914-311b7c513ee9",
+      "file": "assets/art/launch/launch_cadpa8.png",
+      "meta": "assets/art/launch/launch_cadpa8.png.meta"
+    },
+    "white": {
+      "spriteFrame": "0223fbab-4047-425e-8a9a-72f05aea57fc@f9941",
+      "uuid": "0223fbab-4047-425e-8a9a-72f05aea57fc",
+      "file": "assets/art/maple/white.png",
+      "meta": "assets/art/maple/white.png.meta"
+    },
+    "panel": {
+      "spriteFrame": "c2d7a3cd-fe1a-446f-833c-4877de57cb94@f9941",
+      "uuid": "c2d7a3cd-fe1a-446f-833c-4877de57cb94",
+      "file": "assets/art/maple/panel.png",
+      "meta": "assets/art/maple/panel.png.meta"
+    },
+    "btn_pill": {
+      "spriteFrame": "63aa79f1-5ea5-49ac-81e2-b490a91b8650@f9941",
+      "uuid": "63aa79f1-5ea5-49ac-81e2-b490a91b8650",
+      "file": "assets/art/maple/btn_pill.png",
+      "meta": "assets/art/maple/btn_pill.png.meta"
+    }
+  },
+  "nodes": 21,
+  "nodeCount": 21,
+  "launchNodes": 21,
+  "components": 39,
+  "sprites": 11,
+  "labels": 6,
+  "tree": [
+    "LaunchView",
+    "LaunchView/Backdrop",
+    "LaunchView/Title",
+    "LaunchView/Cats",
+    "LaunchView/Gold",
+    "LaunchView/StartButton",
+    "LaunchView/StartButton/Normal",
+    "LaunchView/StartButton/Pressed",
+    "LaunchView/AdviceHeader",
+    "LaunchView/AdviceLine1",
+    "LaunchView/AdviceLine2",
+    "LaunchView/Rating",
+    "LaunchView/Modal",
+    "LaunchView/Modal/ModalDim",
+    "LaunchView/Modal/ModalPanel",
+    "LaunchView/Modal/ModalTitle",
+    "LaunchView/Modal/ModalBadge",
+    "LaunchView/Modal/ModalBody",
+    "LaunchView/Modal/ModalClose",
+    "LaunchView/Modal/ModalClose/Btn",
+    "LaunchView/Modal/ModalClose/CloseLabel"
+  ],
+  "baseline": {
+    "canvas": {
+      "width": 390,
+      "height": 844,
+      "rootAnchor": [
+        0,
+        1
+      ]
+    },
+    "backdrop": {
+      "x": 0,
+      "y": 0,
+      "w": 390,
+      "h": 844,
+      "center": {
+        "x": 195,
+        "y": 422
+      }
+    },
+    "title": {
+      "x": 7,
+      "y": 82,
+      "w": 376,
+      "h": 215.95897,
+      "center": {
+        "x": 195,
+        "y": 189.979485
+      }
+    },
+    "cats": {
+      "x": 0,
+      "y": 276,
+      "w": 390,
+      "h": 288,
+      "center": {
+        "x": 195,
+        "y": 420
+      }
+    },
+    "gold": {
+      "x": 155,
+      "y": 291,
+      "w": 80,
+      "h": 80,
+      "center": {
+        "x": 195,
+        "y": 331
+      }
+    },
+    "startButton": {
+      "x": 40,
+      "y": 543,
+      "w": 310,
+      "h": 145.3125,
+      "center": {
+        "x": 195,
+        "y": 615.65625
+      }
+    },
+    "advice": {
+      "width": 344,
+      "lines": [
+        763,
+        781,
+        797
+      ],
+      "rowHeight": 20
+    },
+    "rating": {
+      "x": 12,
+      "y": 54,
+      "w": 46.666667,
+      "h": 60,
+      "center": {
+        "x": 35.333333,
+        "y": 84
+      }
+    },
+    "modal": {
+      "container": {
+        "x": 0,
+        "y": 0,
+        "w": 390,
+        "h": 844,
+        "anchor": [
+          0,
+          1
+        ],
+        "center": {
+          "x": 195,
+          "y": 422
+        }
+      },
+      "scale": 1,
+      "dim": {
+        "x": 0,
+        "y": 0,
+        "w": 390,
+        "h": 844,
+        "center": {
+          "x": 195,
+          "y": 422
+        }
+      },
+      "panel": {
+        "x": 43,
+        "y": 172.473988,
+        "w": 304,
+        "h": 499.052023,
+        "center": {
+          "x": 195,
+          "y": 422
+        }
+      },
+      "title": {
+        "x": 75,
+        "y": 209.473988,
+        "w": 240,
+        "h": 34,
+        "center": {
+          "x": 195,
+          "y": 226.473988
+        }
+      },
+      "badge": {
+        "x": 171.666667,
+        "y": 270.473988,
+        "w": 46.666667,
+        "h": 60,
+        "center": {
+          "x": 195,
+          "y": 300.473988
+        }
+      },
+      "body": {
+        "x": 63,
+        "y": 345.473988,
+        "w": 264,
+        "h": 109,
+        "center": {
+          "x": 195,
+          "y": 399.973988
+        }
+      },
+      "close": {
+        "x": 117,
+        "y": 569.473988,
+        "w": 156,
+        "h": 48,
+        "center": {
+          "x": 195,
+          "y": 593.473988
+        }
+      },
+      "bodyLines": [
+        359.473988,
+        386.473988,
+        413.473988,
+        440.473988
+      ]
+    }
+  },
+  "copy": {
+    "adviceHeader": "健康游戏忠告",
+    "adviceLines": [
+      "抵制不良游戏，拒绝盗版游戏。注意自我保护，谨防受骗上当。",
+      "适度游戏益脑，沉迷游戏伤身。合理安排时间，享受健康生活。"
+    ],
+    "ratingTitle": "适龄提示",
+    "ratingBody": [
+      "本游戏为轻度休闲消除类游戏，",
+      "适合 8 周岁及以上用户。",
+      "请合理安排游戏时间，注意保护视力，",
+      "在家长指导下健康游戏。"
+    ],
+    "close": "我知道了",
+    "bakedArt": {
+      "title": "喵了个喵咪呀",
+      "button": "开始游戏"
+    }
+  },
+  "copyApproved": false,
+  "files": {
+    "prefab": {
+      "bytes": 42382,
+      "sha256": "8e8a1ee2923dbf8bc63404bd4ccdf02b71e7fbc184a8beb1dd36c8de58f7466a"
+    },
+    "prefabMeta": {
+      "bytes": 218,
+      "sha256": "b4bd496d346635735d2eff65c930cb352566705a14e79ae6b5aa3314b513adea"
+    }
+  },
+  "checks": {
+    "passed": true,
+    "total": 15,
+    "failed": 0,
+    "items": [
+      {
+        "name": "prefab-structure",
+        "ok": true,
+        "detail": "root LaunchView@1; 21 uniquely named nodes; layer 33554432; identity transforms"
+      },
+      {
+        "name": "node-tree",
+        "ok": true,
+        "detail": "exact hierarchy/order: LaunchView > [Backdrop, Title, Cats, Gold, StartButton(Normal,Pressed), AdviceHeader, AdviceLine1, AdviceLine2, Rating, Modal(ModalDim, ModalPanel, ModalTitle, ModalBadge, ModalBody, ModalClose(Btn, CloseLabel))]"
+      },
+      {
+        "name": "active-state",
+        "ok": true,
+        "detail": "Modal inactive; Pressed inactive; Normal active; all other nodes active"
+      },
+      {
+        "name": "transforms",
+        "ok": true,
+        "detail": "21 nodes match LaunchLayout baseline (tolerance 1e-4); root/Modal anchor [0,1]; container children Normal/Pressed and Btn/CloseLabel at local (0,0)"
+      },
+      {
+        "name": "design-baseline",
+        "ok": true,
+        "detail": "390x844 baseline matches agreed values (title 195/189.98, button 195/615.656, advice y 763/781/797, rating 35.333/84; modal panelTop 172.474, title 226.474, badge 300.474, body 399.974 264x109, close 593.474); 4 body lines step 27"
+      },
+      {
+        "name": "sprite-components",
+        "ok": true,
+        "detail": "11 sprites: Backdrop=launch_board, Title=launch_title, Cats=launch_four_cats, Gold=launch_gold, Normal=launch_button, Pressed=launch_button_down, Rating=launch_cadpa8, ModalDim=white, ModalPanel=panel, ModalBadge=launch_cadpa8, Btn=btn_pill; ModalDim black a158; Btn #A75A32; custom sizes"
+      },
+      {
+        "name": "sprite-assets",
+        "ok": true,
+        "detail": "11 sprite components resolve to 10 real runtime frames: 7 launch_* (metas + PNGs, @f9941) and maple white/panel/btn_pill; launch display sizes match layout"
+      },
+      {
+        "name": "no-reference-art",
+        "ok": true,
+        "detail": "only the 7 launch_* runtime PNGs are referenced/present; no advice/wood/reference/cgigc/source art; no embedded image; root has no Sprite"
+      },
+      {
+        "name": "label-components",
+        "ok": true,
+        "detail": "6 labels: AdviceHeader 12 #70432B, AdviceLine1/2 10.8 #6A422C, ModalTitle 24 #6D3A1D, ModalBody 14/27 #6A422C (4 lines), CloseLabel 18 #FFF8DF; all CLAMP/no-wrap/center; text from LaunchCopy"
+      },
+      {
+        "name": "label-fit",
+        "ok": true,
+        "detail": "all labels fit: advice 344w single-line, ModalTitle 240x34, CloseLabel 156x48, ModalBody 264x109 holds 4x27=108; no auto-wrap/truncation expected"
+      },
+      {
+        "name": "font-binding",
+        "ok": true,
+        "detail": "all 6 labels bind TTF UUID fcec3719-1ac1-435a-8b00-aff51561b3cb (mimi-rounded-subset.ttf via assets/art/maple/fonts); not system font"
+      },
+      {
+        "name": "script-binding",
+        "ok": true,
+        "detail": "LaunchView script bound to root; meta uuid 5e57bc55-1a8d-4448-82d9-da683c4bff4e -> compressed __type__ 5e57bxVGo1ESILZ2mg8S/9O; LaunchCopy/Layout/UI/View metas present"
+      },
+      {
+        "name": "no-touch-swallowers",
+        "ok": true,
+        "detail": "no cc.Button/BlockInputEvents/Widget/Mask/ScrollView/UIOpacity; only UITransform + Sprite/Label + LaunchView script; FourPaws layer keeps all touch handling"
+      },
+      {
+        "name": "serialization-integrity",
+        "ok": true,
+        "detail": "valid cc.Prefab graph: 21 nodes / 39 components (11 sprites, 6 labels, 1 script); all __id__ refs, node/component back-refs and 60 unique fileIds valid"
+      },
+      {
+        "name": "encoding-and-meta",
+        "ok": true,
+        "detail": "UTF-8 no BOM; prefab/meta JSON valid; meta ver 1.1.27, importer prefab, uuid 39d9d950-a840-4372-8268-8399f39c6d74, syncNodeName LaunchView"
+      }
+    ]
+  }
+}

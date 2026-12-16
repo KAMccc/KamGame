@@ -1,0 +1,841 @@
+{
+  "results": [
+    {
+      "name": "native home is the visible prefab; battle HUD is hidden",
+      "ok": true,
+      "detail": {
+        "active": true,
+        "level": "第 1 关",
+        "start": "出发",
+        "energy": "18/30",
+        "coin": "2,680",
+        "crystal": "120",
+        "nav": [
+          "关卡",
+          "猫咪",
+          "衣橱",
+          "商店"
+        ],
+        "toast": false,
+        "toastText": "文本",
+        "selector": false,
+        "progress": "1 / 20",
+        "level1": "1",
+        "level2Locked": false
+      }
+    },
+    {
+      "name": "home labels use the settled sample values",
+      "ok": true,
+      "detail": {
+        "active": true,
+        "level": "第 1 关",
+        "start": "出发",
+        "energy": "18/30",
+        "coin": "2,680",
+        "crystal": "120",
+        "nav": [
+          "关卡",
+          "猫咪",
+          "衣橱",
+          "商店"
+        ],
+        "toast": false,
+        "toastText": "文本",
+        "selector": false,
+        "progress": "1 / 20",
+        "level1": "1",
+        "level2Locked": false
+      }
+    },
+    {
+      "name": "navigation labels are 关卡/猫咪/衣橱/商店",
+      "ok": true,
+      "detail": [
+        "关卡",
+        "猫咪",
+        "衣橱",
+        "商店"
+      ]
+    },
+    {
+      "name": "native resource hit shows its hint toast",
+      "ok": true,
+      "detail": "体力为展示样例，正式系统暂未接入"
+    },
+    {
+      "name": "native settings button toggles sound and toast",
+      "ok": true,
+      "detail": false
+    },
+    {
+      "name": "native cow cat button starts the cat reaction",
+      "ok": true
+    },
+    {
+      "name": "native level-map button opens the selector",
+      "ok": true,
+      "detail": true
+    },
+    {
+      "name": "native locked level is rejected",
+      "ok": true
+    },
+    {
+      "name": "native selector close returns to home",
+      "ok": true
+    },
+    {
+      "name": "native home button opens level 1",
+      "ok": true,
+      "detail": {
+        "active": true,
+        "round": "第 1 关",
+        "moves": "15",
+        "pause": true,
+        "mute": true,
+        "muteOff": false,
+        "groups": {
+          "boxes": true,
+          "ice": false,
+          "fish": false,
+          "damage": false
+        },
+        "boxes": {
+          "active": 7,
+          "y": [
+            -282.2,
+            -285.98,
+            -288.24,
+            -289,
+            -288.24,
+            -285.98,
+            -282.2
+          ],
+          "frames": [
+            "box_goal",
+            "box_goal",
+            "box_goal",
+            "box_goal",
+            "box_goal",
+            "box_goal",
+            "box_goal"
+          ]
+        },
+        "ice": {
+          "active": 18,
+          "y": [
+            -287,
+            -287,
+            -287,
+            -287,
+            -287,
+            -287,
+            -287,
+            -287,
+            -287,
+            -287,
+            -287,
+            -287,
+            -287,
+            -287,
+            -287,
+            -287,
+            -287,
+            -287
+          ],
+          "frames": [
+            "ice_goal",
+            "ice_goal",
+            "ice_goal",
+            "ice_goal",
+            "ice_goal",
+            "ice_goal",
+            "ice_goal",
+            "ice_goal",
+            "ice_goal",
+            "ice_goal",
+            "ice_goal",
+            "ice_goal",
+            "ice_goal",
+            "ice_goal",
+            "ice_goal",
+            "ice_goal",
+            "ice_goal",
+            "ice_goal"
+          ]
+        },
+        "fish": [
+          false,
+          false,
+          false,
+          false
+        ],
+        "fishFrames": [
+          "fish_blue",
+          "fish_blue",
+          "fish_blue",
+          null
+        ],
+        "damageText": "伤害  0 / 90",
+        "bonusText": "集齐 +30",
+        "bonusGroup": false,
+        "counts": [
+          "3",
+          "3",
+          "2",
+          "2"
+        ],
+        "tools": [
+          -771.5,
+          -771.5,
+          -771.5,
+          -771.5
+        ],
+        "branch0": true,
+        "branch1": false,
+        "iceBranch0": false,
+        "iceBranch1": false,
+        "fill": {
+          "type": 3,
+          "fill": 0
+        },
+        "toast": false,
+        "toastText": "文本"
+      }
+    },
+    {
+      "name": "level 1 uses the seven-box branch",
+      "ok": true,
+      "detail": {
+        "active": 7,
+        "y": [
+          -282.2,
+          -285.98,
+          -288.24,
+          -289,
+          -288.24,
+          -285.98,
+          -282.2
+        ],
+        "frames": [
+          "box_goal",
+          "box_goal",
+          "box_goal",
+          "box_goal",
+          "box_goal",
+          "box_goal",
+          "box_goal"
+        ]
+      }
+    },
+    {
+      "name": "native tool counts mirror the session",
+      "ok": true,
+      "detail": [
+        "3",
+        "3",
+        "2",
+        "2"
+      ]
+    },
+    {
+      "name": "native goal strip shows the box hint",
+      "ok": true,
+      "detail": "拆纸箱 0/7 · 消除纸箱上下左右的猫，拆开纸箱"
+    },
+    {
+      "name": "native shuffle consumes one tool and one move",
+      "ok": true,
+      "detail": [
+        2,
+        3,
+        2,
+        2
+      ]
+    },
+    {
+      "name": "native hammer button aims and settles through Session",
+      "ok": true,
+      "detail": [
+        2,
+        2,
+        2,
+        2
+      ]
+    },
+    {
+      "name": "native pause button pauses and hides the HUD",
+      "ok": true
+    },
+    {
+      "name": "pause card home button returns to the native home",
+      "ok": true
+    },
+    {
+      "name": "home restarts the saved level with the same native state",
+      "ok": true
+    },
+    {
+      "name": "running out of moves shows the loss card and hides the HUD",
+      "ok": true,
+      "detail": "再试一次"
+    },
+    {
+      "name": "loss card retry restarts the same level",
+      "ok": true
+    },
+    {
+      "name": "level 1 after three boxes shows three flowers and four boxes",
+      "ok": true,
+      "detail": [
+        "flower",
+        "flower",
+        "flower",
+        "box_goal",
+        "box_goal",
+        "box_goal",
+        "box_goal"
+      ]
+    },
+    {
+      "name": "level 2 uses the frost branch with nine ice targets",
+      "ok": true,
+      "detail": {
+        "active": 9,
+        "y": [
+          -281.08,
+          -284.55,
+          -287.02,
+          -288.51,
+          -289,
+          -288.51,
+          -287.02,
+          -284.55,
+          -281.08
+        ],
+        "frames": [
+          "ice_goal",
+          "ice_goal",
+          "ice_goal",
+          "ice_goal",
+          "ice_goal",
+          "ice_goal",
+          "ice_goal",
+          "ice_goal",
+          "ice_goal"
+        ]
+      }
+    },
+    {
+      "name": "level 2 after three moves shows seven sprouts and two ice blocks",
+      "ok": true,
+      "detail": [
+        "sprout",
+        "sprout",
+        "sprout",
+        "sprout",
+        "sprout",
+        "sprout",
+        "sprout",
+        "ice_goal",
+        "ice_goal"
+      ]
+    },
+    {
+      "name": "level 3 uses the stream with three blue fish",
+      "ok": true,
+      "detail": [
+        true,
+        true,
+        true,
+        false
+      ]
+    },
+    {
+      "name": "caught stream fish flips gold while the others stay blue",
+      "ok": true,
+      "detail": [
+        "fish_gold",
+        "fish_blue",
+        "fish_blue",
+        null
+      ]
+    },
+    {
+      "name": "level 4 shows the full damage bar at zero",
+      "ok": true,
+      "detail": {
+        "active": true,
+        "round": "第 4 关",
+        "moves": "17",
+        "pause": true,
+        "mute": true,
+        "muteOff": false,
+        "groups": {
+          "boxes": false,
+          "ice": false,
+          "fish": false,
+          "damage": true
+        },
+        "boxes": {
+          "active": 18,
+          "y": [
+            -287,
+            -287,
+            -287,
+            -287,
+            -287,
+            -287,
+            -287,
+            -287,
+            -287,
+            -287,
+            -287,
+            -287,
+            -287,
+            -287,
+            -287,
+            -287,
+            -287,
+            -287
+          ],
+          "frames": [
+            "box_goal",
+            "box_goal",
+            "box_goal",
+            "box_goal",
+            "box_goal",
+            "box_goal",
+            "box_goal",
+            "box_goal",
+            "box_goal",
+            "box_goal",
+            "box_goal",
+            "box_goal",
+            "box_goal",
+            "box_goal",
+            "box_goal",
+            "box_goal",
+            "box_goal",
+            "box_goal"
+          ]
+        },
+        "ice": {
+          "active": 18,
+          "y": [
+            -287,
+            -287,
+            -287,
+            -287,
+            -287,
+            -287,
+            -287,
+            -287,
+            -287,
+            -287,
+            -287,
+            -287,
+            -287,
+            -287,
+            -287,
+            -287,
+            -287,
+            -287
+          ],
+          "frames": [
+            "ice_goal",
+            "ice_goal",
+            "ice_goal",
+            "ice_goal",
+            "ice_goal",
+            "ice_goal",
+            "ice_goal",
+            "ice_goal",
+            "ice_goal",
+            "ice_goal",
+            "ice_goal",
+            "ice_goal",
+            "ice_goal",
+            "ice_goal",
+            "ice_goal",
+            "ice_goal",
+            "ice_goal",
+            "ice_goal"
+          ]
+        },
+        "fish": [
+          false,
+          false,
+          false,
+          false
+        ],
+        "fishFrames": [
+          "fish_blue",
+          "fish_blue",
+          "fish_blue",
+          null
+        ],
+        "damageText": "伤害  0 / 90",
+        "bonusText": "集齐 +30",
+        "bonusGroup": false,
+        "counts": [
+          "3",
+          "3",
+          "2",
+          "2"
+        ],
+        "tools": [
+          -771.5,
+          -771.5,
+          -771.5,
+          -771.5
+        ],
+        "branch0": false,
+        "branch1": false,
+        "iceBranch0": false,
+        "iceBranch1": false,
+        "fill": {
+          "type": 3,
+          "fill": 0
+        },
+        "toast": false,
+        "toastText": "文本"
+      }
+    },
+    {
+      "name": "level 4 mid-run reports 44/90 with a partially filled bar",
+      "ok": true,
+      "detail": {
+        "text": "伤害  44 / 90",
+        "fill": {
+          "type": 3,
+          "fill": 0.4888888888888889
+        }
+      }
+    },
+    {
+      "name": "level 5 shows damage + the three-fish optional bonus",
+      "ok": true,
+      "detail": {
+        "active": true,
+        "round": "第 5 关",
+        "moves": "21",
+        "pause": true,
+        "mute": true,
+        "muteOff": false,
+        "groups": {
+          "boxes": false,
+          "ice": false,
+          "fish": false,
+          "damage": true
+        },
+        "boxes": {
+          "active": 18,
+          "y": [
+            -287,
+            -287,
+            -287,
+            -287,
+            -287,
+            -287,
+            -287,
+            -287,
+            -287,
+            -287,
+            -287,
+            -287,
+            -287,
+            -287,
+            -287,
+            -287,
+            -287,
+            -287
+          ],
+          "frames": [
+            "box_goal",
+            "box_goal",
+            "box_goal",
+            "box_goal",
+            "box_goal",
+            "box_goal",
+            "box_goal",
+            "box_goal",
+            "box_goal",
+            "box_goal",
+            "box_goal",
+            "box_goal",
+            "box_goal",
+            "box_goal",
+            "box_goal",
+            "box_goal",
+            "box_goal",
+            "box_goal"
+          ]
+        },
+        "ice": {
+          "active": 18,
+          "y": [
+            -287,
+            -287,
+            -287,
+            -287,
+            -287,
+            -287,
+            -287,
+            -287,
+            -287,
+            -287,
+            -287,
+            -287,
+            -287,
+            -287,
+            -287,
+            -287,
+            -287,
+            -287
+          ],
+          "frames": [
+            "ice_goal",
+            "ice_goal",
+            "ice_goal",
+            "ice_goal",
+            "ice_goal",
+            "ice_goal",
+            "ice_goal",
+            "ice_goal",
+            "ice_goal",
+            "ice_goal",
+            "ice_goal",
+            "ice_goal",
+            "ice_goal",
+            "ice_goal",
+            "ice_goal",
+            "ice_goal",
+            "ice_goal",
+            "ice_goal"
+          ]
+        },
+        "fish": [
+          false,
+          false,
+          false,
+          false
+        ],
+        "fishFrames": [
+          "fish_blue",
+          "fish_blue",
+          "fish_blue",
+          null
+        ],
+        "damageText": "伤害 0/140",
+        "bonusText": "集齐 +30",
+        "bonusGroup": true,
+        "counts": [
+          "3",
+          "3",
+          "2",
+          "2"
+        ],
+        "tools": [
+          -771.5,
+          -771.5,
+          -771.5,
+          -771.5
+        ],
+        "branch0": false,
+        "branch1": false,
+        "iceBranch0": false,
+        "iceBranch1": false,
+        "fill": {
+          "type": 3,
+          "fill": 0
+        },
+        "toast": false,
+        "toastText": "文本"
+      }
+    },
+    {
+      "name": "level 5 mid-run shows 66/140 with two fish still at 集齐 +30",
+      "ok": true,
+      "detail": {
+        "hp": 74,
+        "fish": 2,
+        "damage": "伤害 66/140",
+        "bonus": "集齐 +30"
+      }
+    },
+    {
+      "name": "collecting all three fish flips the optional bonus to 已加 30",
+      "ok": true,
+      "detail": {
+        "text": "已加 30",
+        "fish": 3
+      }
+    },
+    {
+      "name": "mixed normal route wins with the fish bonus collected",
+      "ok": true,
+      "detail": {
+        "bonusCaptured": true
+      }
+    },
+    {
+      "name": "victory next button starts level 6",
+      "ok": true,
+      "detail": 5
+    },
+    {
+      "name": "mixed direct route wins without collecting fish (bonus hidden)",
+      "ok": true,
+      "detail": {
+        "won": true,
+        "fish": 0
+      }
+    },
+    {
+      "name": "mixed direct victory hides the optional bonus node",
+      "ok": true
+    },
+    {
+      "name": "victory home button returns to the native home with progress saved",
+      "ok": true,
+      "detail": {
+        "active": true,
+        "level": "第 6 关",
+        "start": "出发",
+        "energy": "18/30",
+        "coin": "2,680",
+        "crystal": "120",
+        "nav": [
+          "关卡",
+          "猫咪",
+          "衣橱",
+          "商店"
+        ],
+        "toast": false,
+        "toastText": "文本",
+        "selector": false,
+        "progress": "20 / 20",
+        "level1": "1",
+        "level2Locked": false
+      }
+    },
+    {
+      "name": "level 17 lays out 18 ice in two rows",
+      "ok": true,
+      "detail": {
+        "active": 18,
+        "y": [
+          -268.34,
+          -269.94,
+          -271.09,
+          -271.77,
+          -272,
+          -271.77,
+          -271.09,
+          -269.94,
+          -268.34,
+          -297.34,
+          -298.94,
+          -300.09,
+          -300.77,
+          -301,
+          -300.77,
+          -300.09,
+          -298.94,
+          -297.34
+        ],
+        "frames": [
+          "ice_goal",
+          "ice_goal",
+          "ice_goal",
+          "ice_goal",
+          "ice_goal",
+          "ice_goal",
+          "ice_goal",
+          "ice_goal",
+          "ice_goal",
+          "ice_goal",
+          "ice_goal",
+          "ice_goal",
+          "ice_goal",
+          "ice_goal",
+          "ice_goal",
+          "ice_goal",
+          "ice_goal",
+          "ice_goal"
+        ]
+      }
+    },
+    {
+      "name": "level 17 separates the two target rows",
+      "ok": true,
+      "detail": {
+        "min": -301,
+        "max": -268.34
+      }
+    },
+    {
+      "name": "level 19 lays out 18 boxes in two rows",
+      "ok": true,
+      "detail": {
+        "active": 18,
+        "y": [
+          -268.34,
+          -269.94,
+          -271.09,
+          -271.77,
+          -272,
+          -271.77,
+          -271.09,
+          -269.94,
+          -268.34,
+          -297.34,
+          -298.94,
+          -300.09,
+          -300.77,
+          -301,
+          -300.77,
+          -300.09,
+          -298.94,
+          -297.34
+        ],
+        "frames": [
+          "box_goal",
+          "box_goal",
+          "box_goal",
+          "box_goal",
+          "box_goal",
+          "box_goal",
+          "box_goal",
+          "box_goal",
+          "box_goal",
+          "box_goal",
+          "box_goal",
+          "box_goal",
+          "box_goal",
+          "box_goal",
+          "box_goal",
+          "box_goal",
+          "box_goal",
+          "box_goal"
+        ]
+      }
+    },
+    {
+      "name": "level 19 separates the two target rows",
+      "ok": true,
+      "detail": {
+        "min": -301,
+        "max": -268.34
+      }
+    },
+    {
+      "name": "no browser errors occurred",
+      "ok": true,
+      "detail": []
+    }
+  ],
+  "errors": []
+}

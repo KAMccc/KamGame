@@ -1,3 +1,6 @@
+import type { MapleImageName } from './MapleUI';
+import type { LaunchImageName } from './LaunchUI';
+
 export const artNames = [
   'parade',
   'embrace',
@@ -28,4 +31,5 @@ export const artNames = [
   'levelPieces',
 ] as const;
 export type ArtKey = (typeof artNames)[number];
-export type Art = Record<ArtKey, HTMLImageElement>;
+export type Art = Record<ArtKey, HTMLImageElement> &
+  Partial<Record<MapleImageName | LaunchImageName, HTMLImageElement>>;

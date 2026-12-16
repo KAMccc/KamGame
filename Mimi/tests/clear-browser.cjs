@@ -2,7 +2,7 @@
 const fs = require('node:fs');
 const assert = require('node:assert/strict');
 require('./run.cjs')(async (p) => {
-  // Use a two-cell swap so combat sounds cannot overlap the four early cues.
+  // Use a two-cell swap to isolate the four board slices and the swap cue.
   // Observe real WebAudio calls and the quantity painted in the same update.
   await p.evaluate(() => {
     init();
@@ -10,10 +10,10 @@ require('./run.cjs')(async (p) => {
     s.b = ids.map((i) => (i === 40 || i === 41 ? 0 : 1));
     render();
     window.notes = [];
-    const startTone = OscillatorNode.prototype.start;
-    OscillatorNode.prototype.start = function (when) {
-      notes.push([now - attack.t, when - this.context.currentTime]);
-      return startTone.call(this, when);
+    const startSample = AudioBufferSourceNode.prototype.start;
+    AudioBufferSourceNode.prototype.start = function (when, ...rest) {
+      if (!this.loop) notes.push([now - attack.t, when - this.context.currentTime, this.buffer.length]);
+      return startSample.call(this, when, ...rest);
     };
   });
   const bounds = await p.locator('canvas').boundingBox();
@@ -35,8 +35,9 @@ require('./run.cjs')(async (p) => {
   });
   assert.deepEqual(
     audio.notes.map(([time]) => time),
-    [0, 45, 100, 175]
+    [0, 45, 99, 100, 175] // swap at 52 ms, observed on first crossing, here 99
   );
+  assert.deepEqual(audio.notes.filter(([t]) => t !== 99).map(n => n[2]), [45,55,75,244].map(ms => ms*32));
   assert(audio.notes.every(([, delay]) => delay <= 0));
   assert.deepEqual(audio.counts, [175]);
   console.log('Real touch: WebAudio at 0/45/100/175 ms, first count on the 175 ms frame');

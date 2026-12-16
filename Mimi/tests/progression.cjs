@@ -36,6 +36,17 @@ const routes = require('./level-routes.cjs');
         [x, y]
       );
     const homeTap = async (x, y) => page.touchscreen.tap(...(await homePoint(x, y)));
+    const launchStart = async () => {
+      const pt = await page.evaluate(() => {
+        const g = mimi.inspect().launchLayout,
+          r = document.querySelector('canvas').getBoundingClientRect();
+        return [r.left + g.x0 + (g.buttonHit.x + g.buttonHit.w / 2) * g.u, r.top + g.y0 + (g.buttonHit.y + g.buttonHit.h / 2) * g.u];
+      });
+      await page.touchscreen.tap(...pt);
+      await page.evaluate(() => mimi.render());
+      await page.waitForFunction(() => mimi.inspect().mode === 'home');
+      await page.waitForTimeout(360);
+    };
     const advance = (ms) =>
       page.evaluate((ms) => {
         for (let left = ms; left > 0; left -= 50) mimi.tick(Math.min(50, left));
@@ -44,8 +55,8 @@ const routes = require('./level-routes.cjs');
     const mode = () => page.evaluate(() => mimi.inspect().mode);
     const progress = () => page.evaluate(() => mimi.inspect().levelProgress);
     const selectLevel = async (index) => {
-      await homeTap(195, 580); // close any open selector
-      await homeTap(61.5, 728);
+      if (await page.evaluate(() => mimi.inspect().home.selector)) await homeTap(195, 580);
+      await homeTap(195, 754);
       const col = index % 5,
         row = Math.floor(index / 5);
       await homeTap(45 + col * 62 + 26, 170 + row * 64 + 24);
@@ -72,9 +83,11 @@ const routes = require('./level-routes.cjs');
     await page.evaluate(() => localStorage.removeItem('mimi.levels'));
     await page.reload();
     await page.waitForFunction(() => window.loaded);
+    assert.equal(await mode(), 'launch');
+    await launchStart();
     assert.equal(await mode(), 'home');
     assert.deepEqual(await progress(), { unlocked: 1, current: 1, completed: false });
-    await homeTap(61.5, 728);
+    await homeTap(195, 754);
     assert.equal(await page.evaluate(() => mimi.inspect().home.selector), true);
     await homeTap(133, 194); // level 2 is locked
     assert.equal(await mode(), 'home');
@@ -107,9 +120,11 @@ const routes = require('./level-routes.cjs');
     // ---- Reload keeps the saved level; level 3 stays locked.
     await page.reload();
     await page.waitForFunction(() => window.loaded);
+    assert.equal(await mode(), 'launch');
+    await launchStart();
     assert.equal(await mode(), 'home');
     assert.deepEqual(await progress(), { unlocked: 2, current: 2, completed: false });
-    await homeTap(61.5, 728);
+    await homeTap(195, 754);
     await homeTap(195, 194); // level 3 is still locked
     assert.equal(await mode(), 'home');
     assert.equal(await page.evaluate(() => mimi.inspect().home.selector), true);
@@ -124,6 +139,8 @@ const routes = require('./level-routes.cjs');
     });
     await page.reload();
     await page.waitForFunction(() => window.loaded);
+    assert.equal(await mode(), 'launch');
+    await launchStart();
     await selectLevel(3); // level 4 (damage goal)
     assert.equal(await mode(), 'battle');
     assert.equal(await page.evaluate(() => mimi.inspect().level.index), 3);
@@ -142,7 +159,7 @@ const routes = require('./level-routes.cjs');
     const nextPoint = await page.evaluate((b) => {
       const g = mimi.inspect().layout,
         r = document.querySelector('canvas').getBoundingClientRect();
-      return [r.left + g.x0 + (b.x + b.w / 2) * g.u, r.top + (b.y + b.h / 2) * g.u];
+      return [r.left + g.x0 + (b.x + b.w / 2) * g.u, r.top + g.y0 + (b.y + b.h / 2) * g.u];
     }, next);
     await page.touchscreen.tap(...nextPoint);
     await page.waitForTimeout(120);

@@ -1,0 +1,92 @@
+{
+  "time": "2026-12-16T12:26:27.544Z",
+  "version": "0.5.0",
+  "variant": "release",
+  "outputName": "wechatgame-release",
+  "diagnostics": {
+    "enabled": false,
+    "forbiddenReleaseTokensFound": [],
+    "missingDevTokens": []
+  },
+  "appid": "wx66cd1cd31cf399f8",
+  "mainBytes": 2058968,
+  "audio": {
+    "count": 59,
+    "bytes": 7214168
+  },
+  "mainMiB": 1.96,
+  "totalBytes": 21529324,
+  "totalMiB": 20.53,
+  "artBytes": 11998024,
+  "artMiB": 11.44,
+  "artImages": 94,
+  "launchImages": 7,
+  "launch": {
+    "manifest": "tools/launch-ui-art.manifest.json",
+    "expected": 7,
+    "actual": 7,
+    "hashesVerified": true,
+    "keys": [
+      "launch_board",
+      "launch_title",
+      "launch_four_cats",
+      "launch_gold",
+      "launch_button",
+      "launch_button_down",
+      "launch_cadpa8"
+    ],
+    "cadpa": {
+      "key": "launch_cadpa8",
+      "uuid": "1f08a8f4-aa85-4769-8914-311b7c513ee9",
+      "expectedSha256": "9307e1edff62fa2b571ab6fda03c0b4dfb8a42fe7f59413c5ee72aa8d233a631",
+      "sha256": "9307e1edff62fa2b571ab6fda03c0b4dfb8a42fe7f59413c5ee72aa8d233a631",
+      "verified": true
+    }
+  },
+  "limits": {
+    "mainBytes": 4194304,
+    "totalBytes": 31457280
+  },
+  "font": true,
+  "subpackages": [
+    {
+      "name": "art",
+      "root": "subpackages/art/"
+    }
+  ],
+  "largest": [
+    {
+      "file": "subpackages/art/native/77/771bd4d2-6389-4d2c-9cd7-0d9f5bfdafdd.png",
+      "bytes": 2468130
+    },
+    {
+      "file": "cocos-js/cc.js",
+      "bytes": 1346280
+    },
+    {
+      "file": "subpackages/art/audio/home.wav",
+      "bytes": 1335696
+    },
+    {
+      "file": "subpackages/art/audio/play.wav",
+      "bytes": 1137822
+    },
+    {
+      "file": "subpackages/art/audio/rush.wav",
+      "bytes": 1137822
+    },
+    {
+      "file": "subpackages/art/native/4b/4b47caa4-0893-4c81-93e3-ad56ba18ac63.png",
+      "bytes": 776502
+    },
+    {
+      "file": "subpackages/art/native/d7/d77a642e-d6dc-43f2-b9d6-6fdcd59d6304.png",
+      "bytes": 573911
+    },
+    {
+      "file": "subpackages/art/native/32/32076e9f-9ecc-47a1-b277-ee9e39236535.png",
+      "bytes": 571370
+    }
+  ],
+  "files": 288
+}

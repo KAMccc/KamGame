@@ -71,7 +71,27 @@ export function gardenLayout(m: ScreenMetrics) {
     board: { x: x + sx * boardLeft, y: sy * boardTop, sx: sx * gridScale, sy: sy * gridScale },
   };
 }
-export type GardenLayout = ReturnType<typeof gardenLayout>;
+// Union-compatible type for the classic wave layout and the 枫林小径 mainline
+// page layout (mapleLayout). The extra fields are optional so old previews are
+// unaffected while shared rendering code can branch on `maple`.
+export type GardenLayout = ReturnType<typeof gardenLayout> & {
+  maple?: boolean;
+  pageW?: number;
+  pageH?: number;
+  goal?: number;
+  goalH?: number;
+  toolY?: number;
+  toolX?: readonly number[];
+  pageLeft?: number;
+  pageTop?: number;
+  pageRight?: number;
+  pageBottom?: number;
+  viewLeft?: number;
+  viewTop?: number;
+  viewRight?: number;
+  viewBottom?: number;
+  y?: number;
+};
 export function gardenPoint(g: GardenLayout, x: number, y: number) {
   return { x: (x - g.x) / g.sx, y: y / g.sy };
 }

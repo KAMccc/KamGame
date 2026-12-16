@@ -1,8 +1,8 @@
 {
-  "generatedAt": "2026-12-15",
+  "generatedAt": "2026-12-16",
   "charset": {
-    "count": 404,
-    "chars": " !\"#$%&'()*+,-./0123456789:;<=>?@ABCDEFGHIJKLMNOPQRSTUVWXYZ[\\]^_`abcdefghijklmnopqrstuvwxyz{|}~·½–—‘’“”…−、。《》【】一三上下世两个中为举九也乱伏休会伤低住体余例倍停偶先光兔入全关养内再冰冻准出击分列利到前剩力加动励十升卡压双发叠只可右各合同启周呼咪商啦喵四回围在地块坠垫城境声备多大失头奖奶子字守害察射小层展左巨差已币布常干底店庭开式弹强当影快息慢成或战才扑打扣抛抱拆拍招择拳挑挡换掉接撞播撼攒收放效数新方旁旋星晶暂暹月有未机杀条来柱样格桃框梁梦棋橘橱次欢止正步水没河波消清游满火炸点热熊爪片牛猫玩环球用由电界的盒盘盛直相盹着石破示礼神种空第箱系累级纸组统继续罗翻肉胜能自色花落行衣补观览解计让试请败起超路蹭身轮轻载运返还进连追选道邻部里重锤闪闭闯间阵限院除随隔集静音顶预飞首高鱼鹰齐龙！（），：；？￥"
+    "count": 461,
+    "chars": " !\"#$%&'()*+,-./0123456789:;<=>?@ABCDEFGHIJKLMNOPQRSTUVWXYZ[\\]^_`abcdefghijklmnopqrstuvwxyz{|}~·½–—‘’“”…−、。《》【】一三上下不世两个中为举九也乱了享以伏休众会伤低住余保倍停健偶先光兔入全公关具内再冰冻准出击分列利到制前剩力加动十升卡压及双发取受叠只可台右各合同启呀告周呼咪啦喵四回围在地块坠垫城境声备多大失头奶始子字守安完宫害家察对导射小层岁左巨差已布常干平并底度庭康开式弹强当影心忠快息意慢戏成我或战户才扑打扣抛护抱抵拆拍拒招择拳指按挑挡换掉排接提撞播撼攒收放效数文新方旁旋时明星暂暹替最月有本机杀条来柱核格桃框梁梦棋橘次欢止正步沉没河波注活消清游满火炸点热熊爪片版牛猫玩环球理生用由电界的益盗盘盛直相盹着知石破确示神种空窗第箱类累级纸组终绝继续罗翻肉胜能脑自良色花落行补观视览解计认让试说请谨败起超路蹭身轮轻载运返还进连迷追适选道邻部里重锤长闪闭闯闲间防阵限院除随隔集需静音顶预飞首骗高鱼鹰齐龄龙！（），：；？￥"
   },
   "fonts": [
     {
@@ -10,10 +10,10 @@
       "source_sha256": "ea4e2e85cc49ed7a0ea9f2347a9c5e6e9c3ea1a1c9130280796cceb77e0dc800",
       "source_size": 2881764,
       "output": "mimi-rounded-subset.ttf",
-      "output_sha256": "20b8b08ade219268c7e84dcbb662a404c33774a3ff55e98d39fa76455ab4c3f9",
-      "output_size": 111840,
+      "output_sha256": "ff125d9f7601316a6c360becdda6cddca7e2e4d8a2ce45f4482efb3471a2d604",
+      "output_size": 129852,
       "family": "MimiRoundedSubset",
-      "requested_chars": 404,
+      "requested_chars": 461,
       "missing_from_source": "·½−",
       "missing_from_source_count": 3,
       "output_uncovered": "",
@@ -23,7 +23,7 @@
         "from_sha256": "e334f7e8ca806ca5a4addfc1d9fe95b7c58234c4944b13b20723f47ef963a85f",
         "chars": "·½−"
       },
-      "output_cmap_size": 404,
+      "output_cmap_size": 461,
       "license_in": "E:\\Godot\\Project\\mimi\\Assets\\Fonts\\TangYuan\\LICENSE.txt",
       "license_out": "LICENSE-MaoKenTangYuan.txt",
       "license_sha256": "9d2362d6fc06f1e8b1513e57135a9fb9995f49a4922379b4a381da0acd53a61b",

@@ -96,6 +96,53 @@ export function gardenView(
     }
   }
   function backdrop(g: GardenLayout) {
+    if (g.maple) {
+      const vw = (g.viewRight ?? g.span) - (g.viewLeft ?? -g.margin);
+      const vh = (g.viewBottom ?? g.height) - (g.viewTop ?? 0);
+      const left = g.viewLeft ?? -g.margin;
+      const top = g.viewTop ?? 0;
+      // Full-bleed lower background: warm cream gradient behind the board.
+      const cream = c.createLinearGradient(0, 330, 0, 844);
+      cream.addColorStop(0, '#ffdd9a');
+      cream.addColorStop(0.55, '#ffefc8');
+      cream.addColorStop(1, '#fff0ca');
+      c.fillStyle = cream;
+      c.fillRect(left, top, vw, vh);
+      // Approved garden stage (top 330px of the existing courtyard sheet, no baked HUD).
+      const scale = Math.max(vw / 390, (330 - top) / 330);
+      const dw = 390 * scale,
+        dh = 330 * scale;
+      c.save();
+      c.imageSmoothingQuality = 'high';
+      c.drawImage(sheet, 0, 0, 780, 660, 195 - dw / 2, top, dw, dh);
+      c.restore();
+      // Board frame (the cells themselves are painted by the shared grid renderer).
+      const x = 10,
+        y = 329,
+        s = 370;
+      c.save();
+      c.shadowColor = 'rgba(120,67,21,.34)';
+      c.shadowBlur = 8;
+      c.shadowOffsetY = 6;
+      c.beginPath();
+      roundRect(c, x - 5, y - 5, s + 10, s + 10, 18);
+      c.fillStyle = '#ffeca5';
+      c.fill();
+      c.restore();
+      c.beginPath();
+      roundRect(c, x - 5, y - 5, s + 10, s + 10, 18);
+      c.fillStyle = '#ffeca5';
+      c.fill();
+      c.beginPath();
+      roundRect(c, x - 3, y - 3, s + 6, s + 6, 16);
+      c.fillStyle = '#8f4d24';
+      c.fill();
+      c.beginPath();
+      roundRect(c, x - 1, y - 1, s + 2, s + 2, 15);
+      c.fillStyle = '#874224';
+      c.fill();
+      return;
+    }
     const width = g.span,
       left = -g.margin;
     c.fillStyle = '#ffdf9b';

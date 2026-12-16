@@ -13,6 +13,28 @@ const files = Object.fromEntries(
       'data:image/png;base64,' + fs.readFileSync(path.join(art, p)).toString('base64'),
     ])
 );
+// 枫林小径 native UI sprites live in the art bundle as SpriteFrame imports;
+// the browser preview embeds the same files for its Canvas fallback.
+const mapleDir = path.join(art, 'maple');
+if (fs.existsSync(mapleDir)) {
+  for (const p of fs.readdirSync(mapleDir).filter((n) => n.endsWith('.png')).sort()) {
+    const key = path.basename(p, '.png');
+    if (!(key in files))
+      files[key] = 'data:image/png;base64,' + fs.readFileSync(path.join(mapleDir, p)).toString('base64');
+  }
+}
+// Standalone launch page runtime layers (assets/art/launch/launch_*.png).
+// The filename is the resource key, matching the Cocos art bundle; all keys
+// carry a launch_ prefix so they never collide with root or Maple art.
+const launchDir = path.join(art, 'launch');
+if (fs.existsSync(launchDir)) {
+  for (const p of fs.readdirSync(launchDir).filter((n) => n.endsWith('.png')).sort()) {
+    const key = path.basename(p, '.png');
+    if (!key.startsWith('launch_')) throw new Error('unexpected launch image key: ' + key);
+    if (key in files) throw new Error('launch image key collides with existing art key: ' + key);
+    files[key] = 'data:image/png;base64,' + fs.readFileSync(path.join(launchDir, p)).toString('base64');
+  }
+}
 const clear = process.argv.includes('--clear');
 const levels = process.argv.includes('--levels');
 const bundle = buildSync({
@@ -26,7 +48,16 @@ const bundle = buildSync({
 }).outputFiles[0].text;
 let html = fs
   .readFileSync(clear ? 'tools/clear-preview.html' : 'tools/shell.html', 'utf8')
-  .replace('/*BUNDLE*/', () => 'const images=' + JSON.stringify(files) + ';\n' + bundle);
+  .replace(
+    '/*BUNDLE*/',
+    () =>
+      'const audioFiles=' +
+      JSON.stringify(require('./audio.cjs').embedded()) +
+      ';\nconst images=' +
+      JSON.stringify(files) +
+      ';\n' +
+      bundle
+  );
 if (!clear) {
   // The browser preview uses the same TangYuan subset as the WeChat build.
   // Archive mode (see tools/browser.ts) deliberately keeps the old system font.
